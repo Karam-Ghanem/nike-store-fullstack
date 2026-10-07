@@ -1,19 +1,13 @@
-import {  Box, Button, Flex, Span } from "@chakra-ui/react";
-import { SimpleGrid } from "@chakra-ui/react"
-import Image from "next/image";
-import MainTitle from "./puplicComponents/MainTitle";
-import { Card, Text } from "@chakra-ui/react"
-import Link from "next/link";
-import { FaHeart } from "react-icons/fa"; 
-import { Avatar } from "@chakra-ui/react"
-import { TbTruckDelivery } from "react-icons/tb";
-import { MdRotateLeft } from "react-icons/md";
+import { Box } from "@chakra-ui/react";
 import { BiSupport } from "react-icons/bi";
+import { MdRotateLeft } from "react-icons/md";
+import { TbTruckDelivery } from "react-icons/tb";
 import IntroductionSection from "./puplicComponents/IntroductionSection";
+import MainTitle from "./puplicComponents/MainTitle";
 import ProductsGrid from "./puplicComponents/ProductsGrid";
-import TextSectionAbout from "./puplicComponents/TextSectionAbout";
 import ReviewsGrid from "./puplicComponents/ReviewsGrid";
 import ServicesSection from "./puplicComponents/ServicesSection";
+import TextSectionAbout from "./puplicComponents/TextSectionAbout";
 export default function Home() {
 
   return (

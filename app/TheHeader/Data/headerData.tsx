@@ -12,7 +12,14 @@ export const headerLinks = [
     { label: "DashBoard", value: "dashboard" },
 ];
 
-
+export const headerDashBoardLinks = [
+    { label: "Home", value: "/" },
+    { label: "Add_Product", value: "add-product" },
+    { label: "All_Reviews", value: "all-reviews" },
+    { label: "Edit_Archive_Delete_Product", value: "ead-product" },
+    { label: "Archive", value: "archive" },
+    { label: "Add_Coupon", value: "add-coupon" },
+];
 
 export const headerIcon = [
     { icon: <FaHeart color='#7008e7' />, value: "heart" },

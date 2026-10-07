@@ -10,6 +10,7 @@ import NikeStoreLogo from './NikeStoreLogo';
 
 const Header = () => {
     const [isOpened, setIsOpened] = useState(false);
+
     return (
         <>
             <Box className="shadow-lg sticky top-0 z-50 bg-white " marginBottom={10}>
