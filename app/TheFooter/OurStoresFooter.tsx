@@ -7,7 +7,7 @@ const OurStoresFooter = () => {
     <>
       <FooterTitle title="Our Stores" />
       {ourStores.map(store =>
-        <Box marginBottom={2} key={store.value}>{store.label}</Box>
+        <Box marginBottom={{base:0,md:2}} key={store.value}>{store.label}</Box>
       )}
     </>
   )

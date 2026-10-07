@@ -9,7 +9,7 @@ const ContactUsFooter = () => {
             {ContactFooter.map(
                 (contactItem) => {
                     return (
-                        <Flex key={contactItem.label} marginBottom={2} alignItems={'center'}>
+                        <Flex key={contactItem.label} marginBottom={{base:0,md:2}} alignItems={'center'}>
                             <Span marginEnd={2}>{contactItem.icon}</Span>
                             <Span>{contactItem.label}</Span>
                         </Flex>

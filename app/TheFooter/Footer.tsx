@@ -6,7 +6,7 @@ import FollowUsFooter from "./FollowUsFooter";
 const Footer = () => {
     return (
         <>
-            <SimpleGrid columns={{ base: 1, sm: 1, md: 2, lg: 3, xl: 4 }} gap="40px" className="shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]" bg={'#f3f1f1'} padding={4}>
+            <SimpleGrid marginTop={20} columns={{ base: 1, sm: 1, md: 2, lg: 3, xl: 4 }} gap={{base:6,sm:10,md:6,lg:5}} className="shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]" bg={'#f3f1f1'} padding={4}>
                 {/* Contact Us  */}
                 <Box>
                     <ContactUsFooter />

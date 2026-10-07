@@ -1,160 +1,196 @@
-import { Box, Button, Flex, Span } from "@chakra-ui/react";
+import {  Box, Button, Flex, Span } from "@chakra-ui/react";
 import { SimpleGrid } from "@chakra-ui/react"
 import Image from "next/image";
 import MainTitle from "./puplicComponents/MainTitle";
 import { Card, Text } from "@chakra-ui/react"
 import Link from "next/link";
 import { FaHeart } from "react-icons/fa"; 
-
+import { Avatar } from "@chakra-ui/react"
+import { TbTruckDelivery } from "react-icons/tb";
+import { MdRotateLeft } from "react-icons/md";
+import { BiSupport } from "react-icons/bi";
+import IntroductionSection from "./puplicComponents/IntroductionSection";
+import ProductsGrid from "./puplicComponents/ProductsGrid";
+import TextSectionAbout from "./puplicComponents/TextSectionAbout";
+import ReviewsGrid from "./puplicComponents/ReviewsGrid";
+import ServicesSection from "./puplicComponents/ServicesSection";
 export default function Home() {
-  const productList = [
-    {
-      id: 1,
-      name: "Nike Air Max 270",
-      price: "$150",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "Features Nike's biggest heel Air unit yet for a super-soft ride that feels as impossible as it looks."
-    },
-    {
-      id: 2,
-      name: "Nike Air Force 1 '07",
-      price: "$115",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "The radiance lives on in the classic basketball sneaker that puts a fresh spin on clean leather finishes."
-    },
-    {
-      id: 3,
-      name: "Nike Dunk Low Retro",
-      price: "$115",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "Created for the hardwood but taken to the streets, returning with crisp overlays and original team colors."
-    },
-    {
-      id: 4,
-      name: "Nike Pegasus 40",
-      price: "$130",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "A springy ride for any run, featuring familiar personalized comfort and enhanced midfoot support."
-    },
-    {
-      id: 5,
-      name: "Nike VaporMax Plus",
-      price: "$210",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "Nods to the 1998 Air Max Plus with floating cage technology and revolutionary VaporMax Air cushioning."
-    },
-    {
-      id: 6,
-      name: "Nike Metcon 9",
-      price: "$150",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "The gold standard for cross-training, upgraded with a larger Hyperlift plate and rubber rope wrap."
-    },
-    {
-      id: 7,
-      name: "Nike Blazer Mid '77",
-      price: "$105",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "Styled for the '70s, loved in the '80s, and classic in the '90s. Delivers a timeless vintage design."
-    },
-    {
-      id: 8,
-      name: "Nike Invincible 3",
-      price: "$180",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "Maximum cushioning to support every mile, featuring thick Nike ZoomX foam for high-level stability."
-    },
-    {
-      id: 9,
-      name: "Nike Air Zoom Alphafly",
-      price: "$285",
-      image: "/LandingPage/landingPagShoese.png",
-      description: "Engineered for peak marathon performance with Dual Zoom Air pods and a full-length carbon fiber plate."
-    }
-  ];
+
   return (
-    <Box>
-      {/* Nike Collection */}
-      <SimpleGrid columns={{ base: 1, sm: 1, md: 1, lg: 2 }} gap="40px" marginBottom={20} padding={2} paddingY={{ lg: '50px' }}  >
-        {/* section 1  */}
-        <Box>
-          {/* title */}
-          <Box textAlign={{ base: 'center', lg: 'start' }} fontSize={{ base: '20px', sm: "25px", md: '27px', lg: '35px', xl: '40px' }} fontWeight={'bold'} marginBottom={2}>
-            Nike <Span className="lg:block">Collection</Span>
-          </Box>
-          {/* Text */}
-          <Box className="shadow-2xl " padding={5} bgImage={'url(/LandingPage/landingPageBg.png)'} bgSize={'cover'} fontSize={{ base: '12px', sm: '15px', md: '17px', xl: '20px' }} >
-            Discover the latest Nike Collection now available in our store!
-            Whether you are looking for high-performance sneakers,
-            we have everything you need to elevate your sporty style .
-            Stand out with modern designs and premium quality that deliver comfort and sophistication with every step.
-            Shop now and enjoy an unmatched shopping experience with exclusive discounts and fast shipping!
-          </Box>
-        </Box>
-        {/* section 2  */}
-        <Box position={'relative'} className="hidden lg:block">
-          <Box position={'absolute'} zIndex={2} >
-            <Image src={'/LandingPage/landingPagShoese.png'} width={400} height={400} alt="shoes" />
-          </Box>
-          <Box position={'absolute'} right={20} zIndex={1}  >
-            <Image src={'/LandingPage/landingPageBg.png'} width={400} height={400} alt="bg" />
-          </Box>
-        </Box>
-      </SimpleGrid>
-      {/* **************************************************************************************************************************** */}
-      {/* Products  */}
-      <Box marginBottom={20}>
+    <Box className="Nike Collection">
+      <IntroductionSection/>
+      <Box className="Product Section">
         <MainTitle title="products" />
-        <Button bg={'#6c14d0'} marginBottom={16}>Show All Products </Button>
-        <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={10} >
-          {productList.map((product) => (
-            <Card.Root key={product.id} maxW="sm" overflow="hidden" bg={'#f6f6f6'}>
-              <Image
-                src={product.image}
-                alt="Green double couch with wooden legs"
-                width={250}
-                height={200}
-              />
-              <Card.Body gap="2">
-                <Card.Title>{product.name}</Card.Title>
-                <Card.Description>
-                  {product.description}
-                </Card.Description>
-                <Text textStyle="2xl" fontWeight="medium" letterSpacing="tight" mt="2">
-                  {product.price}
-                </Text>
-              </Card.Body>
-              <Card.Footer gap="20">
-                <Button variant="solid" bg={'#6c14d0'}>Buy now</Button>
-                <Link href={''} ><FaHeart color="#6c14d0" /></Link>
-              </Card.Footer>
-            </Card.Root>
-          ))}
-
-        </SimpleGrid>
+        <ProductsGrid/>
       </Box>
-      {/******************************************************************************************************************************* */}
-      {/* About Us  */}
-      <Box marginBlock={100}>
+      <Box className="About Us Section">
         <MainTitle title="About Us" />
-        <Flex  justify={'center'}>
-          <Box fontWeight={'600'} className=" shadow-2xl border-b-blue-600 shadow-indigo-500/50" padding={6} maxW={600} >
-            Welcome to Nike Store, your premier destination for authentic Nike footwear in Lattakia,
-            Syria. Established in 2024, we are committed to bringing you the latest and most stylish Nike sneakers for men and women,
-            all 100% genuine and backed by quality assurance. At Nike Store, we pride ourselves on fast and reliable service,
-            offering 24-hour shipping within Syria and international delivery within one week.
-            Whether you are looking for performance running shoes, trendy lifestyle sneakers,
-            or durable training footwear, we have got you covered.
-            Our mission is to provide an exceptional shopping experience with top-tier customer support.
-            Thank you for choosing Nike Store—step into style and comfort with us!
-          </Box>
-        </Flex>
-
+        <TextSectionAbout/>
       </Box>
-      {/******************************************************************************************************************************* */}
-
+      <Box className="Reviews Section">
+        <MainTitle title="Reviews" />
+        <Box>
+          <ReviewsGrid/>
+        </Box>
+      </Box>
+  <Box className="Our Services Section ">
+    <MainTitle title="our services"/>
+    <ServicesSection/>
+  </Box>
     </Box>
-
-
   );
 }
+
+
+export const productList = [
+  {
+    id: 1,
+    name: "Nike Air Max 270",
+    price: "$150",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "Features Nike's biggest heel Air unit yet for a super-soft ride that feels as impossible as it looks."
+  },
+  {
+    id: 2,
+    name: "Nike Air Force 1 '07",
+    price: "$115",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "The radiance lives on in the classic basketball sneaker that puts a fresh spin on clean leather finishes."
+  },
+  {
+    id: 3,
+    name: "Nike Dunk Low Retro",
+    price: "$115",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "Created for the hardwood but taken to the streets, returning with crisp overlays and original team colors."
+  },
+  {
+    id: 4,
+    name: "Nike Pegasus 40",
+    price: "$130",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "A springy ride for any run, featuring familiar personalized comfort and enhanced midfoot support."
+  },
+  {
+    id: 5,
+    name: "Nike VaporMax Plus",
+    price: "$210",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "Nods to the 1998 Air Max Plus with floating cage technology and revolutionary VaporMax Air cushioning."
+  },
+  {
+    id: 6,
+    name: "Nike Metcon 9",
+    price: "$150",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "The gold standard for cross-training, upgraded with a larger Hyperlift plate and rubber rope wrap."
+  },
+  {
+    id: 7,
+    name: "Nike Blazer Mid '77",
+    price: "$105",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "Styled for the '70s, loved in the '80s, and classic in the '90s. Delivers a timeless vintage design."
+  },
+  {
+    id: 8,
+    name: "Nike Invincible 3",
+    price: "$180",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "Maximum cushioning to support every mile, featuring thick Nike ZoomX foam for high-level stability."
+  },
+  {
+    id: 9,
+    name: "Nike Air Zoom Alphafly",
+    price: "$285",
+    image: "/LandingPage/landingPagShoese.png",
+    description: "Engineered for peak marathon performance with Dual Zoom Air pods and a full-length carbon fiber plate."
+  }
+];
+
+
+
+
+export const reviewList = [
+  {
+    id: 1,
+    name: "Karam Ghanem",
+    image: "/Karam.jpg",
+    description: "I ordered the Nike Air Max 270, and they're even better in person! The cushioning is amazing for all-day wear, and the sizing was spot on (I went with my usual size). Shipping was fast, and the packaging was secure. Will definitely buy from this store again!"
+  },
+  {
+    id: 2,
+    name: "Sarah Jenkins",
+    image: "/Karam.jpg",
+    description: "Super comfortable and stylish! I wear my Air Force 1s everywhere now. The order process was smooth and delivery arrived a day earlier than expected."
+  },
+  {
+    id: 3,
+    name: "Alex Rivera",
+    image: "/Karam.jpg",
+    description: "Great quality running shoes. The Pegasus 40 gives awesome arch support for my long runs. Excellent customer service when I asked about sizing!"
+  },
+  {
+    id: 4,
+    name: "David Chen",
+    image: "/Karam.jpg",
+    description: "The Nike Dunk Lows I bought are 100% authentic and look clean with almost any outfit. The delivery was trackable every step of the way."
+  },
+  {
+    id: 5,
+    name: "Emma Watson",
+    image: "/Karam.jpg",
+    description: "Incredible cushioning on the VaporMax Plus! They feel like walking on clouds. Highly recommend this store for genuine Nike sneakers."
+  },
+  {
+    id: 6,
+    name: "Omar Al-Mansoor",
+    image: "/Karam.jpg",
+    description: "Bought the Metcon 9 for my gym workouts. The stability during heavy squats is unmatched. Great prices and hassle-free checkout experience."
+  },
+  {
+    id: 7,
+    name: "Jessica Taylor",
+    image: "/Karam.jpg",
+    description: "Loved the vintage vibe of the Blazer Mid '77. Fits perfectly and required very little break-in time. Will be ordering another color soon!"
+  },
+  {
+    id: 8,
+    name: "Michael Brown",
+    image: "/Karam.jpg",
+    description: "The Invincible 3s helped eliminate my knee pain during marathon training. Premium build quality and fast dispatch. Very satisfied customer!"
+  },
+  {
+    id: 9,
+    name: "Sophia Martinez",
+    image: "/Karam.jpg",
+    description: "Seamless shopping experience from start to finish. The customer support team helped me pick the right size quickly. Top tier store!"
+  },
+  {
+    id: 10,
+    name: "Lucas Silva",
+    image: "/Karam.jpg",
+    description: "Air Zoom Alphafly is a game changer for race day. Unbelievable energy return! Thanks for the authentic product and quick delivery."
+  }
+];
+
+export const featureList = [
+  {
+    id: 1,
+    title: "Fast Delivery",
+    icon: <TbTruckDelivery color="#ffa500" />,
+    description: "Your Nike shoes arrive swiftly within 24 hours locally!"
+  },
+  {
+    id: 2,
+    title: "10 Days Replacement",
+    icon: <MdRotateLeft color="#ffa500" />,
+    description: "Easy exchanges, no hassle your satisfaction guaranteed!"
+  },
+  {
+    id: 3,
+    title: "24 x 7 Support",
+    icon: <BiSupport color="#ffa500" />,
+    description: "24/7 customer care instant help anytime!"
+  }
+];
