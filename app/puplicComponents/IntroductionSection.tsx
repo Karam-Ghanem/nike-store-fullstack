@@ -23,7 +23,7 @@ const IntroductionSection = () => {
               {/* section 2  */}
               <Box position={'relative'} className="hidden lg:block">
                   <Box position={'absolute'} zIndex={2} >
-                      <Image src={'/LandingPage/landingPagShoese.png'} width={400} height={400} alt="shoes" />
+                      <Image src={'/LandingPage/landingPagShoese.png'} width={300} height={300} alt="shoes" style={{ width: "100%", height: "auto" }} />
                   </Box>
                   <Box position={'absolute'} right={20} zIndex={1}  >
                       <Image src={'/LandingPage/landingPageBg.png'} width={400} height={400} alt="bg" />

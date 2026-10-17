@@ -1,7 +1,11 @@
+'use client'
 import { Flex, Span } from "@chakra-ui/react"
 import { headerIcon } from "./Data/headerData"
+import { usePathname } from "next/navigation"
 
 const HeaderIcons = () => {
+    const pathName = usePathname()
+    if(pathName.includes('/dashboard')) return null
   return (
       <Flex>
           {headerIcon.map(icon =>

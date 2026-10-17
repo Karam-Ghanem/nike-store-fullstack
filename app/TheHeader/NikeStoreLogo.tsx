@@ -1,8 +1,10 @@
 import { Box, Span } from "@chakra-ui/react"
+import Link from "next/link"
 
 const NikeStoreLogo = () => {
   return (
-      <Box fontSize={{ base: '30px', sm: '30px', md: '30px', lg: '30px' }}
+    <Link href={'/'}>
+          <Box fontSize={{ base: '30px', sm: '30px', md: '30px', lg: '30px' }}
        fontWeight={'bold'}
         color={'#a800b7'}
          flex={1}>
@@ -11,6 +13,7 @@ const NikeStoreLogo = () => {
         E
         </Span>
         </Box>
+    </Link>
   )
 }
 

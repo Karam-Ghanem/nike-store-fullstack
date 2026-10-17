@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,32 +7,57 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Product {
-  id          Int            @id @default(autoincrement())
-  name        String         @db.VarChar(255)
-  description String?        @db.Text
-  price       Decimal        @db.Decimal(10, 2)
-  image       String?        @db.VarChar(255)
-  stocks      ProductStock[]
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt @default(now())
+model product {
+  id           Int              @id @default(autoincrement())
+  name         String           @db.VarChar(255)
+  description  String?          @db.Text
+  price        Float            @db.Float()
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @default(now())
+  category     Category @default(Lifestyle)
+  gender       Gender   @default(Men)
+  image        String          @db.VarChar(255)
+  stocks productstock[]
+  isArchived  Boolean?       @default(false)
+  archivedAt  DateTime? @default(now())
+
 }
 
-model Size {
-  id     Int            @id @default(autoincrement())
-  value  String         @unique @db.VarChar(20)
-  stocks ProductStock[]
-}
 
-model ProductStock {
+model productstock {
   id        Int      @id @default(autoincrement())
   quantity  Int      @default(0)
   productId Int
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   sizeId    Int
-  size      Size     @relation(fields: [sizeId], references: [id], onDelete: Restrict)
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt    DateTime         @default(now())
+  product   product  @relation(fields: [productId], references: [id], onDelete: Cascade, map: "ProductStock_productId_fkey")
+  size      size     @relation(fields: [sizeId], references: [id], map: "ProductStock_sizeId_fkey")
 
-  @@unique([productId, sizeId])
+  @@unique([productId, sizeId], map: "ProductStock_productId_sizeId_key")
+  @@index([sizeId], map: "ProductStock_sizeId_fkey")
 }
+
+model size {
+  id           Int            @id @default(autoincrement())
+  value        String         @unique(map: "Size_value_key") @db.VarChar(20)
+  productstock productstock[]
+}
+
+enum Category {
+  Lifestyle
+  Running
+  Basketball
+  TrainingGym
+  FootballSoccer
+  Skateboarding
+  Tennis
+}
+
+enum Gender {
+  Kids
+  Women
+  Men
+}
+
+
