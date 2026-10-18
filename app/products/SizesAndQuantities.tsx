@@ -19,15 +19,6 @@ const SizesAndQuantities = ({ selectedProduct}: { selectedProduct?: CustomProduc
 
 
 
-    // const { register, control} = useForm<ProductForm>({
-    //     defaultValues: {
-    //         gender: selectedProduct && selectedProduct?.gender || undefined,
-    //         category: selectedProduct && selectedProduct?.category || undefined,
-    //         description: selectedProduct ? selectedProduct?.description ?? undefined : "",
-    //         image: selectedProduct ? (selectedProduct?.image || "/LandingPage/landingPagShoese.png") : undefined,
-    //     },
-    // });
-
     const {control,register} = useFormContext<ProductForm>()
 
     const { fields, append, remove } = useFieldArray({

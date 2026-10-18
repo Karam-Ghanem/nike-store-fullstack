@@ -19,7 +19,7 @@ export const headerDashBoardLinks = [
     { label: "All_Reviews", value: "dashboard/all-reviews" },
     { label: "Archive_Product", value: "dashboard/archive-product" },
     { label: "Archive", value: "dashboard/archive" },
-    { label: "Add_Coupon", value: "dashboard/add-coupon" },
+    { label: "Add_Coupon", value: "dashboard/coupon" },
 ];
 
 export const headerIcon = [
