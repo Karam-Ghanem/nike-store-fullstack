@@ -10,7 +10,7 @@ import { useRef, useState } from "react"
 const EditDialog = ({ coupon }: { coupon: coupon }) => {
 
     const router = useRouter()
-    const [editedCoupon, setEditedCoupon] = useState<string>('')
+    const [couponValue, setcouponValue] = useState<string>('')
     const ref = useRef<HTMLInputElement | null>(null)
     return (
         <Dialog.Root initialFocusEl={() => ref.current}>
@@ -31,7 +31,7 @@ const EditDialog = ({ coupon }: { coupon: coupon }) => {
                             <Stack gap="4">
                                 <Field.Root>
                                     <Field.Label>Edited Coupon</Field.Label>
-                                    <Input onChange={(editedCoupon) => setEditedCoupon(editedCoupon.target.value)} defaultValue={coupon.couponValue || ""} placeholder="Edited Coupon" />
+                                    <Input onChange={(couponValue) => setcouponValue(couponValue.target.value)} defaultValue={coupon.couponValue || ""} placeholder="Edited Coupon" />
                                 </Field.Root>
                             </Stack>
                         </Dialog.Body>
@@ -46,16 +46,13 @@ const EditDialog = ({ coupon }: { coupon: coupon }) => {
                                     color={'white'}
                                     _hover={{ color: "blue", bg: "white" }}
                                     onClick={async () => {
-                                        await axios.patch(`/api/coupon/${coupon.id}`, { editedCoupon })
+                                        await axios.patch(`/api/coupon/${coupon.id}`, { couponValue })
                                         router.refresh()
                                     }}
                                 >
                                     Edit
                                 </Button>
                             </Dialog.ActionTrigger>
-
-
-
                         </Dialog.Footer>
                     </Dialog.Content>
                 </Dialog.Positioner>

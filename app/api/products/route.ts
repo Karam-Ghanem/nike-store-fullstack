@@ -60,6 +60,9 @@ export async function GET(request:NextResponse) {
     const products = await prisma.product.findMany({
         where:{
             isArchived:false
+        },
+        include:{
+            favorites:true
         }
     })
     if(!products)

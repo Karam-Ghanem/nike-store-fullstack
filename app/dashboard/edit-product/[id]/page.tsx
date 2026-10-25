@@ -12,7 +12,7 @@ const EditSelectedProduct = async({params}:Props) => {
     const currentId = parseInt(id)
 
 
-    const selectedProduct:CustomProduct |null = await prisma.product.findUnique({
+    const selectedProduct= await prisma.product.findUnique({
         where:{
             id:currentId
         },
@@ -28,7 +28,7 @@ const EditSelectedProduct = async({params}:Props) => {
   return (
     <>
     <MainTitle title={`edit product ${selectedProduct?.id}`}/>
-      <ProductForm selectedProduct={selectedProduct} />
+      <ProductForm selectedProduct={selectedProduct!} />
     </>
   )
 }

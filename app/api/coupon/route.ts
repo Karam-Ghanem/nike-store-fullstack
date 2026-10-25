@@ -4,7 +4,7 @@ import {z} from 'zod'
 
 
 export const couponSchema = z.object({
-    couponValue:z.string().min(3).max(20)
+    couponValue:z.string().min(3).max(40)
 })
 
 export async function POST(request:NextRequest) {

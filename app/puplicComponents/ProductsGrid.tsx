@@ -2,19 +2,41 @@
 import { Box, Button, Card, HStack, SimpleGrid, Text } from "@chakra-ui/react"
 import Image from "next/image"
 import Link from "next/link"
-import { FaHeart } from "react-icons/fa"
 import { useQuery } from "@tanstack/react-query"
-import { product } from "@prisma/client"
+import { $Enums, Category, favorite } from "@prisma/client"
 import axios from "axios"
 import { usePathname } from "next/navigation"
+import AddToCartBTN from "../products/AddToCartBTN"
+import ToggleFavoriteProductIconBTN from "../products/AddToFavoriteBTN"
 
-const ProductsGrid = () => {
-    const { data: products } = useQuery<product[]>({
+export interface ProductWithFav {
+    name: string;
+    id: number;
+    description: string | null;
+    price: number;
+    createdAt: Date;
+    updatedAt: Date;
+    category: $Enums.Category;
+    gender: $Enums.Gender;
+    image: string;
+    isArchived: boolean | null;
+    archivedAt: Date | null;
+    favorites: favorite[]
+}
+const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProducts?: boolean, productCategory?: Category }) => {
+
+
+    const { data: products } = useQuery<ProductWithFav[]>({
         queryKey: ['products'],
         queryFn: () => axios.get('/api/products').then(res => res.data),
         staleTime: 60 * 1000,
         retry: 3,
     })
+
+
+
+    const showedProducts = isRelatedProducts ? products?.filter(relproduct => relproduct.category == productCategory) : products
+
     const pathName = usePathname()
     const editPage = pathName.includes('/dashboard/edit-product')
     const archivePage = pathName.includes('/dashboard/archive-product')
@@ -23,15 +45,16 @@ const ProductsGrid = () => {
           <Box>
               <Button bg={'#6c14d0'} size={{ base: 'xs', sm: 'xl', md: 'lg' }} marginBottom={{ base: 20, sm: 12 }}>Show All Products </Button>
               <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={{ sm: 2, md: 10 }} >
-                  {products?.map((product) => (
-                      <Card.Root scale={{ base: '0.8', sm: '1' }} marginTop={{ base: '-80px', sm: '0' }} key={product.id} maxW="sm" overflow="hidden" bg={'#f6f6f6'} className="shadow-2xl cursor-pointer" _hover={{ transition: '0.5s', transform: "translate(-20px,-20px)" }}>
-                          <Image
-                              src={product.image || '/LandingPage/landingPagShoese.png'}
-                              alt="Green double couch with wooden legs"
-                              width={250}
-                              height={200}
-                              style={{ width: "100%", height: "auto" }}
-                          />
+                  {showedProducts?.map((product) => (
+                      <Card.Root scale={{ base: '0.8', sm: '1' }} marginTop={{ base: '-80px', sm: '0' }} key={product.id} maxW="sm" overflow="hidden" bg={product.favorites.length >= 1 ? "#FECDD3" : "#f6f6f6"} className="shadow-2xl cursor-pointer" _hover={{ transition: '0.5s', transform: "translate(-5px,-5px)" }}>
+                          <Link href={`/products/${product.id}`}>
+                              <Image
+                                  src={product.image || '/LandingPage/landingPagShoese.png'}
+                                  alt="Green double couch with wooden legs"
+                                  width={250}
+                                  height={200}
+                                  style={{ width: "100%", height: "auto" }}
+                              /></Link>
                           <Card.Body gap="2">
                               <Card.Title>{product.name}</Card.Title>
                               <Card.Description>
@@ -51,7 +74,7 @@ const ProductsGrid = () => {
                           </Card.Body>
                           <Card.Footer gap="20">
                               <HStack>
-                                  {!editPage && !archivePage && <Button variant="solid" bg={'#6c14d0'}>Buy now</Button>}
+                                  {!editPage && !archivePage && <AddToCartBTN />}
                                   {editPage && <Link href={`/dashboard/edit-product/${product.id}`}><Button variant="solid" bg={'#ffc107'}>Edit Product</Button></Link>}
                                   {archivePage && <Button
                                       variant="solid"
@@ -65,7 +88,9 @@ const ProductsGrid = () => {
                                   >
                                       Archive Product
                                   </Button>}
-                                  <Link href={''} ><FaHeart color="#6c14d0" /></Link>
+
+                                  <ToggleFavoriteProductIconBTN product={product} />
+
                               </HStack>
                           </Card.Footer>
                       </Card.Root>

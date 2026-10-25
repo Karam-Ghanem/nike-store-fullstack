@@ -15,9 +15,6 @@ export async function DELETE(request:NextRequest,{params}:Props){
             id:currentId
         }
     })
-    const validation = couponSchema.safeParse({ currentCoupon })
-    if(!validation.success)
-        return NextResponse.json({error:validation.error.format()},{status:400})
 
     if(!currentCoupon)
         return NextResponse.json({error:"NotFound"},{status:404})
@@ -40,21 +37,21 @@ export async function PATCH(request: NextRequest, { params }: Props) {
             id: currentId
         }
     })
-    // const validation = couponSchema.safeParse(body)
-    // if (!validation.success)
-    //     return NextResponse.json({ error: validation.error.format() }, { status: 400 })
+    const validation = couponSchema.safeParse(body)
+    if (!validation.success)
+        return NextResponse.json({ error: validation.error.format() }, { status: 400 })
 
     if (!currentCoupon)
         return NextResponse.json({ error: "NotFound" }, { status: 404 })
 
 
-    const {editedCoupon} = body
+    const {couponValue} = body
     const updatedCouponValue = await prisma.coupon.update({
         where: {
             id: currentId
         },
         data:{
-            couponValue: editedCoupon
+            couponValue
         }
     })
     return NextResponse.json(updatedCouponValue)

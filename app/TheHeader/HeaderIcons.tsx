@@ -2,6 +2,7 @@
 import { Flex, Span } from "@chakra-ui/react"
 import { headerIcon } from "./Data/headerData"
 import { usePathname } from "next/navigation"
+import Link from "next/link"
 
 const HeaderIcons = () => {
     const pathName = usePathname()
@@ -9,7 +10,11 @@ const HeaderIcons = () => {
   return (
       <Flex>
           {headerIcon.map(icon =>
-              <Span fontSize={{ base: '17px', sm: '20px', md: '23px', lg: '26px' }} marginEnd={5} cursor={'pointer'} key={icon.value}>{icon.icon}</Span>
+              <Span fontSize={{ base: '17px', sm: '20px', md: '23px', lg: '26px' }} marginEnd={5} cursor={'pointer'} key={icon.value}>
+                  <Link href={icon.href}>
+                      {icon.icon}
+                  </Link>
+              </Span>
           )}
       </Flex>
   )

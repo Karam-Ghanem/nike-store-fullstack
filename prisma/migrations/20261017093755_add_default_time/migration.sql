@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE `product` MODIFY `archivedAt` DATETIME(3) NULL DEFAULT CURRENT_TIMESTAMP(3);

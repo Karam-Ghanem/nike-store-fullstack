@@ -5,11 +5,7 @@ import { useFormContext } from "react-hook-form";
 
 const UploadingFile = () => {
 
-    // const { watch, setValue } = useForm<ProductForm>({
-    //     defaultValues: {
-    //         image: selectedProduct ? (selectedProduct?.image || "/LandingPage/landingPagShoese.png") : undefined,
-    //     },
-    // })
+
 
     const { setValue,watch } = useFormContext() // retrieve all hook methods
     const image = watch("image");
@@ -19,6 +15,7 @@ const UploadingFile = () => {
           <Box className="Uploading File">
               <Flex marginY={4}>
                   <UploadButton
+        
                       endpoint="imageUploader"
                       onClientUploadComplete={(res) => {
                           if (res && res[0]) {

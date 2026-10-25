@@ -13,17 +13,17 @@ export const headerLinks = [
 ];
 
 export const headerDashBoardLinks = [
-    { label: "Add_Sizes", value: "dashboard/add-sizes" },
-    { label: "Add_Product", value: "dashboard/add-product" },
-    { label: "Edit_Product", value: "dashboard/edit-product" },
-    { label: "All_Reviews", value: "dashboard/all-reviews" },
-    { label: "Archive_Product", value: "dashboard/archive-product" },
-    { label: "Archive", value: "dashboard/archive" },
-    { label: "Add_Coupon", value: "dashboard/coupon" },
+    { label: "Sizes", value: "/dashboard/sizes" },
+    { label: "Add_Product", value: "/dashboard/add-product" },
+    { label: "Edit_Product", value: "/dashboard/edit-product" },
+    { label: "All_Reviews", value: "/dashboard/all-reviews" },
+    { label: "Archive_Product", value: "/dashboard/archive-product" },
+    { label: "Archive", value: "/dashboard/archive" },
+    { label: "Coupons", value: "/dashboard/coupon" },
 ];
 
 export const headerIcon = [
-    { icon: <FaHeart color='#7008e7' />, value: "heart" },
-    { icon: <FaShoppingCart color='#7008e7' />, value: "cart" },
-    { icon: <FaUser color='#7008e7' />, value: "user" },
+    { icon: <FaHeart color='#7008e7' />, value: "heart",href:'/favorite' },
+    { icon: <FaShoppingCart color='#7008e7' />, value: "cart",href:'/cart' },
+    { icon: <FaUser color='#7008e7' />, value: "user",href:'/myProfile' },
 ]

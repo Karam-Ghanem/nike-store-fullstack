@@ -17,7 +17,7 @@ const HeaderLinks = () => {
               fontSize={{ base: '30', sm: '13px', md: '13px', lg: '18px' }}
               _hover={{ transform: 'translateY(-5px)', color: '#7008e7', transition: '0.5s' }}
               cursor={'pointer'}>
-              <Link href={"/"+link.value}>
+              <Link href={link.value}>
                 {link.label}
               </Link>
             </Span>

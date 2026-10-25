@@ -1,108 +1,127 @@
-"use client"
+'use client'
+import React, { useState } from 'react';
+import { Box, Card, Image, Text, Button, Stack, Table } from "@chakra-ui/react";
 
-import {
-    ActionBar,
-    Button,
-    Checkbox,
-    Kbd,
-    Portal,
-    Table,
-} from "@chakra-ui/react"
-import { useState } from "react"
+// بيانات وهمية للتجربة
+const dummyFavorites = [
+    {
+        id: 1,
+        product: {
+            id: 101,
+            name: "Nike Pro Shoe V17",
+            price: 119.38,
+            image: "https://via.placeholder.com/150", // صورة تجريبية
+        }
+    },
+    {
+        id: 2,
+        product: {
+            id: 102,
+            name: "Nike Air Max Runner",
+            price: 145.00,
+            image: "https://via.placeholder.com/150",
+        }
+    }
+];
 
+export default function FavoritePage() {
+    const [favorites, setFavorites] = useState(dummyFavorites);
 
-const Demo = () => {
-    const [selection, setSelection] = useState<string[]>([])
-
-    const hasSelection = selection.length > 0
-    const indeterminate = hasSelection && selection.length < items.length
-
-    const rows = items.map((item) => (
-        <Table.Row
-            key={item.name}
-            data-selected={selection.includes(item.name) ? "" : undefined}
-        >
-            <Table.Cell>
-                <Checkbox.Root
-                    size="sm"
-                    top="0.5"
-                    aria-label="Select row"
-                    checked={selection.includes(item.name)}
-                    onCheckedChange={(changes) => {
-                        setSelection((prev) =>
-                            changes.checked
-                                ? [...prev, item.name]
-                                : selection.filter((name) => name !== item.name),
-                        )
-                    }}
-                >
-                    <Checkbox.HiddenInput />
-                    <Checkbox.Control />
-                </Checkbox.Root>
-            </Table.Cell>
-            <Table.Cell>{item.name}</Table.Cell>
-            <Table.Cell>{item.category}</Table.Cell>
-            <Table.Cell>${item.price}</Table.Cell>
-        </Table.Row>
-    ))
+    const handleRemove = (id: number) => {
+        // محاكاة عملية الحذف من القائمة
+        setFavorites(favorites.filter(fav => fav.id !== id));
+    };
 
     return (
-        <>
-            <Table.Root>
-                <Table.Header>
-                    <Table.Row>
-                        <Table.ColumnHeader w="6">
-                            <Checkbox.Root
-                                size="sm"
-                                top="0.5"
-                                aria-label="Select all rows"
-                                checked={indeterminate ? "indeterminate" : selection.length > 0}
-                                onCheckedChange={(changes) => {
-                                    setSelection(
-                                        changes.checked ? items.map((item) => item.name) : [],
-                                    )
-                                }}
-                            >
-                                <Checkbox.HiddenInput />
-                                <Checkbox.Control />
-                            </Checkbox.Root>
-                        </Table.ColumnHeader>
-                        <Table.ColumnHeader>Product</Table.ColumnHeader>
-                        <Table.ColumnHeader>Category</Table.ColumnHeader>
-                        <Table.ColumnHeader>Price</Table.ColumnHeader>
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>{rows}</Table.Body>
-            </Table.Root>
+        <Box p={{ base: 4, md: 8 }} maxW="1200px" mx="auto">
+            <Text fontSize="3xl" fontWeight="bold" mb={6} textAlign="center" color="purple.700">
+                FAVORITE
+            </Text>
 
-            <ActionBar.Root open={hasSelection}>
-                <Portal>
-                    <ActionBar.Positioner>
-                        <ActionBar.Content>
-                            <ActionBar.SelectionTrigger>
-                                {selection.length} selected
-                            </ActionBar.SelectionTrigger>
-                            <ActionBar.Separator />
-                            <Button variant="outline" size="sm">
-                                Delete <Kbd>⌫</Kbd>
-                            </Button>
-                            <Button variant="outline" size="sm">
-                                Share <Kbd>T</Kbd>
-                            </Button>
-                        </ActionBar.Content>
-                    </ActionBar.Positioner>
-                </Portal>
-            </ActionBar.Root>
-        </>
-    )
+            {favorites.length === 0 ? (
+                <Text textAlign="center" color="gray.500">لا توجد منتجات في المفضلة حالياً.</Text>
+            ) : (
+                <>
+                    {/* ================= 1. عرض الكروت للموبايل (تظهر فقط على الشاشات الصغيرة) ================= */}
+                    <Stack display={{ base: "flex", md: "none" }} gap={4}>
+                        {favorites.map((fav) => (
+                            <Card.Root key={fav.id} p={4} direction="row" gap={4} alignItems="center" shadow="md" borderRadius="lg">
+                                <Image
+                                    src={fav.product.image}
+                                    alt={fav.product.name}
+                                    boxSize="80px"
+                                    objectFit="cover"
+                                    borderRadius="md"
+                                />
+                                <Box flex="1">
+                                    <Text fontWeight="bold" fontSize="md">{fav.product.name}</Text>
+                                    <Text color="gray.600" fontSize="sm" mb={3}>{fav.product.price} $</Text>
+
+                                    {/* الأزرار */}
+                                    <Stack direction="row" gap={2}>
+                                        <Button size="sm" bg="purple.600" color="white" _hover={{ bg: "purple.700" }}>
+                                            Add To Cart
+                                        </Button>
+                                        <Button size="sm" colorScheme="red" variant="outline" onClick={() => handleRemove(fav.id)}>
+                                            Remove
+                                        </Button>
+                                    </Stack>
+                                </Box>
+                            </Card.Root>
+                        ))}
+                    </Stack>
+
+                    {/* ================= 2. عرض الجدول للابتوب والشاشات الكبيرة (يختفي على الموبايل) ================= */}
+                    <Box display={{ base: "none", md: "block" }} overflowX="auto" shadow="sm" borderWidth="1px" borderRadius="lg" p={4}>
+                        <Table.Root>
+                            <Table.Header>
+                                <Table.Row>
+                                    <Table.ColumnHeader>Image</Table.ColumnHeader>
+                                    <Table.ColumnHeader>Product</Table.ColumnHeader>
+                                    <Table.ColumnHeader>Price</Table.ColumnHeader>
+                                    <Table.ColumnHeader>Add To Cart</Table.ColumnHeader>
+                                    <Table.ColumnHeader>Remove</Table.ColumnHeader>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {favorites.map((fav) => (
+                                    <Table.Row key={fav.id}>
+                                        <Table.Cell>
+                                            <Image
+                                                src={fav.product.image}
+                                                alt={fav.product.name}
+                                                boxSize="60px"
+                                                objectFit="cover"
+                                                borderRadius="md"
+                                            />
+                                        </Table.Cell>
+                                        <Table.Cell fontWeight="medium">{fav.product.name}</Table.Cell>
+                                        <Table.Cell>{fav.product.price} $</Table.Cell>
+                                        <Table.Cell>
+                                            <Button size="sm" bg="purple.600" color="white" _hover={{ bg: "purple.700" }}>
+                                                Add To Cart
+                                            </Button>
+                                        </Table.Cell>
+                                        <Table.Cell>
+                                            <Button
+                                                size="sm"
+                                                bg={'white'}
+                                                color={'red.500'}
+                                                border="1px solid"
+                                                borderColor="red.250"
+                                                _hover={{ bg: 'red.50' }}
+                                                onClick={() => handleRemove(fav.id)}
+                                            >
+                                                Remove
+                                            </Button>
+                                        </Table.Cell>
+                                    </Table.Row>
+                                ))}
+                            </Table.Body>
+                        </Table.Root>
+                    </Box>
+                </>
+            )}
+        </Box>
+    );
 }
-
-const items = [
-    { id: 1, name: "Laptop", category: "Electronics", price: 999.99 },
-    { id: 2, name: "Coffee Maker", category: "Home Appliances", price: 49.99 },
-    { id: 3, name: "Desk Chair", category: "Furniture", price: 150.0 },
-    { id: 4, name: "Smartphone", category: "Electronics", price: 799.99 },
-    { id: 5, name: "Headphones", category: "Accessories", price: 199.99 },
-]
-
-export default Demo

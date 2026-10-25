@@ -1,3 +1,4 @@
+'use client'
 import { Box } from "@chakra-ui/react";
 import { BiSupport } from "react-icons/bi";
 import { MdRotateLeft } from "react-icons/md";
@@ -11,27 +12,30 @@ import TextSectionAbout from "./puplicComponents/TextSectionAbout";
 export default function Home() {
 
   return (
-    <Box className="Nike Collection">
-      <IntroductionSection/>
+    // <Box className="Nike Collection">
+    <>
+      <IntroductionSection />
       <Box className="Product Section">
         <MainTitle title="products" />
-        <ProductsGrid/>
+        <ProductsGrid />
       </Box>
       <Box className="About Us Section">
         <MainTitle title="About Us" />
-        <TextSectionAbout/>
+        <TextSectionAbout />
       </Box>
       <Box className="Reviews Section">
         <MainTitle title="Reviews" />
         <Box>
-          <ReviewsGrid/>
+          <ReviewsGrid />
         </Box>
       </Box>
-  <Box className="Our Services Section ">
-    <MainTitle title="our services"/>
-    <ServicesSection/>
-  </Box>
-    </Box>
+      <Box className="Our Services Section ">
+        <MainTitle title="our services" />
+        <ServicesSection />
+      </Box>
+    </>
+
+    // </Box>
   );
 }
 

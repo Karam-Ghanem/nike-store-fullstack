@@ -8,21 +8,45 @@ datasource db {
 }
 
 model product {
-  id           Int              @id @default(autoincrement())
-  name         String           @db.VarChar(255)
-  description  String?          @db.Text
-  price        Float            @db.Float()
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @default(now())
-  category     Category @default(Lifestyle)
-  gender       Gender   @default(Men)
-  image        String          @db.VarChar(255)
-  stocks productstock[]
-  isArchived  Boolean?       @default(false)
-  archivedAt  DateTime? @default(now())
-
+  id           Int            @id @default(autoincrement())
+  name         String         @db.VarChar(255)
+  description  String?        @db.Text
+  price        Float          @db.Float()
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @default(now())
+  category     Category       @default(Lifestyle)
+  gender       Gender         @default(Men)
+  image        String         @db.VarChar(255)
+  stocks       productstock[]
+  isArchived   Boolean?       @default(false)
+  favorites    favorite[]
+  carts        cart[]         // 👈 ربط السلة بالمنتج
+  archivedAt   DateTime?      @default(now())
 }
 
+model favorite {
+  id              Int      @id @default(autoincrement())
+  productId       Int
+  favoriteProduct product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addedAt         DateTime @default(now())
+
+  // ⚠️ ملاحظة: لا تضع @unique هنا بمفرده. لاحقاً عندما تضيف الـ userId، ستكون القاعدة: @@unique([userId, productId])
+}
+
+model cart {
+  id              Int          @id @default(autoincrement())
+  productId       Int
+  productCart     product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  productStockId Int       @unique // ✅ جعلناه فريداً مباشرة
+  productStock    productstock @relation(fields: [productStockId], references: [id], onDelete: Cascade)
+  
+  productQuantity Int          @default(1)
+  addedAt         DateTime     @default(now())
+
+  // يمنع تكرار نفس المنتج بنفس القياس في السلة
+  @@unique([productId, productStockId])
+}
 
 model productstock {
   id        Int      @id @default(autoincrement())
@@ -30,9 +54,10 @@ model productstock {
   productId Int
   sizeId    Int
   createdAt DateTime @default(now())
-  updatedAt    DateTime         @default(now())
+  updatedAt DateTime @default(now())
   product   product  @relation(fields: [productId], references: [id], onDelete: Cascade, map: "ProductStock_productId_fkey")
   size      size     @relation(fields: [sizeId], references: [id], map: "ProductStock_sizeId_fkey")
+  carts     cart[]   // 👈 ربط المخزون بالسلة
 
   @@unique([productId, sizeId], map: "ProductStock_productId_sizeId_key")
   @@index([sizeId], map: "ProductStock_sizeId_fkey")
@@ -60,10 +85,9 @@ enum Gender {
   Men
 }
 
-
-model coupon{
-  id Int @id @default(autoincrement())
+model coupon {
+  id          Int      @id @default(autoincrement())
   couponValue String?
-  createdAt DateTime @default(now())
-  updatedAt    DateTime         @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
 }

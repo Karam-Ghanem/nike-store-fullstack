@@ -14,12 +14,12 @@ const Header = () => {
     return (
         <>
             <Box className="shadow-lg sticky top-0 z-50 bg-white " marginBottom={10}>
-                <Flex justify={'space-between'} padding={6} alignItems={'center'}>
+                <Flex padding={6} alignItems={'center'}>
                     <NikeStoreLogo/>
-                    <Box flex={1} marginStart={{ base: 4, lg: '' }}>
+                    <Box flex={1} marginStart={{ base: 4, lg: 16 }}>
                         <HeaderIcons/>
                     </Box>
-                    <Flex justify={{ base: 'end', md: 'space-between' }} flex={{ base: 2, md: 3 }} >
+                    <Flex justify={{ base: 'end', md: 'space-between' }} flex={{ base: 2, md: 2 }} >
                         <HeaderLinks/>
                         <Box className={'md:hidden cursor-pointer'}>
                             <BurgerMobileIcon isOpened={isOpened} setIsOpened={(isOpened)=>setIsOpened(isOpened)}/>
@@ -28,7 +28,7 @@ const Header = () => {
                 </Flex>
             </Box>
             {/* mobile links  */}
-            <MobileLinks isOpened={isOpened} />
+            <MobileLinks setIsOpened={(isOpened)=>setIsOpened(isOpened)} isOpened={isOpened} />
         </>
     )
 }

@@ -38,7 +38,7 @@ export interface CustomProduct {
     stocks: { sizeId: number, quantity: number, productId: number, size: size }[]
 }
 interface Props {
-    selectedProduct?: CustomProduct | null;
+    selectedProduct?: CustomProduct;
 }
 
 
@@ -102,7 +102,7 @@ const ProductForm = ({ selectedProduct }: Props) => {
                         </Flex>
                     </Box>
                 </SimpleGrid>
-                <FormSubmitionButton />
+                <FormSubmitionButton selectedProduct={selectedProduct} />
             </form>
         </FormProvider>
     );

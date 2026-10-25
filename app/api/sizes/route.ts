@@ -1,9 +1,11 @@
 import prisma from "@/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import z from 'zod'
-const sizesSchema = z.object({
+export const sizesSchema = z.object({
     value:z.string().max(2).min(2)
 })
+
+
 
 export async function POST(request:NextRequest) {
     const body = await request.json()
@@ -21,7 +23,9 @@ export async function POST(request:NextRequest) {
     return NextResponse.json(newSize)
 }
 
-export async function GET(request:NextRequest) {
+
+
+export async function GET() {
     const sizes = await prisma.size.findMany()
     if(!sizes)
         return NextResponse.json({error:"Not Found !"},{status:404})
