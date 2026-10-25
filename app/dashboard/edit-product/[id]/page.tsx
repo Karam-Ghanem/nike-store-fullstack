@@ -1,4 +1,4 @@
-import ProductForm, { CustomProduct } from "@/app/products/ProductForm"
+import ProductForm from "@/app/products/ProductForm"
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import prisma from "@/prisma/client"
 

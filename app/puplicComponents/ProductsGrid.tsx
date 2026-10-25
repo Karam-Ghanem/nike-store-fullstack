@@ -43,7 +43,9 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
   return (
     <>
           <Box>
-              <Button bg={'#6c14d0'} size={{ base: 'xs', sm: 'xl', md: 'lg' }} marginBottom={{ base: 20, sm: 12 }}>Show All Products </Button>
+            <Link href={'/products'}>
+                  <Button bg={'#6c14d0'} size={{ base: 'xs', sm: 'xl', md: 'lg' }} marginBottom={{ base: 20, sm: 12 }}>Show All Products </Button>
+            </Link>
               <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={{ sm: 2, md: 10 }} >
                   {showedProducts?.map((product) => (
                       <Card.Root scale={{ base: '0.8', sm: '1' }} marginTop={{ base: '-80px', sm: '0' }} key={product.id} maxW="sm" overflow="hidden" bg={product.favorites.length >= 1 ? "#FECDD3" : "#f6f6f6"} className="shadow-2xl cursor-pointer" _hover={{ transition: '0.5s', transform: "translate(-5px,-5px)" }}>
@@ -74,7 +76,7 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
                           </Card.Body>
                           <Card.Footer gap="20">
                               <HStack>
-                                  {!editPage && !archivePage && <AddToCartBTN />}
+                                  {!editPage && !archivePage && <AddToCartBTN productId={product.id}/>}
                                   {editPage && <Link href={`/dashboard/edit-product/${product.id}`}><Button variant="solid" bg={'#ffc107'}>Edit Product</Button></Link>}
                                   {archivePage && <Button
                                       variant="solid"

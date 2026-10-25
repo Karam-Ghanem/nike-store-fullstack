@@ -1,5 +1,5 @@
 'use client'
-import { Box, Button, Flex, Input, Text } from "@chakra-ui/react"
+import { Button, Flex, Input, Text } from "@chakra-ui/react"
 import { useState } from "react"
 import { Cart } from "./page"
 import axios from "axios"
