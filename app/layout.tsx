@@ -6,6 +6,7 @@ import { Box, Container } from "@chakra-ui/react";
 import Footer from "./TheFooter/Footer";
 import { Provider } from "@/components/ui/provider";
 import ReactQueryClientProvider from '@/app/QueryClientProvider'
+import SessionProvider from '@/app/auth/AuthProvider'
 
 import Header from "./TheHeader/Header";
 
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
 
 
+
     return (
     <html
       lang="en"
@@ -34,17 +36,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ReactQueryClientProvider>
-            <Provider>
-              <Container minHeight={'100vh'} display={'flex'} flexDirection={'column'}>
-              <Header />
-                <Box flexGrow={1}>
-                  {children}
-                </Box>
-                <Footer />
-              </Container>
-            </Provider> 
-        </ReactQueryClientProvider>
+          <SessionProvider>
+            <ReactQueryClientProvider>
+              <Provider>
+                <Container minHeight={'100vh'} display={'flex'} flexDirection={'column'}>
+                  <Header />
+                  <Box flexGrow={1}>
+                    {children}
+                  </Box>
+                  <Footer />
+                </Container>
+              </Provider>
+            </ReactQueryClientProvider>
+          </SessionProvider>
+
          
         </body>
     </html>

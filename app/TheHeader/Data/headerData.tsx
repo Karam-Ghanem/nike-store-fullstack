@@ -23,7 +23,7 @@ export const headerDashBoardLinks = [
 ];
 
 export const headerIcon = [
-    { icon: <FaHeart color='#7008e7' />, value: "heart",href:'/favorite' },
-    { icon: <FaShoppingCart color='#7008e7' />, value: "cart",href:'/cart' },
-    { icon: <FaUser color='#7008e7' />, value: "user",href:'/myProfile' },
+    { icon: <FaHeart color='#7008e7' />, value: "heart",href:'/favorite'},
+    { icon: <FaShoppingCart color='#7008e7' />, value: "cart",href:'/cart'},
+    { icon: <FaUser color='#7008e7' />, value: "user",href:'/api/auth/signin'},
 ]
