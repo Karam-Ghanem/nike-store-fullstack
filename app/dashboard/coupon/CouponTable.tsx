@@ -1,14 +1,15 @@
 'use client'
-import MainTitle from "@/app/puplicComponents/MainTitle"
 import { Button, Flex, HStack, Table, Text } from "@chakra-ui/react"
 import { coupon } from "@prisma/client"
 import axios from "axios"
 import EditDialog from "./EditDialog"
 import { useRouter } from "next/navigation"
+import MainTitle from "@/app/puplicComponents/MainTitle"
+
 const CouponTable = ({ coupons }: { coupons :coupon[]}) => {
     const router = useRouter()
+    if (coupons.length < 1) return <MainTitle title="no coupons to show" />
 
-    if(coupons.length<1) return <MainTitle title="No Coupos To Show"/>
   return (
     <>
     <Flex justify={'center'}>

@@ -20,32 +20,42 @@ model product {
   stocks       productstock[]
   isArchived   Boolean?       @default(false)
   favorites    favorite[]
-  carts        cart[]         // 👈 ربط السلة بالمنتج
+  carts        cart[]         
   archivedAt   DateTime?      @default(now())
 }
 
 model favorite {
   id              Int      @id @default(autoincrement())
+  
+  userId          String   // 👈 ربط المفضلة بالمستخدم (حسب NextAuth الـ userId نوعه String لأننا استخدمنا cuid)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   productId       Int
   favoriteProduct product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
   addedAt         DateTime @default(now())
 
-  // ⚠️ ملاحظة: لا تضع @unique هنا بمفرده. لاحقاً عندما تضيف الـ userId، ستكون القاعدة: @@unique([userId, productId])
+  // يمنع المستخدم من اضافة نفس المنتج للمفضلة أكثر من مرة
+  @@unique([userId, productId])
 }
 
 model cart {
   id              Int          @id @default(autoincrement())
+  
+  userId          String        // 👈 ربط السلة بالمستخدم
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   productId       Int
   productCart     product      @relation(fields: [productId], references: [id], onDelete: Cascade)
   
-  productStockId Int       @unique // ✅ جعلناه فريداً مباشرة
+  productStockId  Int          // 👈 أزلنا الـ @unique المنفردة لكي لا تمنع بقية المستخدمين
   productStock    productstock @relation(fields: [productStockId], references: [id], onDelete: Cascade)
   
   productQuantity Int          @default(1)
   addedAt         DateTime     @default(now())
 
-  // يمنع تكرار نفس المنتج بنفس القياس في السلة
-  @@unique([productId, productStockId])
+  // 👈 القاعدة الصحيحة: تمنع نفس المستخدم من تكرار نفس المنتج ونفس القياس، وتسمح لبقية المستخدمين باختياره عادي
+  @@unique([userId, productStockId])
 }
 
 model productstock {
@@ -57,7 +67,7 @@ model productstock {
   updatedAt DateTime @default(now())
   product   product  @relation(fields: [productId], references: [id], onDelete: Cascade, map: "ProductStock_productId_fkey")
   size      size     @relation(fields: [sizeId], references: [id], map: "ProductStock_sizeId_fkey")
-  carts     cart[]   // 👈 ربط المخزون بالسلة
+  carts     cart[]   
 
   @@unique([productId, sizeId], map: "ProductStock_productId_sizeId_key")
   @@index([sizeId], map: "ProductStock_sizeId_fkey")
@@ -92,8 +102,7 @@ model coupon {
   updatedAt   DateTime @default(now())
 }
 
-//user 
-
+// --- Auth & User Models ---
 
 model Account {
   id                String  @id @default(cuid())
@@ -123,13 +132,17 @@ model Session {
 }
 
 model User {
-  id            String    @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?   @unique
+  email         String?    @unique
   emailVerified DateTime?
   image         String?
   accounts      Account[]
   sessions      Session[]
+  
+  // 👈 الربط الصحيح: المستخدم الواحد له عدة عناصر سلة ومفضلة
+  carts         cart[]
+  favorites     favorite[]
 }
 
 model VerificationToken {

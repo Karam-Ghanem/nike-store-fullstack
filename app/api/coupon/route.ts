@@ -30,4 +30,12 @@ export async function POST(request:NextRequest) {
 
 
 
+export async function GET(request:NextRequest) {
+    const coupons = await prisma.coupon.findMany()
+    if(!coupons)
+        return NextResponse.json({error:"Coupons Not Found"},{status:404})
+    return NextResponse.json(coupons)
+}
+
+
 

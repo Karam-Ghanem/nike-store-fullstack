@@ -1,5 +1,7 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { Category, Gender } from "@prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from 'zod'
 
@@ -57,6 +59,13 @@ export async function POST(request:NextRequest) {
 
 
 export async function GET(request:NextResponse) {
+    const session =await  getServerSession(authOptions)
+
+    const currentUser = await prisma.user.findUnique({
+        where:{
+            email:session?.user?.email||''
+        }
+    })
     const products = await prisma.product.findMany({
         where:{
             isArchived:false
@@ -67,5 +76,5 @@ export async function GET(request:NextResponse) {
     })
     if(!products)
         return NextResponse.json({error:"can not find "},{status:401})
-    return NextResponse.json(products)
+    return NextResponse.json({products,userId:currentUser?.id}, { status: 200 })
 }

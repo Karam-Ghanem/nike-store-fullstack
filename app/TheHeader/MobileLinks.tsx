@@ -29,7 +29,8 @@ const MobileLinks = ({isOpened,setIsOpened}:{isOpened:boolean,setIsOpened:(isOpe
                 </Link>
             </Box>
           )}
-        </Box>}
+        </Box>
+        }
     </>
   )
 }

@@ -1,10 +1,11 @@
 import { Table } from "@chakra-ui/react";
 import Image from "next/image";
-import AddToCartBTN from "../products/AddToCartBTN";
+import GoToProductDetailsBTN from "../products/GoToProductDetailsBTN";
 import RemoveFromFavBTN from "./RemoveFromFavBTN";
 import { Favorite } from "./page";
 
 const FavoriteTableOnLargeDevices = ({ favoriteProducts }: { favoriteProducts: Favorite[] }) => {
+
     const ColumnHeaeder = [
         { id: 0, label: "Image", color: "#6111bb" },
         { id: 1, label: "Product", color: "#6111bb" },
@@ -27,14 +28,14 @@ const FavoriteTableOnLargeDevices = ({ favoriteProducts }: { favoriteProducts: F
                 </Table.Header>
                 <Table.Body>
                     {favoriteProducts.map((favproduct) => {
-                        const { image, name, price } = favproduct.favoriteProduct;
+                        const { image, name, price, id } = favproduct.favoriteProduct;
                         return (
                             <Table.Row key={favproduct.id}>
                                 <Table.Cell><Image src={image} width={80} height={80} alt="product img" /></Table.Cell>
                                 <Table.Cell fontWeight={'bold'}>{name}</Table.Cell>
                                 <Table.Cell fontWeight={'bold'}>{price} $</Table.Cell>
                                 <Table.Cell>
-                                    <AddToCartBTN />
+                                    <GoToProductDetailsBTN productId={id} />
                                 </Table.Cell>
                                 <Table.Cell>
                                     <RemoveFromFavBTN favoriteProductId={favproduct.id} />

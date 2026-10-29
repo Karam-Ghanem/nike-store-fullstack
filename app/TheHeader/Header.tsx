@@ -1,7 +1,6 @@
-'use client'
+
 import { Box, Flex } from '@chakra-ui/react'
-import { useState } from 'react';
-import MobileLinks from './MobileLinks';
+
 import HeaderIcons from './HeaderIcons';
 import HeaderLinks from './HeaderLinks';
 import BurgerMobileIcon from './BurgerMobileIcon';
@@ -9,7 +8,6 @@ import NikeStoreLogo from './NikeStoreLogo';
 
 
 const Header = () => {
-    const [isOpened, setIsOpened] = useState(false);
 
     return (
         <>
@@ -22,13 +20,11 @@ const Header = () => {
                     <Flex justify={{ base: 'end', md: 'space-between' }} flex={{ base: 2, md: 2 }} >
                         <HeaderLinks/>
                         <Box className={'md:hidden cursor-pointer'}>
-                            <BurgerMobileIcon isOpened={isOpened} setIsOpened={(isOpened)=>setIsOpened(isOpened)}/>
+                            <BurgerMobileIcon />
                         </Box>
                     </Flex>
                 </Flex>
             </Box>
-            {/* mobile links  */}
-            <MobileLinks setIsOpened={(isOpened)=>setIsOpened(isOpened)} isOpened={isOpened} />
         </>
     )
 }

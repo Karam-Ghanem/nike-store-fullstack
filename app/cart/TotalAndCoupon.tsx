@@ -32,14 +32,11 @@ const TotalAndCoupon = ({ productsCart }: { productsCart :Cart[]}) => {
                           <Flex color={'black'} fontWeight={'bold'} justifyContent={'space-between'}>
                               <Box>Total</Box>
                               <Box>
-                                  {/* Need Edit After Adding Coupon */}
                                   {productsCart.reduce((sum, thisProductCart) => {
                                       return sum + thisProductCart.productQuantity * thisProductCart.productCart.price
                                   }, 0)
                                   }
                                   {" "}$
-                                  {/* Need Edit After Adding Coupon */}
-
                               </Box>
                           </Flex>
                       </VStack>

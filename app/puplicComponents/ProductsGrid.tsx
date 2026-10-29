@@ -3,36 +3,25 @@ import { Box, Button, Card, HStack, SimpleGrid, Text } from "@chakra-ui/react"
 import Image from "next/image"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { $Enums, Category, favorite } from "@prisma/client"
+import { Category } from "@prisma/client"
 import axios from "axios"
 import { usePathname } from "next/navigation"
-import AddToCartBTN from "../products/AddToCartBTN"
 import ToggleFavoriteProductIconBTN from "../products/AddToFavoriteBTN"
-
-export interface ProductWithFav {
-    name: string;
-    id: number;
-    description: string | null;
-    price: number;
-    createdAt: Date;
-    updatedAt: Date;
-    category: $Enums.Category;
-    gender: $Enums.Gender;
-    image: string;
-    isArchived: boolean | null;
-    archivedAt: Date | null;
-    favorites: favorite[]
-}
+import GoToProductDetailsBTN from "../products/GoToProductDetailsBTN"
+import { ProductWithFav } from "../products/page"
+import ProductGridSkeleton from "../products/ProductGridSkeleton"
 const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProducts?: boolean, productCategory?: Category }) => {
 
 
-    const { data: products } = useQuery<ProductWithFav[]>({
+    const { data: responseData,isLoading } = useQuery<{ products: ProductWithFav[]; userId: string | null }>({
         queryKey: ['products'],
         queryFn: () => axios.get('/api/products').then(res => res.data),
-        staleTime: 60 * 1000,
+        staleTime: 1000 * 60,
         retry: 3,
-    })
-
+    });
+    
+    const products = responseData?.products || [];
+    const userId = responseData?.userId || null;
 
 
     const showedProducts = isRelatedProducts ? products?.filter(relproduct => relproduct.category == productCategory) : products
@@ -40,6 +29,8 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
     const pathName = usePathname()
     const editPage = pathName.includes('/dashboard/edit-product')
     const archivePage = pathName.includes('/dashboard/archive-product')
+    if (isLoading) return <ProductGridSkeleton skeletonCount={10} />
+
   return (
     <>
           <Box>
@@ -47,56 +38,61 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
                   <Button bg={'#6c14d0'} size={{ base: 'xs', sm: 'xl', md: 'lg' }} marginBottom={{ base: 20, sm: 12 }}>Show All Products </Button>
             </Link>
               <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={{ sm: 2, md: 10 }} >
-                  {showedProducts?.map((product) => (
-                      <Card.Root scale={{ base: '0.8', sm: '1' }} marginTop={{ base: '-80px', sm: '0' }} key={product.id} maxW="sm" overflow="hidden" bg={product.favorites.length >= 1 ? "#FECDD3" : "#f6f6f6"} className="shadow-2xl cursor-pointer" _hover={{ transition: '0.5s', transform: "translate(-5px,-5px)" }}>
-                          <Link href={`/products/${product.id}`}>
-                              <Image
-                                  src={product.image || '/LandingPage/landingPagShoese.png'}
-                                  alt="Green double couch with wooden legs"
-                                  width={250}
-                                  height={200}
-                                  style={{ width: "100%", height: "auto" }}
-                              /></Link>
-                          <Card.Body gap="2">
-                              <Card.Title>{product.name}</Card.Title>
-                              <Card.Description>
-                                  {product.description}
-                              </Card.Description>
-                              {/* ************************************************************************************** */}
-                              <Card.Description>
-                                  {product.category}
-                              </Card.Description>
-                              <Card.Description>
-                                  {product.gender}
-                              </Card.Description>
-                              {/* ********************************************************************************************** */}
-                              <Text textStyle="2xl" fontWeight="medium" letterSpacing="tight" mt="2">
-                                  {product.price.toString() + " $"}
-                              </Text>
-                          </Card.Body>
-                          <Card.Footer gap="20">
-                              <HStack>
-                                  {!editPage && !archivePage && <AddToCartBTN productId={product.id}/>}
-                                  {editPage && <Link href={`/dashboard/edit-product/${product.id}`}><Button variant="solid" bg={'#ffc107'}>Edit Product</Button></Link>}
-                                  {archivePage && <Button
-                                      variant="solid"
-                                      bg={'#D97706'}
-                                      onClick={async () => {;
-                                          await axios.patch('/api/products/' + product.id, {
-                                              isArchived: true,
-                                              archivedAt:new Date(),
-                                          })
-                                      }}
-                                  >
-                                      Archive Product
-                                  </Button>}
-
-                                  <ToggleFavoriteProductIconBTN product={product} />
-
-                              </HStack>
-                          </Card.Footer>
-                      </Card.Root>
-                  ))}
+                  {showedProducts?.map((product) => {
+                      const IsInFavoriteUser = product.favorites.find(favorite => favorite.productId == product.id && favorite.userId == userId)?.id
+                      return (
+                          (
+                              <Card.Root scale={{ base: '0.8', sm: '1' }} marginTop={{ base: '-80px', sm: '0' }} key={product.id} maxW="sm" overflow="hidden" bg={IsInFavoriteUser ? "#FECDD3" : "#f6f6f6"} className="shadow-2xl cursor-pointer" _hover={{ transition: '0.5s', transform: "translate(-5px,-5px)" }}>
+                                  <Link href={`/products/${product.id}`}>
+                                      <Image
+                                          src={product.image || '/LandingPage/landingPagShoese.png'}
+                                          alt="Green double couch with wooden legs"
+                                          width={250}
+                                          height={200}
+                                          style={{ width: "100%", height: "auto" }}
+                                      /></Link>
+                                  <Card.Body gap="2">
+                                      <Card.Title>{product.name}</Card.Title>
+                                      <Card.Description>
+                                          {product.description}
+                                      </Card.Description>
+                                      {/* ************************************************************************************** */}
+                                      <Card.Description>
+                                          {product.category}
+                                      </Card.Description>
+                                      <Card.Description>
+                                          {product.gender}
+                                      </Card.Description>
+                                      {/* ********************************************************************************************** */}
+                                      <Text textStyle="2xl" fontWeight="medium" letterSpacing="tight" mt="2">
+                                          {product.price.toString() + " $"}
+                                      </Text>
+                                  </Card.Body>
+                                  <Card.Footer gap="20">
+                                      <HStack>
+                                          {!editPage && !archivePage && <GoToProductDetailsBTN productId={product.id} />}
+                                          {editPage && <Link href={`/dashboard/edit-product/${product.id}`}><Button variant="solid" bg={'#ffc107'}>Edit Product</Button></Link>}
+                                          {archivePage && <Button
+                                              variant="solid"
+                                              bg={'#D97706'}
+                                              onClick={async () => {
+                                                  ;
+                                                  await axios.patch('/api/products/' + product.id, {
+                                                      isArchived: true,
+                                                      archivedAt: new Date(),
+                                                  })
+                                              }}
+                                          >
+                                              Archive Product
+                                          </Button>}
+                                          <ToggleFavoriteProductIconBTN product={product} />
+                                      </HStack>
+                                  </Card.Footer>
+                              </Card.Root>
+                          ))
+                  }
+                  )
+                  }
 
               </SimpleGrid>
           </Box>

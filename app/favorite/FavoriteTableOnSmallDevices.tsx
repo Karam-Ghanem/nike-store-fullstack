@@ -1,13 +1,13 @@
-import AddToCartBTN from "../products/AddToCartBTN";
 import { Favorite } from "./page";
 import { Avatar, Card, SimpleGrid } from "@chakra-ui/react"
 import RemoveFromFavBTN from "./RemoveFromFavBTN";
+import GoToProductDetailsBTN from "../products/GoToProductDetailsBTN";
 const FavoriteTableOnSmallDevices = ({ favoriteProducts }: { favoriteProducts: Favorite[] }) => {
     return (
         <>
             <SimpleGrid columns={{ base: 1, sm: 2 }} gap={10}>
                 {favoriteProducts.map(favproduct => {
-                    const { image, name, price,  } = favproduct.favoriteProduct;
+                    const { image, name, price, id } = favproduct.favoriteProduct;
 
                     return (
                         <Card.Root key={favproduct.id} marginBottom={5}>
@@ -22,7 +22,7 @@ const FavoriteTableOnSmallDevices = ({ favoriteProducts }: { favoriteProducts: F
                                 </Card.Description>
                             </Card.Body>
                             <Card.Footer justifyContent="flex-end">
-                                <AddToCartBTN />
+                                <GoToProductDetailsBTN productId={id} />
                                 <RemoveFromFavBTN favoriteProductId={favproduct.id} />
                             </Card.Footer>
                         </Card.Root>

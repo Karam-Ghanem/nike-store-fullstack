@@ -3,18 +3,14 @@ import { Alert, Box, Button, Flex, Input, SimpleGrid, Text, VStack } from "@chak
 import Image from "next/image"
 import { useState } from "react"
 import { ProductWithStocks } from "./page"
-import axios from "axios"
-import { useRouter } from "next/navigation"
 import { cart } from "@prisma/client"
+import AddToCartBTN from "./AddToCartBTN"
 
 const FullInformationProduct = ({ currentProduct, productsCart }: { currentProduct: ProductWithStocks, productsCart:cart[] }) => {
     const [selectedProductStockId, setSelectedProductStockId] = useState(0)
-    const [chosenQuantity, setChosenQuantity] = useState(0)
+    const [chosenQuantity, setChosenQuantity] = useState(1)
     const [isEnoughQuantity,setIsEnoughQuantity] = useState(true)
-    const router = useRouter()
-
     const currentProductCartQuantity = productsCart.find(productCart=>productCart.productStockId==selectedProductStockId)?.productQuantity ||0
-
     return (
         <>
             <Box className="Full Information">
@@ -64,7 +60,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                     type="number"
                                     placeholder="quantity"
                                     min={0}
-                                    defaultValue={0}
+                                    // defaultValue={0}
                                     disabled={selectedProductStockId != 0 ? false : true}
                                     max={currentProduct.stocks.find(stock => stock.id == selectedProductStockId)?.quantity}
                                 />
@@ -80,19 +76,10 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                     </Alert.Description>
                                 </Alert.Content>
                             </Alert.Root>
-                        </Box>}
-                        <Button
-                        size={{base:'xs',md:'lg'}}
-                        bg={'#7008e7'}
-                        color={'white'}
-                        _hover={{ bg:'#a800b7',color:'white'}}
-                        disabled={!isEnoughQuantity || selectedProductStockId == 0||chosenQuantity==0}
-                         onClick={async () => {
-                            axios.post('/api/cart', { productId: currentProduct.id, chosenQuantity, selectedProductStockId })
-                            setChosenQuantity(0)
-                            router.refresh()
-                        }} >
-                        Add To Cart</Button>
+                        </Box>
+                        }
+                        <AddToCartBTN chosenQuantity={chosenQuantity} currentProduct={currentProduct} isEnoughQuantity={isEnoughQuantity} selectedProductStockId={selectedProductStockId} setChosenQuantity={(newQuantity)=>setChosenQuantity(newQuantity)}/>
+
                     </VStack>
                 </SimpleGrid>
             </Box>

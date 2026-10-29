@@ -1,17 +1,26 @@
+'use client'
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import SizeTable from "./SizeTable"
 import SizeForm from "./SizeForm"
-import prisma from "@/prisma/client"
+import { useQuery } from "@tanstack/react-query"
+import axios from "axios"
+import SmallTableSkeleton from "@/app/puplicComponents/SmallTableSkeleton"
 
-const page = async () => {
-  const sizes = await prisma.size.findMany()
+const SizesPage =  () => {
+  const { data: sizes = [], isLoading } = useQuery({
+    queryKey: ['cart'],
+    queryFn: () => axios.get('/api/sizes').then(res => res.data),
+    staleTime: 60 * 100 * 1000
+  })
+
+  if (isLoading) return <SmallTableSkeleton title="sizes"/>
   return (
     <>
-      <MainTitle title="Sizes" />
+      {sizes.length > 1 && <MainTitle title="Sizes" />}
       <SizeTable sizes={sizes} />
       <SizeForm />
     </>
   )
 }
 
-export default page
+export default SizesPage

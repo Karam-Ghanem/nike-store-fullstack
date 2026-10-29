@@ -1,10 +1,12 @@
+'use client'
 import { $Enums } from "@prisma/client";
 import MainTitle from "../puplicComponents/MainTitle"
-import CartTable from "./CartTable"
-import prisma from "@/prisma/client";
-import { Box, Button, Card, Field, Flex, Input, Separator, SimpleGrid, Stack, Text, VStack } from "@chakra-ui/react";
+import { Box, Text } from "@chakra-ui/react";
 import CartPageContenentOnLargeDevice from "./CartPageContenentOnLargeDevice";
 import CartPageContenentOnSmallDevice from "./CartPageContenentOnSmallDevice";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import CartSkeleton from "./CartSkeleton";
 
 export interface Cart{
   id: number,
@@ -35,37 +37,25 @@ export interface Cart{
 }
 
 
-const CartPage = async() => {
-  const productsCart = await prisma.cart.findMany({
-    include:{
-      productCart:{
-        include:{
-          stocks:{
-            include:{
-              size:true
-            }
-          }
-        }
-      },
-      productStock: {
-        include: {
-          size: true
-        }
-      }
-    }
+const CartPage = () => {
+  const { data: productsCart = [],isLoading } = useQuery<Cart[]>({
+    queryKey:['cart'],
+    queryFn:()=>axios.get('/api/cart').then(res=>res.data),
+    staleTime:60*100*1000
   })
+  if (isLoading) return <CartSkeleton/>
+
   if(productsCart.length<1) return <MainTitle title="no products in cart"/>
 
   return (
     <>
     <MainTitle title="cart"/>
     <Box className="Cart Page Content On Large Devices" display={{base:'none',md:'block'}}>
-        <CartPageContenentOnLargeDevice productsCart={productsCart}/>
+        <CartPageContenentOnLargeDevice productsCart={productsCart} />
     </Box>
       <Box className="Cart Page Content On Small Devices" display={{base:'block',md:'none'}}>
         <CartPageContenentOnSmallDevice productsCart={productsCart} />
     </Box>
-
     </>
   )
 }

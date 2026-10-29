@@ -1,17 +1,27 @@
+'use client'
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import CouponTable from "./CouponTable"
 import CouponForm from "./CouponForm"
-import prisma from "@/prisma/client"
+import { useQuery } from "@tanstack/react-query"
+import axios from "axios"
+import SmallTableSkeleton from "@/app/puplicComponents/SmallTableSkeleton"
+import { coupon } from "@prisma/client"
 
-const page = async() => {
-  const coupons = await prisma.coupon.findMany()
+const CouponsPage = () => {
+  const { data: coupons = [], isLoading } = useQuery<coupon[]>({
+    queryKey: ['cart'],
+    queryFn: () => axios.get('/api/coupon').then(res => res.data),
+    staleTime: 60 * 100 * 1000
+  })
+
+  if (isLoading) return <SmallTableSkeleton title="coupons"/>
   return (
     <>
-    <MainTitle title="coupons"/>
+    {coupons.length > 1 && <MainTitle title="coupons" />}
     <CouponTable coupons={coupons}/>
     <CouponForm/>
     </>
   )
 }
 
-export default page
+export default CouponsPage

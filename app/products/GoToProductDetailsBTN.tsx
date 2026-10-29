@@ -2,7 +2,7 @@
 import { Button } from "@chakra-ui/react"
 import Link from "next/link";
 
-const AddToCartBTN = ({productId}:{productId:number}) => {
+const GoToProductDetailsBTN = ({ productId }: { productId: number }) => {
     return (
         <>
             <Link href={'/products/' + productId}>
@@ -18,4 +18,4 @@ const AddToCartBTN = ({productId}:{productId:number}) => {
     )
 }
 
-export default AddToCartBTN;
+export default GoToProductDetailsBTN;
