@@ -32,7 +32,7 @@ export async function PATCH(request: NextRequest, { params }: Props) {
     const body = await request.json()
     const { id } = await params
     const currentId = parseInt(id)
-    const currentSize = await prisma.coupon.findUnique({
+    const currentSize = await prisma.size.findUnique({
         where: {
             id: currentId
         }

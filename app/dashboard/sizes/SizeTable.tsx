@@ -23,9 +23,7 @@ const SizeTable = ({ sizes: sizes }: { sizes: size[] }) => {
                             <Table.Row key={size.id}>
                                 <Table.Cell textAlign={'center'} color={'#a800b7'}>
                                     <HStack justifyContent={'space-between'}>
-                                        <Text>
                                             <EditDialog size={size} />
-                                        </Text>
                                         <Text>{size.value}</Text>
                                         <Text><Button size={'xs'} bg={'red'} color={'white'} _hover={{ color: "red", bg: "white" }} onClick={async () => { await axios.delete(`/api/sizes/${size.id}`); router.refresh() }}>Delete</Button></Text>
                                     </HStack>

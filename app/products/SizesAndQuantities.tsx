@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { size } from "@prisma/client";
 import { useFieldArray, useFormContext } from "react-hook-form";
+import TextError from "../puplicComponents/TextError";
 
 const SizesAndQuantities = ({ selectedProduct}: { selectedProduct?: CustomProduct |null}) => {
 
@@ -19,7 +20,7 @@ const SizesAndQuantities = ({ selectedProduct}: { selectedProduct?: CustomProduc
 
 
 
-    const {control,register} = useFormContext<ProductForm>()
+    const {control,register,formState:{errors}} = useFormContext<ProductForm>()
 
     const { fields, append, remove } = useFieldArray({
         control,
@@ -53,7 +54,7 @@ const SizesAndQuantities = ({ selectedProduct}: { selectedProduct?: CustomProduc
                       ))}
                   </Box>
               </Box>
-
+              <TextError>{errors.stocks?.message}</TextError>
               <SimpleGrid columns={{ base: 2 }} gap={10} marginBottom={4}>
                   {fields.map((selectedSize, index) => {
                       const sizeObj = Sizes?.find(s => s.id === selectedSize.sizeId);
@@ -67,6 +68,7 @@ const SizesAndQuantities = ({ selectedProduct}: { selectedProduct?: CustomProduc
                   })}
               </SimpleGrid>
           </Box>
+          
     </>
   )
 }

@@ -2,14 +2,12 @@ import { Button, Menu, Portal } from "@chakra-ui/react"
 import { Controller, useFormContext } from "react-hook-form"
 import ProductForm, { CustomProduct } from "./ProductForm"
 import { Category } from "@prisma/client";
+import TextError from "../puplicComponents/TextError";
 
 const CategoryMenue = ({selectedProduct}:{selectedProduct?:CustomProduct|null}) => {
-    // const { control } = useForm<ProductForm>({
-    //     defaultValues: {
-    //         category: selectedProduct && selectedProduct?.category || undefined,
-    // }});
 
-    const {control} = useFormContext<ProductForm>()
+
+    const {control,formState:{errors}} = useFormContext<ProductForm>();
 
     const CategoryList = Object.values(Category);
 
@@ -35,8 +33,11 @@ const CategoryMenue = ({selectedProduct}:{selectedProduct?:CustomProduct|null}) 
                           </Menu.Positioner>
                       </Portal>
                   </Menu.Root>
+
               )}
           />
+          <TextError>{errors.category?.message}</TextError>
+
     </>
   )
 }

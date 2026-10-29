@@ -2,12 +2,14 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { UploadButton } from "../utils/uploadthing";
 import Image from "next/image";
 import { useFormContext } from "react-hook-form";
+import TextError from "../puplicComponents/TextError";
+import ProductForm from "./ProductForm";
 
 const UploadingFile = () => {
 
 
 
-    const { setValue,watch } = useFormContext() // retrieve all hook methods
+    const { setValue,watch,formState:{errors} } = useFormContext<ProductForm>() // retrieve all hook methods
     const image = watch("image");
 
   return (
@@ -15,7 +17,6 @@ const UploadingFile = () => {
           <Box className="Uploading File">
               <Flex marginY={4}>
                   <UploadButton
-        
                       endpoint="imageUploader"
                       onClientUploadComplete={(res) => {
                           if (res && res[0]) {
@@ -39,6 +40,9 @@ const UploadingFile = () => {
                       </Box>
                   )}
               </Box>
+              
+              <TextError>{errors.image?.message}</TextError>
+
           </Box>
     </>
   )

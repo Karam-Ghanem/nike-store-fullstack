@@ -1,11 +1,11 @@
 'use client'
 import MainTitle from "@/app/puplicComponents/MainTitle"
-import CouponTable from "./CouponTable"
-import CouponForm from "./CouponForm"
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import SmallTableSkeleton from "@/app/puplicComponents/SmallTableSkeleton"
 import { coupon } from "@prisma/client"
+import Coupon_Size_Table from "@/app/puplicComponents/Coupon_Size_Table"
+import Coupon_Size_Form from "@/app/puplicComponents/Coupon_Size_Form"
 
 const CouponsPage = () => {
   const { data: coupons = [], isLoading } = useQuery<coupon[]>({
@@ -18,8 +18,8 @@ const CouponsPage = () => {
   return (
     <>
     {coupons.length > 1 && <MainTitle title="coupons" />}
-    <CouponTable coupons={coupons}/>
-    <CouponForm/>
+    <Coupon_Size_Table type="coupon" items={coupons}/>
+    <Coupon_Size_Form type="coupon"/>
     </>
   )
 }

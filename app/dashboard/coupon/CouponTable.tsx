@@ -9,7 +9,6 @@ import MainTitle from "@/app/puplicComponents/MainTitle"
 const CouponTable = ({ coupons }: { coupons :coupon[]}) => {
     const router = useRouter()
     if (coupons.length < 1) return <MainTitle title="no coupons to show" />
-
   return (
     <>
     <Flex justify={'center'}>

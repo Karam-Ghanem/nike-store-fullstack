@@ -1,6 +1,8 @@
 import prisma from "@/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import z from 'zod'
+
+
 export const sizesSchema = z.object({
     value:z.string().max(2).min(2)
 })

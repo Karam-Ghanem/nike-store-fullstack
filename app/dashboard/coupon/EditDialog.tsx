@@ -1,60 +1,65 @@
-"use client"
 
+import { couponSchema } from "@/app/api/coupon/route"
 import { Button, Dialog, Field, Input, Portal, Stack } from "@chakra-ui/react"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { coupon } from "@prisma/client"
 import axios from "axios"
 import { useRouter } from "next/navigation"
-import { useRef, useState } from "react"
+import { useRef,  } from "react"
+import { useForm } from "react-hook-form"
+import { Coupon } from "./CouponForm"
+import TextError from "@/app/puplicComponents/TextError"
 
 
 const EditDialog = ({ coupon }: { coupon: coupon }) => {
 
     const router = useRouter()
-    const [couponValue, setcouponValue] = useState<string>('')
+    const {register,handleSubmit,formState:{errors}} = useForm<Coupon>({resolver:zodResolver(couponSchema)})
     const ref = useRef<HTMLInputElement | null>(null)
     return (
         <Dialog.Root initialFocusEl={() => ref.current}>
             <Dialog.Trigger asChild>
-
-
                 <Button size={'xs'} bg={'blue'} color={'white'} _hover={{ color: "blue", bg: "white" }} >Edit</Button>
-
             </Dialog.Trigger>
             <Portal>
                 <Dialog.Backdrop />
                 <Dialog.Positioner>
-                    <Dialog.Content>
-                        <Dialog.Header>
-                            <Dialog.Title>Edit Coupon</Dialog.Title>
-                        </Dialog.Header>
-                        <Dialog.Body pb="4">
-                            <Stack gap="4">
-                                <Field.Root>
-                                    <Field.Label>Edited Coupon</Field.Label>
-                                    <Input onChange={(couponValue) => setcouponValue(couponValue.target.value)} defaultValue={coupon.couponValue || ""} placeholder="Edited Coupon" />
-                                </Field.Root>
-                            </Stack>
-                        </Dialog.Body>
-                        <Dialog.Footer>
-                            <Dialog.ActionTrigger asChild>
-                                <Button className="cancel" variant="outline">Cancel</Button>
-                            </Dialog.ActionTrigger>
-                            <Dialog.ActionTrigger asChild>
-                                <Button
-                                    size={'xs'}
-                                    bg={'blue'}
-                                    color={'white'}
-                                    _hover={{ color: "blue", bg: "white" }}
-                                    onClick={async () => {
-                                        await axios.patch(`/api/coupon/${coupon.id}`, { couponValue })
-                                        router.refresh()
-                                    }}
-                                >
-                                    Edit
-                                </Button>
-                            </Dialog.ActionTrigger>
-                        </Dialog.Footer>
-                    </Dialog.Content>
+                    <form onSubmit={handleSubmit(async(data)=>{
+                        await axios.patch(`/api/coupon/${coupon.id}`, { couponValue:data.couponValue })
+                        router.refresh()
+                    })}>
+                        <Dialog.Content>
+                            <Dialog.Header>
+                                <Dialog.Title>Edit Coupon</Dialog.Title>
+                            </Dialog.Header>
+                            <Dialog.Body pb="4">
+                                <Stack gap="4">
+                                    <Field.Root>
+                                        <Field.Label>Edited Coupon</Field.Label>
+                                        <Input {...register('couponValue')} defaultValue={coupon.couponValue || ""} placeholder="Edited Coupon" />
+                                        <TextError>{errors.couponValue?.message}</TextError>
+                                    </Field.Root>
+                                </Stack>
+                            </Dialog.Body>
+                            <Dialog.Footer>
+                                <Dialog.ActionTrigger asChild>
+                                    <Button className="cancel" variant="outline">Cancel</Button>
+                                </Dialog.ActionTrigger>
+                                <Dialog.ActionTrigger asChild>
+                                    <Button
+                                        size={'xs'}
+                                        bg={'blue'}
+                                        color={'white'}
+                                        _hover={{ color: "blue", bg: "white" }}
+                                        type="submit"
+                                    >
+                                        Edit
+                                    </Button>
+                                </Dialog.ActionTrigger>
+                            </Dialog.Footer>
+                        </Dialog.Content>
+                    </form>
+
                 </Dialog.Positioner>
             </Portal>
         </Dialog.Root>

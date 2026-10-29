@@ -27,7 +27,7 @@ const EditSelectedProduct = async({params}:Props) => {
 
   return (
     <>
-    <MainTitle title={`edit product ${selectedProduct?.id}`}/>
+    <MainTitle title={`edit product ${selectedProduct?.name}`}/>
       <ProductForm selectedProduct={selectedProduct!} />
     </>
   )

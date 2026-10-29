@@ -10,22 +10,34 @@ export const productStockSchema = z.object({
     quantity: z.number().int("must be integer number ").min(0, "can not be less than 0"),
 });
 
-// 2. مخطط التحقق الخاص بـ Product
 export const createProductSchema = z.object({
-    name: z.string().min(1, "can not be empty").max(255, " must not exceed 255 characters").optional(),
+    name: z.string()
+        .min(1, "Name cannot be empty")
+        .max(255, "Name must not exceed 255 characters"),
 
-    description: z.string().max(65535, "too long").optional(),
+    description: z.string()
+        .max(65535, "Description is too long"),
 
-    price: z.number().positive("must be bigger than 0").refine((val) => Number(val.toFixed(2)) === val, { message: " must not exceed two decimal places.", }).optional(),
+    price: z.number()
+        .positive("Price must be bigger than 0")
+        .refine((val) => Number(val.toFixed(2)) === val, {
+            message: "Price must not exceed two decimal places",
+        }),
 
-    image: z.string().url("Invalid ").max(255, "too long").optional().nullable(),
+    image: z.string()
+        .url("Invalid URL")
+        .max(255, "Image URL is too long"),
 
-    gender: z.enum(Gender, {message: "Select From Gender Menu",}).optional(),
+    gender: z.enum(Gender, {
+        message: "Select From Gender Menu"
+    }),
 
-    category: z.enum(Category, { message: "Select From Category Menu"}).optional(),
+    category: z.enum(Category, {
+        message: "Select From Category Menu"
+    }),
 
-    stocks: z.array(productStockSchema).min(1, "At least one size and stock must be added to the product.").optional(),
-
+    stocks: z.array(productStockSchema)
+        .min(1, "At least one size and stock must be added to the product."),
 });
 
 

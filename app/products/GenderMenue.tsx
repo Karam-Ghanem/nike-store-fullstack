@@ -2,10 +2,11 @@ import { Button, Menu, Portal } from "@chakra-ui/react"
 import { Controller, useFormContext } from "react-hook-form"
 import ProductForm, { CustomProduct } from "./ProductForm"
 import { Gender } from "@prisma/client";
+import TextError from "../puplicComponents/TextError";
 
 const GenderMenue = ({ selectedProduct }: { selectedProduct?: CustomProduct |null}) => {
 
-    const {control} = useFormContext<ProductForm>()
+    const {control,formState:{errors}} = useFormContext<ProductForm>()
     const GenderList = Object.values(Gender);
 
     return (
@@ -39,7 +40,9 @@ const GenderMenue = ({ selectedProduct }: { selectedProduct?: CustomProduct |nul
                     </Menu.Root>
                 )}
             />
+            <TextError>{errors.gender?.message}</TextError >
         </>
+        
     )
 }
 

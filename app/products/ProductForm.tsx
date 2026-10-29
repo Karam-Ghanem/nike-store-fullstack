@@ -10,7 +10,9 @@ import GenderMenue from "./GenderMenue";
 import FormSubmitionButton from "../api/products/FormSubmitionButton";
 import DescriptionTextArea from "./DescriptionTextArea";
 import SizesAndQuantities from "./SizesAndQuantities";
-
+import { zodResolver } from '@hookform/resolvers/zod';
+import z from 'zod'
+import { createProductSchema } from "../api/products/route";
 interface ProductStocks {
     sizeId: number;
     quantity: number;
@@ -41,12 +43,12 @@ interface Props {
     selectedProduct?: CustomProduct;
 }
 
+type productForm = z.infer<typeof createProductSchema>
 
 const ProductForm = ({ selectedProduct }: Props) => {
 
 
 
-    // const {  handleSubmit} = useForm<ProductForm>();
     const selectedQuantities: { sizeId: number, quantity: number }[] = []
     if (selectedProduct) {
         for (let i = 0; i < selectedProduct?.stocks.length; i++) {
@@ -56,7 +58,8 @@ const ProductForm = ({ selectedProduct }: Props) => {
         }
     }
 
-    const methods = useForm<ProductForm>({
+    const methods = useForm<productForm>({
+        resolver: zodResolver(createProductSchema),
         defaultValues: {
             description: selectedProduct ? selectedProduct?.description ?? undefined : "",
             gender: selectedProduct && selectedProduct?.gender || undefined,
