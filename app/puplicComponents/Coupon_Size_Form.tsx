@@ -10,7 +10,7 @@ import z from 'zod'
 import { coupon, size } from "@prisma/client"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
-
+import { Spinner } from "@chakra-ui/react"
 
 
 type DataType = "size" | "coupon"
@@ -26,7 +26,7 @@ const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
 
     const queryClient = useQueryClient()
 
-    const { mutate: AddCoupon } = useMutation({
+    const { mutate: AddCoupon,isPending:addingCouponPending } = useMutation({
         mutationFn:addCoupon,
         onSuccess:()=>{
             toast.success('Coupon Added Successfully !')
@@ -39,7 +39,7 @@ const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
         
     })
 
-    const { mutate: AddSize } = useMutation({
+    const { mutate: AddSize,isPending:addingSizePending } = useMutation({
         mutationFn: addSize,
         onSuccess:()=>{
             toast.success('Size Added Successfully !')
@@ -52,10 +52,12 @@ const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
         
     })
 
+    const AddingInPending = addingCouponPending || addingSizePending
+
 
     const currentSchema = type=='coupon' ? couponSchema : sizesSchema
 
-    const { register, handleSubmit, formState: { errors },reset } = useForm<z.infer<typeof currentSchema>>({ resolver: zodResolver(currentSchema) })
+    const { register, handleSubmit, formState: { errors }, reset } = useForm<z.infer<typeof currentSchema>>({ resolver: zodResolver(currentSchema) })
     return (
         <>
             <Flex marginY={{ base: 0, sm: 20 }} justifyContent={'center'} >
@@ -76,7 +78,14 @@ const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
                                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                 : (errors as any).value?.message}
                         </TextError>
-                        <Button type="submit" size={'xs'} bg={'#6a13cc'}>Add {type=="coupon" ? "Coupon" : "Size"}</Button>
+                        <Button  type="submit" size={'xs'} bg={'#6a13cc'}>{
+                            AddingInPending ? 
+                                "Adding...  "  
+                                :
+                                ` Add ${type == "coupon" ? "Coupon" : "Size"} `
+                            }
+                            {AddingInPending && <Spinner size="sm" />}
+                        </Button>
                     </form>
                 </Box>
             </Flex>

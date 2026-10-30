@@ -1,6 +1,6 @@
 'use client'
 import { Box, Flex, SimpleGrid } from "@chakra-ui/react"
-import { $Enums, Category, Gender, product, size } from "@prisma/client";
+import { $Enums, Category, Gender, size } from "@prisma/client";
 import { FormProvider, useForm } from "react-hook-form";
 import axios from "axios";
 import NameAndPriceField from "./NameAndPriceField";
@@ -59,7 +59,7 @@ const ProductForm = ({ selectedProduct }: Props) => {
 
     const queryClient = useQueryClient()
 
-    const {mutate:AddProduct} = useMutation({
+    const {mutate:AddProduct,isPending:addingProdctIsPending} = useMutation({
         mutationFn:addProduct,
         onSuccess:()=>{
             toast.success("One Product Added Successfully !")
@@ -72,13 +72,11 @@ const ProductForm = ({ selectedProduct }: Props) => {
         }
 
     })
-    const {mutate:EditProduct} = useMutation({
+    const { mutate: EditProduct, isPending: editingProdctIsPending } = useMutation({
         mutationFn: editProduct,
         onSuccess:()=>{
             toast.success("One Product Edited Successfully !")
             queryClient.invalidateQueries({queryKey:['products']})
-            reset()
-
         },
         onError:()=>{
             toast.error('Failed On Editing Product')
@@ -115,10 +113,8 @@ const ProductForm = ({ selectedProduct }: Props) => {
         <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit( (data) => {
                 if (selectedProduct?.id) {
-                    // await axios.patch('/api/products/' + selectedProduct.id,data);
                     EditProduct({ selectedProductId: selectedProduct.id ,data})
                 } else {
-                    // await axios.post('/api/products', data);
                     AddProduct(data)
                 }
             })}>
@@ -144,7 +140,8 @@ const ProductForm = ({ selectedProduct }: Props) => {
                         </Flex>
                     </Box>
                 </SimpleGrid>
-                <FormSubmitionButton selectedProduct={selectedProduct} />
+                <FormSubmitionButton selectedProduct={selectedProduct} addingProdctIsPending={addingProdctIsPending} editingProdctIsPending={editingProdctIsPending} />
+                {/* <FormSubmitionButton selectedProduct={selectedProduct} addingProdctIsPending={true} editingProdctIsPending={true} /> */}
             </form>
         </FormProvider>
     );

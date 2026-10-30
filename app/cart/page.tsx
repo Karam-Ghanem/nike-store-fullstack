@@ -41,7 +41,7 @@ const CartPage = () => {
   const { data: productsCart = [],isLoading } = useQuery<Cart[]>({
     queryKey:['cart'],
     queryFn:()=>axios.get('/api/cart').then(res=>res.data),
-    staleTime:60*100*1000
+    staleTime:0
   })
   if (isLoading) return <CartSkeleton/>
 

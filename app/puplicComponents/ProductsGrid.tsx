@@ -1,5 +1,5 @@
 'use client'
-import { Box, Button, Card, HStack, SimpleGrid, Text } from "@chakra-ui/react"
+import { Box, Button, Card, HStack, SimpleGrid, Spinner, Text } from "@chakra-ui/react"
 import Image from "next/image"
 import Link from "next/link"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -11,21 +11,24 @@ import GoToProductDetailsBTN from "../products/GoToProductDetailsBTN"
 import { ProductWithFav } from "../products/page"
 import ProductGridSkeleton from "../products/ProductGridSkeleton"
 import toast from 'react-hot-toast';
+import { useState } from "react"
 
 const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProducts?: boolean, productCategory?: Category }) => {
 
+    const [archivedProductId, setArchivedProductId] = useState(0)
 
     const { data: responseData,isLoading } = useQuery<{ products: ProductWithFav[]; userId: string | null }>({
         queryKey: ['products'],
         queryFn: () => axios.get('/api/products').then(res => res.data),
-        staleTime: 1000 * 60,
+        staleTime:0,
         retry: 3,
     });
 
     const archiveProduct = (async (product: ProductWithFav) => await axios.patch('/api/products/'+ product.id+'/archive', { isArchived: true, archivedAt: new Date() }))
 
         const queryClient = useQueryClient()
-        const {mutate:ArchiveProduct} = useMutation({
+
+        const {mutate:ArchiveProduct,isPending:archivingIsPending} = useMutation({
             mutationFn:archiveProduct,
             onSuccess:()=>{
                 toast.success('Archived successfully !')
@@ -91,11 +94,19 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
                                           {archivePage && <Button
                                               variant="solid"
                                               bg={'#D97706'}
-//   *****************************************************
-                                              onClick={() => ArchiveProduct(product)}
-//   *****************************************************
+                                              onClick={() =>{ 
+                                                ArchiveProduct(product)
+                                                setArchivedProductId(product.id)
+                                            }}
                                           >
-                                              Archive Product
+                                              {
+                                                  (archivingIsPending && (archivedProductId == product.id)) ?
+                                                      "Archiving...  "
+                                                      :
+                                                      "Archive Product "
+                                              }
+                                              {(archivingIsPending && (archivedProductId == product.id)) && <Spinner size="sm" />}
+
                                           </Button>}
                                           <ToggleFavoriteProductIconBTN product={product} />
                                       </HStack>

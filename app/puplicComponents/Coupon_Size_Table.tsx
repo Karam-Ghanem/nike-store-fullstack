@@ -1,18 +1,19 @@
 
 'use client'
-import { Button, Flex, HStack, Table, Text } from "@chakra-ui/react"
+import { Button, Flex, HStack, Spinner, Table, Text } from "@chakra-ui/react"
 import { coupon, size } from "@prisma/client"
 import axios from "axios"
-import { useRouter } from "next/navigation"
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import EditDialog from "./EditDialog"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
+import { useState } from "react"
 
 
 type DataType = "size" | "coupon";
 
 type Items<T extends DataType> = T extends "size" ? size : coupon
+
 
 
 interface Props<T extends DataType>{
@@ -22,12 +23,13 @@ interface Props<T extends DataType>{
 
 
 const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {    
+    const [deletedProductId,setDeletedProductId] = useState(0)
     const deleteCoupon = (async (couponId: number) => await axios.delete(`/api/coupon/${couponId}`))
     const deleteSize = (async (sizeId: number) => await axios.delete(`/api/sizes/${sizeId}`))
 
     const queryClient = useQueryClient()
 
-    const { mutate: DeleteCoupon } = useMutation({
+    const { mutate: DeleteCoupon, isPending: deletingCouponPending } = useMutation({
         mutationFn: deleteCoupon,
         onSuccess: () => {
             toast.success('Coupon Delete Successfully !')
@@ -40,7 +42,7 @@ const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {
     })
 
 
-    const { mutate: DeleteSize } = useMutation({
+    const { mutate: DeleteSize, isPending: deletingSizePending } = useMutation({
         mutationFn: deleteSize,
         onSuccess: () => {
             toast.success('Size Delete Successfully !')
@@ -54,6 +56,7 @@ const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {
 
 
     if (items.length < 1) return <MainTitle title={`no ${type=="coupon"? 'coupons': 'sizes'} to show`} />
+    const deletingInPending = deletingCouponPending || deletingSizePending
 
   return (
     <>
@@ -83,11 +86,21 @@ const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {
                                              { () => {
                                                 if(type=='coupon'){
                                                     DeleteCoupon((item as coupon).id)
+                                                    setDeletedProductId((item as coupon).id)
                                                 }
                                                 else if(type=='size'){
                                                     DeleteSize((item as size).id)
+                                                    setDeletedProductId((item as size).id)
                                                 }
-                                            }}>Delete</Button></Text>
+                                            }}>
+                                              {
+                                                  (deletingInPending&&(deletedProductId==item.id))?
+                                                      "Deleting...  "
+                                                      :
+                                                      "Delete"
+                                              }
+                                              {(deletingInPending&&(deletedProductId==item.id)) && <Spinner size="sm" />}
+                                            </Button></Text>
                                   </HStack>
                               </Table.Cell>
                           </Table.Row>

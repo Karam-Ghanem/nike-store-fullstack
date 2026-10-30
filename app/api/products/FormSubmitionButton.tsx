@@ -1,7 +1,9 @@
 import { CustomProduct } from "@/app/products/ProductForm"
-import { Button } from "@chakra-ui/react"
+import { Button, Spinner } from "@chakra-ui/react"
 
-const FormSubmitionButton = ({ selectedProduct }: { selectedProduct?: CustomProduct }) => {
+const FormSubmitionButton = ({ selectedProduct, addingProdctIsPending, editingProdctIsPending }: { selectedProduct?: CustomProduct, addingProdctIsPending:boolean, editingProdctIsPending:boolean }) => {
+
+    const AddingInPending = addingProdctIsPending || editingProdctIsPending
     return (
         <>
             <Button
@@ -11,7 +13,14 @@ const FormSubmitionButton = ({ selectedProduct }: { selectedProduct?: CustomProd
                 marginTop={4}
                 size={{base:'xs',md:'md',lg:'lg'}}
             >
-                {selectedProduct?.id ? "Edit Product" : "Add Product"}
+                {/* {selectedProduct?.id ? "Edit Product" : "Add Product"} */}
+
+                {AddingInPending ?
+                    `  ${selectedProduct ? "Editing..." : "Adding..."} `
+                    :
+                    `  ${selectedProduct ? "Edit" : "Add"}  Product`
+                }
+                {AddingInPending && <Spinner size="sm" />}
             </Button>
         </>
     )

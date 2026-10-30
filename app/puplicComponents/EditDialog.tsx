@@ -1,10 +1,10 @@
 import { couponSchema } from "@/app/api/coupon/route"
-import { Button, Dialog, Field, Input, Portal, Stack } from "@chakra-ui/react"
+import { Button, Dialog, Field, Input, Portal, Spinner, Stack } from "@chakra-ui/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { coupon, size } from "@prisma/client"
 import axios from "axios"
 import { useRouter } from "next/navigation"
-import { useRef, } from "react"
+import { useRef, useState, } from "react"
 import { useForm } from "react-hook-form"
 import TextError from "@/app/puplicComponents/TextError"
 import { sizesSchema } from "../api/sizes/route"
@@ -23,6 +23,13 @@ interface Props<T extends DataType > {
 
 const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
 
+
+    // for detect the actual item which we ant delete it :
+    const [selectedItemId, setSelectedItemId] = useState(0)
+    const router = useRouter()
+
+
+
     const editCoupon = (async (data:{couponId:number,couponValue: string}) => {
         const {couponId,couponValue} = data
         await axios.patch(`/api/coupon/${couponId}`, {couponValue })
@@ -35,28 +42,32 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
 
     const queryClient = useQueryClient()
 
-    const { mutate: EditCoupon } = useMutation({
+    const { mutate: EditCoupon, isPending: editCouponPending } = useMutation({
         mutationFn: editCoupon,
         onSuccess: () => {
             toast.success('Coupon Edited Successfully !')
             queryClient.invalidateQueries({ queryKey: ['coupons'] })
+            router.refresh()
         },
         onError: () => {
             toast.error('Failed To Edit Coupon')
         }
+        
 
     })
 
 
-    const { mutate: EditSize } = useMutation({
+    const { mutate: EditSize, isPending: editSizePending } = useMutation({
         mutationFn: editSize,
         onSuccess: () => {
             toast.success('Size Edited Successfully !')
             queryClient.invalidateQueries({ queryKey: ['sizes'] })
+            router.refresh()
         },
         onError: () => {
             toast.error('Failed To Edit Size')
         }
+
 
     })
 
@@ -64,7 +75,6 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
 
     const currentSchema = type=="size" ? sizesSchema : couponSchema
 
-    const router = useRouter()
     const { register, handleSubmit, formState: { errors} } = useForm<z.infer<typeof currentSchema>>({ resolver: zodResolver(currentSchema) })
     const ref = useRef<HTMLInputElement | null>(null)
 
@@ -72,7 +82,14 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
     return (
         <Dialog.Root initialFocusEl={() => ref.current}>
             <Dialog.Trigger asChild>
-                <Button size={'xs'} bg={'blue'} color={'white'} _hover={{ color: "blue", bg: "white" }} >Edit</Button>
+                <Button size={'xs'} bg={'blue'} color={'white'} _hover={{ color: "blue", bg: "white" }} >                                        {
+                    ((editSizePending || editCouponPending) && (item.id == selectedItemId)) ?
+                        "Edited...  "
+                        :
+                        "Edit"
+                }
+                    {((editSizePending || editCouponPending) && (item.id == selectedItemId)) && <Spinner size="sm" />}
+                </Button>
             </Dialog.Trigger>
             <Portal>
                 <Dialog.Backdrop />
@@ -87,7 +104,6 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
                             EditSize({ sizeId: (item as size).id, value: (data as size).value! })
 
                         }
-                        router.refresh()
                     })}>
                         <Dialog.Content>
                             <Dialog.Header>
@@ -119,8 +135,16 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
                                         color={'white'}
                                         _hover={{ color: "blue", bg: "white" }}
                                         type="submit"
+                                        onClick={() => setSelectedItemId(item.id)}
                                     >
-                                        Edit
+                                        {
+                                            ((editSizePending || editCouponPending) && (item.id == selectedItemId)) ?
+                                                "Edited...  "
+                                                :
+                                                "Edit"
+                                        }
+                                        {((editSizePending || editCouponPending) && (item.id == selectedItemId)) && <Spinner size="sm" />}
+
                                     </Button>
                                 </Dialog.ActionTrigger>
                             </Dialog.Footer>

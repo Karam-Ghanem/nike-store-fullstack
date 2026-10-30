@@ -1,13 +1,15 @@
 'use client'
-import { Button, CloseButton, Dialog, Portal, Text } from "@chakra-ui/react"
+import { Button, CloseButton, Dialog, Portal, Spinner, Text } from "@chakra-ui/react"
 import { product } from "@prisma/client"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { useRouter } from "next/navigation"
+import { useState } from "react"
 import toast from "react-hot-toast"
 
 const UnArchiveDialog = ({ item }: { item: product }) => {
 
+    const [unArchivedProductId, setUnArchivedProductId] = useState(0)
 
     const router = useRouter()
     const unarchiveProduct = async (productId:number) => await axios.patch('/api/products/' + productId + "/archive", {
@@ -15,7 +17,7 @@ const UnArchiveDialog = ({ item }: { item: product }) => {
         archivedAt: new Date(),
     })
     const queryClient = useQueryClient()
-    const {mutate:UnArchiveProduct} = useMutation({
+    const {mutate:UnArchiveProduct,isPending:unArchivingPending} = useMutation({
         mutationFn:unarchiveProduct,
         onSuccess:()=>{
             toast.success("UnArchived successfully")
@@ -34,8 +36,14 @@ const UnArchiveDialog = ({ item }: { item: product }) => {
                   {/* ******************   here button to open     ******************************************* */}
                   <Button bg={'#f6f6f6'} color={'red'}
                       _hover={{ bg: 'red', color: '#f6f6f6' }}
-
-                  >X
+                  >
+                      {
+                          (unArchivingPending && (unArchivedProductId == item.id)) ?
+                              "UnArchiving...  "
+                              :
+                              "X"
+                      }
+                      {(unArchivingPending && (unArchivedProductId == item.id)) && <Spinner size="sm" />}
                   </Button>
                   {/* ******************   here button to open     ******************************************* */}
 
@@ -70,10 +78,12 @@ const UnArchiveDialog = ({ item }: { item: product }) => {
                                   <Button
                                       bg={'#f6f6f6'}
                                       fontWeight={'medium'}
-
                                       color={'red'}
                                       _hover={{ bg: 'red', color: '#f6f6f6' }}
-                                      onClick={() => UnArchiveProduct(item.id)}
+                                      onClick={() => {
+                                        UnArchiveProduct(item.id)
+                                        setUnArchivedProductId(item.id)
+                                    }}
                                   >Yes
                                   </Button>
                               </Dialog.ActionTrigger>

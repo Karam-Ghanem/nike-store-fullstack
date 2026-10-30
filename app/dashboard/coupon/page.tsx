@@ -11,7 +11,7 @@ const CouponsPage = () => {
   const { data: coupons = [], isLoading } = useQuery<coupon[]>({
     queryKey: ['coupons'],
     queryFn: () => axios.get('/api/coupon').then(res => res.data),
-    staleTime: 60 * 100 * 1000
+    staleTime: 0
   })
 
   if (isLoading) return <SmallTableSkeleton title="coupons"/>
