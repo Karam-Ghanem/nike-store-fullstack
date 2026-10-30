@@ -6,6 +6,8 @@ import axios from "axios"
 import { useRouter } from "next/navigation"
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import EditDialog from "./EditDialog"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import toast from "react-hot-toast"
 
 
 type DataType = "size" | "coupon";
@@ -20,7 +22,36 @@ interface Props<T extends DataType>{
 
 
 const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {    
-    const router = useRouter()
+    const deleteCoupon = (async (couponId: number) => await axios.delete(`/api/coupon/${couponId}`))
+    const deleteSize = (async (sizeId: number) => await axios.delete(`/api/sizes/${sizeId}`))
+
+    const queryClient = useQueryClient()
+
+    const { mutate: DeleteCoupon } = useMutation({
+        mutationFn: deleteCoupon,
+        onSuccess: () => {
+            toast.success('Coupon Delete Successfully !')
+            queryClient.invalidateQueries({ queryKey: ['coupons'] })
+        },
+        onError: () => {
+            toast.error('Failed To Delete Coupon')
+        }
+
+    })
+
+
+    const { mutate: DeleteSize } = useMutation({
+        mutationFn: deleteSize,
+        onSuccess: () => {
+            toast.success('Size Delete Successfully !')
+            queryClient.invalidateQueries({ queryKey: ['sizes'] })
+        },
+        onError: () => {
+            toast.error('Failed To Delete Size')
+        }
+
+    })
+
 
     if (items.length < 1) return <MainTitle title={`no ${type=="coupon"? 'coupons': 'sizes'} to show`} />
 
@@ -49,15 +80,13 @@ const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {
                                            color={'white'}
                                             _hover={{ color: "red", bg: "white" }}
                                              onClick=
-                                             {async () => {
+                                             { () => {
                                                 if(type=='coupon'){
-                                                    await axios.delete(`/api/coupon/${(item as coupon).id}`);
+                                                    DeleteCoupon((item as coupon).id)
                                                 }
                                                 else if(type=='size'){
-                                                    await axios.delete(`/api/sizes/${(item as size).id}`);
-
+                                                    DeleteSize((item as size).id)
                                                 }
-                                                 router.refresh()
                                             }}>Delete</Button></Text>
                                   </HStack>
                               </Table.Cell>

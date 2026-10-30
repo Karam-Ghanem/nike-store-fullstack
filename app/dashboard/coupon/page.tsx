@@ -9,7 +9,7 @@ import Coupon_Size_Form from "@/app/puplicComponents/Coupon_Size_Form"
 
 const CouponsPage = () => {
   const { data: coupons = [], isLoading } = useQuery<coupon[]>({
-    queryKey: ['cart'],
+    queryKey: ['coupons'],
     queryFn: () => axios.get('/api/coupon').then(res => res.data),
     staleTime: 60 * 100 * 1000
   })

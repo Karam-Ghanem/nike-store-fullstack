@@ -61,19 +61,9 @@ export async function PATCH(
         );
     }
 
-    const {isArchived,archivedAt} = body
-    let updatedProduct
-    if(isArchived) 
-        updatedProduct = await prisma.product.update({
-    where:{id:currentId},
-    data:{
-        isArchived,
-        archivedAt
-
-    }
-    })
-    else{
-        updatedProduct = await prisma.product.update({
+    const {} = body
+   
+       const  updatedProduct = await prisma.product.update({
             where: { id: currentId },
             data: {
                 isArchived:body.isArchived,
@@ -99,8 +89,5 @@ export async function PATCH(
                 stocks: true
             }
         });
-    }
-
-
     return NextResponse.json(updatedProduct);
 }

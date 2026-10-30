@@ -1,12 +1,31 @@
 'use client'
 import { Button, CloseButton, Dialog, Portal, Text } from "@chakra-ui/react"
 import { product } from "@prisma/client"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { useRouter } from "next/navigation"
+import toast from "react-hot-toast"
 
 const UnArchiveDialog = ({ item }: { item: product }) => {
 
+
     const router = useRouter()
+    const unarchiveProduct = async (productId:number) => await axios.patch('/api/products/' + productId + "/archive", {
+        isArchived: false,
+        archivedAt: new Date(),
+    })
+    const queryClient = useQueryClient()
+    const {mutate:UnArchiveProduct} = useMutation({
+        mutationFn:unarchiveProduct,
+        onSuccess:()=>{
+            toast.success("UnArchived successfully")
+            queryClient.invalidateQueries({queryKey:['products']})
+            router.refresh()
+        },
+        onError:()=>{
+            toast.error("UnArchiving failed")
+        }
+    })
 
   return (
     <>
@@ -47,21 +66,18 @@ const UnArchiveDialog = ({ item }: { item: product }) => {
                                   >Cancel
                                   </Button>
                               </Dialog.ActionTrigger>
-                              <Button
-                                  bg={'#f6f6f6'}
-                                  fontWeight={'medium'}
+                              <Dialog.ActionTrigger asChild>
+                                  <Button
+                                      bg={'#f6f6f6'}
+                                      fontWeight={'medium'}
 
-                                  color={'red'}
-                                  _hover={{ bg: 'red', color: '#f6f6f6' }}
-                                  onClick={async () => {
-                                      await axios.patch('/api/products/' + item.id, {
-                                          isArchived: false,
-                                          archivedAt: new Date(),
-                                      })
-                                      router.refresh()
-                                  }}
-                              >Yes
-                              </Button>
+                                      color={'red'}
+                                      _hover={{ bg: 'red', color: '#f6f6f6' }}
+                                      onClick={() => UnArchiveProduct(item.id)}
+                                  >Yes
+                                  </Button>
+                              </Dialog.ActionTrigger>
+
                           </Dialog.Footer>
                           <Dialog.CloseTrigger asChild>
                               <CloseButton size="sm" />

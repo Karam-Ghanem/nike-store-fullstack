@@ -8,7 +8,7 @@ import AddToCartBTN from "./AddToCartBTN"
 
 const FullInformationProduct = ({ currentProduct, productsCart }: { currentProduct: ProductWithStocks, productsCart:cart[] }) => {
     const [selectedProductStockId, setSelectedProductStockId] = useState(0)
-    const [chosenQuantity, setChosenQuantity] = useState(1)
+    const [chosenQuantity, setChosenQuantity] = useState(0)
     const [isEnoughQuantity,setIsEnoughQuantity] = useState(true)
     const currentProductCartQuantity = productsCart.find(productCart=>productCart.productStockId==selectedProductStockId)?.productQuantity ||0
     return (
@@ -60,7 +60,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                     type="number"
                                     placeholder="quantity"
                                     min={0}
-                                    // defaultValue={0}
+                                    defaultValue={0}
                                     disabled={selectedProductStockId != 0 ? false : true}
                                     max={currentProduct.stocks.find(stock => stock.id == selectedProductStockId)?.quantity}
                                 />

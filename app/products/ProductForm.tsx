@@ -1,6 +1,6 @@
 'use client'
 import { Box, Flex, SimpleGrid } from "@chakra-ui/react"
-import { $Enums, Category, Gender, size } from "@prisma/client";
+import { $Enums, Category, Gender, product, size } from "@prisma/client";
 import { FormProvider, useForm } from "react-hook-form";
 import axios from "axios";
 import NameAndPriceField from "./NameAndPriceField";
@@ -13,6 +13,8 @@ import SizesAndQuantities from "./SizesAndQuantities";
 import { zodResolver } from '@hookform/resolvers/zod';
 import z from 'zod'
 import { createProductSchema } from "../api/products/route";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 interface ProductStocks {
     sizeId: number;
     quantity: number;
@@ -48,6 +50,41 @@ type productForm = z.infer<typeof createProductSchema>
 const ProductForm = ({ selectedProduct }: Props) => {
 
 
+    const addProduct = (async (data: productForm) => await axios.post('/api/products', data))
+
+    const editProduct = (async (data: {data:productForm,selectedProductId:number}) => {
+        const {selectedProductId}=data
+        await axios.patch('/api/products/' + selectedProductId, data)
+    })
+
+    const queryClient = useQueryClient()
+
+    const {mutate:AddProduct} = useMutation({
+        mutationFn:addProduct,
+        onSuccess:()=>{
+            toast.success("One Product Added Successfully !")
+            queryClient.invalidateQueries({queryKey:['products']})
+            reset()
+
+        },
+        onError:()=>{
+            toast.error('Failed On Adding Product')
+        }
+
+    })
+    const {mutate:EditProduct} = useMutation({
+        mutationFn: editProduct,
+        onSuccess:()=>{
+            toast.success("One Product Edited Successfully !")
+            queryClient.invalidateQueries({queryKey:['products']})
+            reset()
+
+        },
+        onError:()=>{
+            toast.error('Failed On Editing Product')
+        }
+    })
+
 
     const selectedQuantities: { sizeId: number, quantity: number }[] = []
     if (selectedProduct) {
@@ -71,16 +108,18 @@ const ProductForm = ({ selectedProduct }: Props) => {
 
 
 
-    const {} = methods
+    const {reset} = methods
     
 
     return (
         <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(async (data) => {
+            <form onSubmit={methods.handleSubmit( (data) => {
                 if (selectedProduct?.id) {
-                    await axios.patch('/api/products/' + selectedProduct.id,data);
+                    // await axios.patch('/api/products/' + selectedProduct.id,data);
+                    EditProduct({ selectedProductId: selectedProduct.id ,data})
                 } else {
-                    await axios.post('/api/products', data);
+                    // await axios.post('/api/products', data);
+                    AddProduct(data)
                 }
             })}>
                 <SimpleGrid columns={{ base: 1, md: 2 }} gap={'40px'}>

@@ -9,6 +9,8 @@ import { useForm } from "react-hook-form"
 import TextError from "@/app/puplicComponents/TextError"
 import { sizesSchema } from "../api/sizes/route"
 import z from 'zod'
+import toast from "react-hot-toast"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 type DataType = "size" | "coupon"
 
@@ -20,6 +22,46 @@ interface Props<T extends DataType > {
 }
 
 const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
+
+    const editCoupon = (async (data:{couponId:number,couponValue: string}) => {
+        const {couponId,couponValue} = data
+        await axios.patch(`/api/coupon/${couponId}`, {couponValue })
+    })
+
+     const editSize = (async (data:{sizeId:number,value: string}) => {
+        const {sizeId,value} = data
+         await axios.patch(`/api/sizes/${sizeId}`, { value })
+     })
+
+    const queryClient = useQueryClient()
+
+    const { mutate: EditCoupon } = useMutation({
+        mutationFn: editCoupon,
+        onSuccess: () => {
+            toast.success('Coupon Edited Successfully !')
+            queryClient.invalidateQueries({ queryKey: ['coupons'] })
+        },
+        onError: () => {
+            toast.error('Failed To Edit Coupon')
+        }
+
+    })
+
+
+    const { mutate: EditSize } = useMutation({
+        mutationFn: editSize,
+        onSuccess: () => {
+            toast.success('Size Edited Successfully !')
+            queryClient.invalidateQueries({ queryKey: ['sizes'] })
+        },
+        onError: () => {
+            toast.error('Failed To Edit Size')
+        }
+
+    })
+
+
+
     const currentSchema = type=="size" ? sizesSchema : couponSchema
 
     const router = useRouter()
@@ -35,12 +77,14 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
             <Portal>
                 <Dialog.Backdrop />
                 <Dialog.Positioner>
-                    <form onSubmit={handleSubmit(async (data) => {
+                    <form onSubmit={handleSubmit( (data) => {
                         if(type=="coupon"){
-                            await axios.patch(`/api/coupon/${(item as coupon).id}`, { couponValue: (data as coupon).couponValue })
+                            // await axios.patch(`/api/coupon/${(item as coupon).id}`, { couponValue: (data as coupon).couponValue })
+                            EditCoupon({ couponId: (item as coupon).id, couponValue: (data as coupon).couponValue !})
                         }
                         else if(type=="size"){
-                            await axios.patch(`/api/sizes/${(item as size).id}`, { couponValue: (data as size).value })
+                            // await axios.patch(`/api/sizes/${(item as size).id}`, { couponValue: (data as size).value })
+                            EditSize({ sizeId: (item as size).id, value: (data as size).value! })
 
                         }
                         router.refresh()

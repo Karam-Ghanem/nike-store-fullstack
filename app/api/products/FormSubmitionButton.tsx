@@ -6,7 +6,6 @@ const FormSubmitionButton = ({ selectedProduct }: { selectedProduct?: CustomProd
         <>
             <Button
                 type="submit"
-                // bg={'#6b13cf'}
                 bg={selectedProduct ? "#ffc107" : "#155dfc"}
                 color="white"
                 marginTop={4}

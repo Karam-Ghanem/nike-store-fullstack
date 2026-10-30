@@ -8,6 +8,8 @@ import { useForm } from "react-hook-form"
 import { sizesSchema } from "../api/sizes/route"
 import z from 'zod'
 import { coupon, size } from "@prisma/client"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import toast from "react-hot-toast"
 
 
 
@@ -18,20 +20,52 @@ interface Props<T extends DataType> {
     type: T,
 }
 const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
+
+    const addCoupon = (async (couponValue:string) => await axios.post('/api/coupon', {couponValue}))
+    const addSize = (async (value: string) => await axios.post('/api/sizes', { value }))
+
+    const queryClient = useQueryClient()
+
+    const { mutate: AddCoupon } = useMutation({
+        mutationFn:addCoupon,
+        onSuccess:()=>{
+            toast.success('Coupon Added Successfully !')
+            queryClient.invalidateQueries({ queryKey: ['coupons']})
+            reset()
+        },
+        onError:()=>{
+            toast.error('Failed On Adding Coupon')
+        }
+        
+    })
+
+    const { mutate: AddSize } = useMutation({
+        mutationFn: addSize,
+        onSuccess:()=>{
+            toast.success('Size Added Successfully !')
+            queryClient.invalidateQueries({ queryKey: ['sizes']})
+            reset()
+        },
+        onError:()=>{
+            toast.error('Failed On Adding Size')
+        }
+        
+    })
+
+
     const currentSchema = type=='coupon' ? couponSchema : sizesSchema
 
-    const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof currentSchema>>({ resolver: zodResolver(currentSchema) })
+    const { register, handleSubmit, formState: { errors },reset } = useForm<z.infer<typeof currentSchema>>({ resolver: zodResolver(currentSchema) })
     return (
         <>
             <Flex marginY={{ base: 0, sm: 20 }} justifyContent={'center'} >
                 <Box bg={'#f6f6f6'} minW={{ base: 500 }} padding={100}>
                     <form onSubmit={handleSubmit(async (data) => {
                         if(type=="coupon"){
-                            await axios.post('/api/coupon', { couponValue: (data as coupon).couponValue })
+                            AddCoupon((data as coupon).couponValue!)
                         }
                         else if(type=='size'){
-                            await axios.post('/api/sizes', { value: (data as size).value })
-
+                            AddSize((data as size).value)
                         }
                     })}>
                         <Input {...register(type == "coupon" ? 'couponValue' : 'value')} type="text" marginBottom={2} placeholder={`Enter New ${type=="coupon"?"coupon" : "size"}`} border={'2px solid #a800b7'} />

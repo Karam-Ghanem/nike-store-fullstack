@@ -2,14 +2,16 @@
 import { Box, Button, Card, HStack, SimpleGrid, Text } from "@chakra-ui/react"
 import Image from "next/image"
 import Link from "next/link"
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Category } from "@prisma/client"
 import axios from "axios"
 import { usePathname } from "next/navigation"
-import ToggleFavoriteProductIconBTN from "../products/AddToFavoriteBTN"
+import ToggleFavoriteProductIconBTN from "../products/ToggleFavoriteProductIconBTN"
 import GoToProductDetailsBTN from "../products/GoToProductDetailsBTN"
 import { ProductWithFav } from "../products/page"
 import ProductGridSkeleton from "../products/ProductGridSkeleton"
+import toast from 'react-hot-toast';
+
 const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProducts?: boolean, productCategory?: Category }) => {
 
 
@@ -19,6 +21,20 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
         staleTime: 1000 * 60,
         retry: 3,
     });
+
+    const archiveProduct = (async (product: ProductWithFav) => await axios.patch('/api/products/'+ product.id+'/archive', { isArchived: true, archivedAt: new Date() }))
+
+        const queryClient = useQueryClient()
+        const {mutate:ArchiveProduct} = useMutation({
+            mutationFn:archiveProduct,
+            onSuccess:()=>{
+                toast.success('Archived successfully !')
+                queryClient.invalidateQueries({ queryKey: ['products']})
+            },
+            onError:()=>{
+                toast.error("Archiving failed")
+            }
+        })
     
     const products = responseData?.products || [];
     const userId = responseData?.userId || null;
@@ -75,13 +91,9 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
                                           {archivePage && <Button
                                               variant="solid"
                                               bg={'#D97706'}
-                                              onClick={async () => {
-                                                  ;
-                                                  await axios.patch('/api/products/' + product.id, {
-                                                      isArchived: true,
-                                                      archivedAt: new Date(),
-                                                  })
-                                              }}
+//   *****************************************************
+                                              onClick={() => ArchiveProduct(product)}
+//   *****************************************************
                                           >
                                               Archive Product
                                           </Button>}
