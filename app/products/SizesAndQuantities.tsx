@@ -12,7 +12,7 @@ const SizesAndQuantities = ({ selectedProduct}: { selectedProduct?: CustomProduc
     const { data: Sizes } = useQuery<size[]>({
         queryKey: ['sizes'],
         queryFn: () => axios.get('/api/sizes').then(res => res.data),
-        staleTime: 60 * 1000,
+        staleTime: 0,
         retry: 3,
     })
 

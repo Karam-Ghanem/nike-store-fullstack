@@ -10,7 +10,7 @@ const SizesPage =  () => {
   const { data: sizes = [], isLoading } = useQuery({
     queryKey: ['sizes'],
     queryFn: () => axios.get('/api/sizes').then(res => res.data),
-    staleTime: 60 * 100 * 1000
+    staleTime: 0
   })
   if (isLoading) return <SmallTableSkeleton title="sizes"/>
   return (
