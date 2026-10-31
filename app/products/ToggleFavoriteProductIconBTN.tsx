@@ -1,5 +1,5 @@
 'use client'
-import { Button } from "@chakra-ui/react";
+import { Button, Spinner } from "@chakra-ui/react";
 import axios from "axios";
 import { FaHeart } from "react-icons/fa";
 import { ProductWithFav } from "./page";
@@ -14,7 +14,7 @@ const ToggleFavoriteProductIconBTN = ({ product }: { product: ProductWithFav }) 
 
     const queryClient = useQueryClient()
 
-    const { mutate: AddToFavorite } = useMutation({
+    const { mutate: AddToFavorite,isPending:addingToFavoriteIsPending } = useMutation({
         mutationFn:addToFavorite,
         onSuccess:()=>{
             toast.success("Added to Favorites")
@@ -25,7 +25,7 @@ const ToggleFavoriteProductIconBTN = ({ product }: { product: ProductWithFav }) 
             toast.error('Failed to Add to Favorite')
         }
     })
-    const { mutate: RemoveFromFavorite } = useMutation({
+    const { mutate: RemoveFromFavorite,isPending:RemovingFromFavoriteIsPending } = useMutation({
         mutationFn:removeFromFavorite,
         onSuccess:()=>{
             toast.success("Removed From Favorites")
@@ -36,6 +36,8 @@ const ToggleFavoriteProductIconBTN = ({ product }: { product: ProductWithFav }) 
             toast.error('Failed to Remove From Favorite')
         }
     })
+
+    const processIsPending = addingToFavoriteIsPending || RemovingFromFavoriteIsPending
     return (
         <>
             <Button
@@ -51,7 +53,12 @@ const ToggleFavoriteProductIconBTN = ({ product }: { product: ProductWithFav }) 
                         AddToFavorite(product.id)
                     }
                 }}>
-                <FaHeart />
+                {addingToFavoriteIsPending && "Adding..." }
+                {RemovingFromFavoriteIsPending && "Removing..." }
+                {processIsPending && <Spinner size='md' />}
+                {!processIsPending && <FaHeart />}
+
+                
             </Button>
         </>
     )

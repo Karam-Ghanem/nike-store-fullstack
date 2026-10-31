@@ -1,4 +1,4 @@
-import { Button } from "@chakra-ui/react"
+import { Button, Spinner } from "@chakra-ui/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import toast from "react-hot-toast"
@@ -9,7 +9,7 @@ const RemoveFromCartBTN = ({ productCartId }: { productCartId:number}) => {
 
   const queryClient = useQueryClient()
 
-  const { mutate: RemoveFromCart } = useMutation({
+  const { mutate: RemoveFromCart, isPending: removingFromCartIsPending } = useMutation({
     mutationFn: removeFromCart,
     onSuccess: () => {
       toast.success("Removed From Cart Successfully!")
@@ -31,8 +31,9 @@ const RemoveFromCartBTN = ({ productCartId }: { productCartId:number}) => {
           bg={{ base: 'red', md: '#f3f1f1' }}
           _hover={{ color: '#f3f1f1', bg: 'red' }}
           onClick={() => {RemoveFromCart(productCartId)}}>
-            Remove
-          </Button>    
+        {removingFromCartIsPending ? "Removing..." : "Remove"}
+        {removingFromCartIsPending && <Spinner size='md' />}
+      </Button>    
         </>
   )
 }

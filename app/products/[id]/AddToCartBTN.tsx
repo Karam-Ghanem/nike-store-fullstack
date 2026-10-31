@@ -1,4 +1,4 @@
-import { Button } from "@chakra-ui/react"
+import { Button, Spinner } from "@chakra-ui/react"
 import axios from "axios"
 import { useRouter } from "next/navigation"
 import { ProductWithStocks } from "./page"
@@ -14,7 +14,7 @@ const AddToCartBTN = ({ isEnoughQuantity, selectedProductStockId, chosenQuantity
 
     const queryClient = useQueryClient()
 
-    const { mutate: AddToCart } = useMutation({
+    const { mutate: AddToCart,isPending:addingToCartInPending } = useMutation({
         mutationFn: addToCart,
         onSuccess: () => {
             toast.success("Added To Cart Successfully !")
@@ -41,7 +41,9 @@ const AddToCartBTN = ({ isEnoughQuantity, selectedProductStockId, chosenQuantity
                     const productId = currentProduct.id
                     AddToCart({ productId, chosenQuantity, selectedProductStockId})
                 }} >
-                Add To Cart</Button>
+                {addingToCartInPending ? "Adding...":"Add To Cart" }
+                {addingToCartInPending && <Spinner size='md'/>}
+                </Button>
         </>
     )
 }

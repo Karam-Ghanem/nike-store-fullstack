@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from "@chakra-ui/react"
+import { Button, Spinner } from "@chakra-ui/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import toast from "react-hot-toast"
@@ -12,7 +12,7 @@ const RemoveFromFavBTN = ({ favoriteProductId }: { favoriteProductId: number }) 
 
     const queryClient = useQueryClient()
 
-    const { mutate: RemoveFromFavorite } = useMutation({
+    const { mutate: RemoveFromFavorite, isPending: removingFromFravoriteIsPending } = useMutation({
         mutationFn: removeFromFavorite,
         onSuccess: () => {
             toast.success("Removed From Favorites")
@@ -35,7 +35,8 @@ const RemoveFromFavBTN = ({ favoriteProductId }: { favoriteProductId: number }) 
                     RemoveFromFavorite(favoriteProductId)
                 }}
             >
-                Remove
+                {removingFromFravoriteIsPending ? "Removing..." : "Remove"}
+                {removingFromFravoriteIsPending && <Spinner size='md' />}
             </Button>
 
         </>
