@@ -54,7 +54,7 @@ const ProductForm = ({ selectedProduct }: Props) => {
 
     const editProduct = (async (data: {data:productForm,selectedProductId:number}) => {
         const {selectedProductId}=data
-        await axios.patch('/api/products/' + selectedProductId, data)
+        await axios.patch('/api/products/' + selectedProductId, data.data)
     })
 
     const queryClient = useQueryClient()

@@ -44,9 +44,9 @@ export const createProductSchema = z.object({
 
 export async function POST(request:NextRequest) {
     const body = await request.json()
-    // const validation = createProductSchema.safeParse(body)
-    // if(!validation.success)
-    //     return NextResponse.json({error:validation.error},{status:400})
+    const validation = createProductSchema.safeParse(body)
+    if(!validation.success)
+        return NextResponse.json({error:validation.error},{status:400})
 
     const newProduct = await prisma.product.create({
         data:{
