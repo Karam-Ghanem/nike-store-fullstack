@@ -35,11 +35,11 @@ const AddToCartBTN = ({ isEnoughQuantity, selectedProductStockId, chosenQuantity
                 _hover={{ bg: '#a800b7', color: 'white' }}
                 disabled={!isEnoughQuantity || selectedProductStockId == 0 || chosenQuantity == 0}
                 onClick={async () => {
-                    axios.post('/api/cart', { productId: currentProduct.id, chosenQuantity, selectedProductStockId })
+                    const productId = currentProduct.id
+                    AddToCart({ productId, chosenQuantity, selectedProductStockId })
                     setChosenQuantity(0)
                     router.refresh()
-                    const productId = currentProduct.id
-                    AddToCart({ productId, chosenQuantity, selectedProductStockId})
+
                 }} >
                 {addingToCartInPending ? "Adding...":"Add To Cart" }
                 {addingToCartInPending && <Spinner size='md'/>}

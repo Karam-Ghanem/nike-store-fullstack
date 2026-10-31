@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { productId, chosenQuantity, selectedProductStockId } = body;
 
+
     const currentStocks = await prisma.productstock.findUnique({
         where: {
             id: selectedProductStockId,

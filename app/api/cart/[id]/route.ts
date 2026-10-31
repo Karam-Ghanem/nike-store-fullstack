@@ -25,6 +25,13 @@ export async function DELETE(request:NextResponse,{params}:Props) {
 }
 
 
+
+
+
+
+
+
+
 export async function PATCH(request:NextResponse,{params}:Props) {
     const body = await request.json()
     const {id} = await params
@@ -35,7 +42,6 @@ export async function PATCH(request:NextResponse,{params}:Props) {
             id:productId
         },
     })
-
     const currentProductStock = await prisma.productstock.findUnique({
         where:{
             id:productStockId
