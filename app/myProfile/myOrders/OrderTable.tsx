@@ -1,0 +1,77 @@
+import { Table, Text } from "@chakra-ui/react"
+import { OrderInterface } from "./page"
+import { useSession } from "next-auth/react"
+import RemoveOrderDialog from "./RemoveOrderDialog";
+import ShowOrderItemBTN from "./[id]/ShowOrderItemBTN";
+import ContinueToPayBTN from "./[id]/ContinueToPayBTN";
+import OrderStatusBadge from "./[id]/OrderStatusBadge";
+import EditOrderPhoneNumberDialog from "./[id]/EditOrderPhoneNumberDialog";
+import EditOrderDeliveryLocationDialog from "./[id]/EditOrderDeliveryLocationDialog";
+
+const OrderTable = ({ orders }: { orders: OrderInterface[] }) => {
+
+    const { data: session } = useSession()
+
+
+    return (
+        <>
+            <Table.Root size="sm">
+                <Table.Header>
+                    <Table.Row>
+                        <Table.ColumnHeader fontWeight={'bold'}>User Name</Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight={'bold'}>Phone Number</Table.ColumnHeader>
+                        <Table.ColumnHeader textAlign={'center'} fontWeight={'bold'} >Text Address</Table.ColumnHeader>
+                        <Table.ColumnHeader textAlign={'center'} fontWeight={'bold'} >Total Amount </Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight={'bold'} >Show Products </Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight={'bold'} >Status</Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight={'bold'} >Cntinue To Pay</Table.ColumnHeader>
+                        <Table.ColumnHeader color={'red'} fontWeight={'bold'} >Delete</Table.ColumnHeader>
+                    </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                    {orders!.map((order) => (
+                        <Table.Row key={order.id}>
+                            <Table.Cell color={'#6b13d0'}>{session?.user?.name}</Table.Cell>
+                            <Table.Cell fontSize={{ md: 10, lg: 'sm' }} color={'#6b13d0'}>
+
+
+                                {order.status == "PAID" && order.userPhoneNumber || ""}
+                                {order.status != "PAID" &&
+                                    <EditOrderPhoneNumberDialog order={order} />
+                                }
+
+
+                            </Table.Cell>
+
+                            <Table.Cell textAlign={'center'} color={'#6b13d0'}>
+
+                                {order.status == "PAID" && order.textAddress}
+                                {order.status != "PAID" &&
+                                    <EditOrderDeliveryLocationDialog order ={order}/>
+                                }
+
+
+
+
+
+                            </Table.Cell>
+                            <Table.Cell textAlign={'center'} color={'#6b13d0'}>{order.totalAmount} $</Table.Cell>
+                            <Table.Cell color={'#6b13d0'}><ShowOrderItemBTN orderId={order.id} /> </Table.Cell>
+                            <Table.Cell >
+                                <OrderStatusBadge status={order.status} />
+                            </Table.Cell>
+                            <Table.Cell color={'#6b13d0'}>
+                                {order.status == "PAID" ? <Text color={'green'}>Completed ✅ </Text> : <ContinueToPayBTN order={order} />}
+                            </Table.Cell>
+                            <Table.Cell color={'#6b13d0'}>
+                                <RemoveOrderDialog orderId={order.id} />
+                            </Table.Cell>
+                        </Table.Row>
+                    ))}
+                </Table.Body>
+            </Table.Root>
+        </>
+    )
+}
+
+export default OrderTable

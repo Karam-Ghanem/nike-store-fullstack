@@ -4,8 +4,30 @@ import { headerIcon } from "./Data/headerData"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
+import { useQuery } from "@tanstack/react-query"
+import axios from "axios"
+import { Favorite } from "../favorite/page"
+import { Cart } from "../cart/page"
 
 const HeaderIcons = () => {
+
+    const { data: favoriteProducts = [] } = useQuery<Favorite[]>({
+        queryKey: ['favorite'],
+        queryFn: async () =>await axios.get('/api/favorite').then(res => res.data),
+        staleTime: 1000 * 60,
+        retry: 3,
+    })
+
+
+    const { data: productsCart = [], } = useQuery<Cart[]>({
+        queryKey: ['cart'],
+        queryFn: async () => await axios.get('/api/cart').then(res=>res.data),
+        staleTime: 1000 * 60,
+        retry: 3,
+    })
+
+
+
     const { data: session } = useSession()
     const pathName = usePathname()
     if(pathName.includes('/dashboard')) return null
@@ -28,9 +50,9 @@ const HeaderIcons = () => {
                                   <Menu.Positioner>
                                       <Menu.Content>
                                           <Menu.Item value="myProfile">
-                                              <Link href={'myProfile'}>My Profile</Link>
+                                              <Link href={'/myProfile'}>My Profile</Link>
                                           </Menu.Item>
-                                          <Menu.Item  value="logout">
+                                          <Menu.Item  value="/logout">
                                           <Link  href={'/api/auth/signout'}>
                                                   Logout
                                               </Link>
@@ -42,9 +64,15 @@ const HeaderIcons = () => {
 
 
                       :
-                      <Link href={icon.href}>
-                          {icon.icon}
-                      </Link>
+                      <Box marginTop={-2}>
+                          <Text color={'red'} fontSize={10}>
+                              {icon.value == "heart" ? favoriteProducts!.length : productsCart.length}
+                            </Text>
+                          <Link href={icon.href}>
+                              {icon.icon}
+                          </Link>
+                      </Box>
+
                   }
 
               </Span>

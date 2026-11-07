@@ -109,7 +109,7 @@ export const productList = [
 
 
 
-export const reviewList = [
+export  const reviewList = [
   {
     id: 1,
     name: "Karam Ghanem",

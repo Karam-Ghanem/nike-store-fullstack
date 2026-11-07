@@ -8,22 +8,24 @@ datasource db {
 }
 
 model product {
-  id           Int            @id @default(autoincrement())
-  name         String         @db.VarChar(255)
-  description  String?        @db.Text
-  price        Float          @db.Float()
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @default(now())
-  category     Category       @default(Lifestyle)
-  gender       Gender         @default(Men)
-  image        String         @db.VarChar(255)
+  id           Int          @id @default(autoincrement())
+  name         String       @db.VarChar(255)
+  description  String?      @db.Text
+  price        Float        @db.Float()
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now())
+  category     Category     @default(Lifestyle)
+  gender       Gender       @default(Men)
+  image        String       @db.VarChar(255)
   stocks       productstock[]
-  isArchived   Boolean?       @default(false)
+  isArchived   Boolean?     @default(false)
   favorites    favorite[]
-  carts        cart[]         
-  archivedAt   DateTime?      @default(now())
-}
+  carts        cart[]       
+  archivedAt   DateTime?    @default(now())
 
+  // 👈 الإضافة الجديدة والضرورية: ربط المنتج بجدول عناصر الطلب (OrderItem)
+  orderItems   OrderItem[]
+}
 model favorite {
   id              Int      @id @default(autoincrement())
   
@@ -50,6 +52,8 @@ model cart {
   
   productStockId  Int          // 👈 أزلنا الـ @unique المنفردة لكي لا تمنع بقية المستخدمين
   productStock    productstock @relation(fields: [productStockId], references: [id], onDelete: Cascade)
+
+
   
   productQuantity Int          @default(1)
   addedAt         DateTime     @default(now())
@@ -65,9 +69,14 @@ model productstock {
   sizeId    Int
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
+  
   product   product  @relation(fields: [productId], references: [id], onDelete: Cascade, map: "ProductStock_productId_fkey")
   size      size     @relation(fields: [sizeId], references: [id], map: "ProductStock_sizeId_fkey")
+  
   carts     cart[]   
+  
+  // 👈 الإضافة الجديدة والضرورية جداً: ربط مخزون المنتج بعناصر الطلبات المؤكدة
+  orderItems OrderItem[] 
 
   @@unique([productId, sizeId], map: "ProductStock_productId_sizeId_key")
   @@index([sizeId], map: "ProductStock_sizeId_fkey")
@@ -102,6 +111,45 @@ model coupon {
   updatedAt   DateTime @default(now())
 }
 
+model Order {
+  id              Int         @id @default(autoincrement())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  totalAmount     Decimal
+  status          String      @default("pending") // مثال: pending, paid, shipped, delivered
+  
+  // 👈 الصح: استخدام جدول OrderItem لتثبيت المنتجات المشتراة وتفاصيلها وقت الدفع
+  orderItems      OrderItem[] 
+
+  userPhoneNumber String?
+  latitude        Float       // خط العرض وقت الطلب
+  longitude       Float       // خط الطول وقت الطلب
+  textAddress     String      // العنوان النصي وقت الطلب
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @default(now())
+}
+
+// 📌 جدول جديد خاص بالمنتجات داخل الطلب المؤكد
+model OrderItem {
+  id              Int          @id @default(autoincrement())
+  
+  orderId         Int
+  order           Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  productId       Int
+  product         product      @relation(fields: [productId], references: [id])
+  
+  productStockId  Int
+  productStock    productstock @relation(fields: [productStockId], references: [id])
+  
+  quantity        Int          @default(1)
+  priceAtPurchase Float        // 👈 مهم جداً: تثبيت سعر المنتج وقت الشراء (لأن أسعار المنتجات قد تتغير لاحقاً)
+  
+  createdAt       DateTime     @default(now())
+}
+
 // --- Auth & User Models ---
 
 model Account {
@@ -132,23 +180,28 @@ model Session {
 }
 
 model User {
-  id            String     @id @default(cuid())
+  id            String    @id @default(cuid())
   name          String?
-  email         String?    @unique
+  email         String?   @unique
   emailVerified DateTime?
   image         String?
+  
   accounts      Account[]
   sessions      Session[]
   
-  // 👈 الربط الصحيح: المستخدم الواحد له عدة عناصر سلة ومفضلة
+  // علاقة المستخدم بسلة التسوق (عدة عناصر سلة)
   carts         cart[]
+  
+  // علاقة المستخدم بالمنتجات المفضلة
   favorites     favorite[]
+
+  // 👈 الإضافة الجديدة والضرورية: المستخدم الواحد يمكنه إجراء عدة طلبات شراء عبر الزمن
+  orders        Order[] // أو order[] حسب التسمية التي استخدمتها لجدول الطلبات لديك
 }
 
 model VerificationToken {
   identifier String
   token      String   @unique
   expires    DateTime
-
   @@unique([identifier, token])
 }

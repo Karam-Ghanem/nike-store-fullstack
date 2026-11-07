@@ -1,5 +1,6 @@
 import { Box, Button, Card, Field, Flex, Input, Separator, Stack, VStack } from "@chakra-ui/react";
 import { Cart } from "./page";
+import Link from "next/link";
 const TotalAndCoupon = ({ productsCart }: { productsCart :Cart[]}) => {
   return (
     <>
@@ -42,7 +43,8 @@ const TotalAndCoupon = ({ productsCart }: { productsCart :Cart[]}) => {
                       </VStack>
                   </Card.Body>
                   <Card.Footer justifyContent="flex-start">
-                      <Button bg={'#ba1e9a'} _hover={{ bg: '#7008e7' }} size={{ base: 'xs', md: 'md' }}>Check Out</Button>
+                     <Link href='cart/checkOut'>
+                          <Button bg={'#ba1e9a'} _hover={{ bg: '#7008e7' }} size={{ base: 'xs', md: 'md' }}>Check Out</Button></Link>
                   </Card.Footer>
               </Card.Root>
           </Box>
