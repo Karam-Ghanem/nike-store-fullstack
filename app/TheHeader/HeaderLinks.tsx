@@ -12,15 +12,16 @@ const HeaderLinks = () => {
   return (
     <>
       {currentLinks.map(link =>
-            <Span key={link.value} className={'hidden md:block'}
+        <Link href={link.value} key={link.value}>
+          <Span className={'hidden md:block'}
               color={'#a800b7'}
               fontSize={{ base: '30', sm: '13px', md: '13px', lg: '18px' }}
-              _hover={{ transform: 'translateY(-5px)', color: '#7008e7', transition: '0.5s' }}
-              cursor={'pointer'}>
-              <Link href={link.value}>
+              _hover={{ transform: 'translateY(-5px)', color: '#7008e7', transition: '0.9s' }}
+            cursor={'pointer'}>
                 {link.label}
-              </Link>
-            </Span>
+          </Span>
+        </Link>
+
           )}
     </>
   )

@@ -51,9 +51,6 @@ const OrderTable = ({ orders }: { orders: OrderInterface[] }) => {
                                 }
 
 
-
-
-
                             </Table.Cell>
                             <Table.Cell textAlign={'center'} color={'#6b13d0'}>{order.totalAmount} $</Table.Cell>
                             <Table.Cell color={'#6b13d0'}><ShowOrderItemBTN orderId={order.id} /> </Table.Cell>
@@ -64,7 +61,7 @@ const OrderTable = ({ orders }: { orders: OrderInterface[] }) => {
                                 {order.status == "PAID" ? <Text color={'green'}>Completed ✅ </Text> : <ContinueToPayBTN order={order} />}
                             </Table.Cell>
                             <Table.Cell color={'#6b13d0'}>
-                                <RemoveOrderDialog orderId={order.id} />
+                                {order.status!=="PAID" &&  <RemoveOrderDialog orderId={order.id} />}
                             </Table.Cell>
                         </Table.Row>
                     ))}

@@ -13,7 +13,6 @@ export async function DELETE(request: NextRequest, { params }: Props) {
 
     const currentId = parseInt(id)
 
-    console.log("**************"+currentId)
 
     const currentFavoriteProduct = await prisma.favorite.findUnique({
         where: {

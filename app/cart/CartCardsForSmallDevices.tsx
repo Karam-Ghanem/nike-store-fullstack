@@ -1,4 +1,4 @@
-import { Card, Flex, Text, VStack } from "@chakra-ui/react"
+import { Card, Flex, Span, Text, VStack } from "@chakra-ui/react"
 import { Avatar } from "@chakra-ui/react"
 import RemoveFromCartBTN from "./RemoveFromCartBTN"
 import QuantityInputField from "./QuantityInputField"
@@ -20,8 +20,7 @@ const CartCardsForSmallDevices = ({ productsCart }: { productsCart :Cart[]}) => 
                           <Card.Description>
                               <VStack alignItems={'stretch'}>
                                   <Flex justifyContent={'space-between'}>
-                                      <Text color={'#7008e7'} fontWeight={'bold'}>price</Text>
-                                      <Text>{price} $</Text>
+                                      <Text><Span color={'#7008e7'} fontWeight={'bold'}>price</Span>{price} $</Text>
                                   </Flex>
                                   <Flex justifyContent={'space-between'}>
                                       <Text color={'#7008e7'} fontWeight={'bold'}>Size</Text>

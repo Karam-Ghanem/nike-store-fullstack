@@ -13,7 +13,7 @@ const Archive = async() => {
   return (
       <>
       <MainTitle title="archive"/>
-      <ArchiveTable arcivedProducts={arcivedProducts} />
+      <ArchiveTable arcivedProducts={arcivedProducts}/>
       </>
   )
 }

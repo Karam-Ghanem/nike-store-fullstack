@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `user` MODIFY `role` ENUM('ADMIN', 'USER', 'SUPERUSER') NOT NULL DEFAULT 'USER';

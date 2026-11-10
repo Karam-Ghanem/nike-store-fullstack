@@ -1,6 +1,7 @@
-import { $Enums, favorite } from "@prisma/client"
+import { $Enums, cart, favorite } from "@prisma/client"
 import MainTitle from "../puplicComponents/MainTitle"
 import ProductsGrid from "../puplicComponents/ProductsGrid"
+import { OrderItemInterface } from "../myProfile/myOrders/page"
 export interface ProductWithFav {
   name: string
   id: number
@@ -13,7 +14,9 @@ export interface ProductWithFav {
   image: string
   isArchived: boolean | null
   archivedAt: Date | null
-  favorites: favorite[]
+  favorites: favorite[],
+  orderItems:OrderItemInterface[]
+  carts:cart[]
 }
 
 
@@ -23,6 +26,7 @@ const page =() => {
   return (
     <>
     <MainTitle title="products"/>
+    {/* <ProductsController/> */}
     <ProductsGrid/>
     </>
   )

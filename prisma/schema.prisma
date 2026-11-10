@@ -26,6 +26,7 @@ model product {
   // 👈 الإضافة الجديدة والضرورية: ربط المنتج بجدول عناصر الطلب (OrderItem)
   orderItems   OrderItem[]
 }
+
 model favorite {
   id              Int      @id @default(autoincrement())
   
@@ -150,6 +151,21 @@ model OrderItem {
   createdAt       DateTime     @default(now())
 }
 
+
+
+
+model review{
+  id Int @id @default(autoincrement())
+  textReview String
+  userId String @unique
+  user User? @relation(fields: [userId],references: [id])
+  isShowed Boolean @default(true)
+  createdAt  DateTime @default(now())
+
+}
+
+
+
 // --- Auth & User Models ---
 
 model Account {
@@ -188,6 +204,8 @@ model User {
   
   accounts      Account[]
   sessions      Session[]
+
+  role Role @default(USER)
   
   // علاقة المستخدم بسلة التسوق (عدة عناصر سلة)
   carts         cart[]
@@ -197,6 +215,14 @@ model User {
 
   // 👈 الإضافة الجديدة والضرورية: المستخدم الواحد يمكنه إجراء عدة طلبات شراء عبر الزمن
   orders        Order[] // أو order[] حسب التسمية التي استخدمتها لجدول الطلبات لديك
+
+  review review? 
+}
+
+enum Role{
+  ADMIN
+  USER
+  SUPERUSER
 }
 
 model VerificationToken {

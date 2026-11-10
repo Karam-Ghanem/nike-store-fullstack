@@ -83,7 +83,8 @@ export async function GET(request:NextResponse) {
             isArchived:false
         },
         include:{
-            favorites:true
+            favorites:true,
+            carts:true
         }
     })
     if(!products)

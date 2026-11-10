@@ -44,7 +44,7 @@ const EditOrderPhoneNumberDialog = ({order }: {order:OrderInterface}) => {
                         content="Edit Phone Number"
                     >
                 <Dialog.Trigger asChild>
-                        <Button variant="plain" size={{ base: 'xs', lg: 'sm' }} color={'#6b13d0'} _hover={{ bg: '#7008e7', color: 'white' }}>
+                        <Button marginLeft={-4} variant="plain" size={{ base: 'xs', lg: 'md' }} color={'#6b13d0'} _hover={{ bg: '#7008e7', color: 'white' }}>
                             {editingPhoneNumberIsPending ? "Editing..." : order.userPhoneNumber}
                             {editingPhoneNumberIsPending && <Spinner size={'md'} />}
                         </Button>

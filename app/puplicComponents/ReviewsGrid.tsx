@@ -1,90 +1,154 @@
-import { Avatar, Card, SimpleGrid } from "@chakra-ui/react"
-// import { reviewList } from "../page"
+import { Avatar, Button, Card, Flex, SimpleGrid, Spinner } from "@chakra-ui/react"
+import { User } from "@prisma/client"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import axios from "axios"
+import { useSession } from "next-auth/react"
+import toast from "react-hot-toast"
+import ProductGridSkeleton from "../products/ProductGridSkeleton"
+import { usePathname } from "next/navigation"
+import { useState } from "react"
 
-const ReviewsGrid = () => {
+export interface Review {
+    id: number,
+    userId: string,
+    textReview: string,
+    isShowed: boolean,
+    user: User
+}
+const ReviewsGrid = ({ setUserHaveReview }: { setUserHaveReview?: (userHaveReview: boolean) => void }) => {
+
+    const pathName = usePathname()
+    const [currentReviewId, setCurrentReviewId] = useState(0)
+    
+
+    const { data: session } = useSession()
+
+
+    const removeTextReview = (async (reviewId: number) => {
+
+        await axios.delete(`/api/review/${reviewId}`)
+    })
+
+
+
+    const queryClient = useQueryClient()
+
+    const { mutate: RemoveTextReview, isPending: removingTextReviewIsPending } = useMutation({
+        mutationFn: removeTextReview,
+        onSuccess: () => {
+            toast.success('Removing Text Review Successgully !')
+            queryClient.invalidateQueries({ queryKey: ['review'] })
+        },
+        onError: () => {
+            toast.error("Failed To Remove Review !")
+        }
+    })
+
+
+    const changeReviewStatus = (async (data: { isShowed: boolean, reviewId: number }) => {
+
+        const { reviewId, isShowed } = data
+        await axios.patch(`/api/review/${reviewId}`,{isShowed})
+    })
+
+
+
+    const { mutate: ToggleReviewStatus, isPending:chaingingReviewStatusIsPending } = useMutation({
+        mutationFn: changeReviewStatus,
+        onSuccess: () => {
+            toast.success("Review's Status Have Changed Successfully  !")
+            queryClient.invalidateQueries({ queryKey: ['review'] })
+        },
+        onError: () => {
+            toast.error("Failed To Change Review's Status !")
+        }
+    })
+
+
+    const { data: reviews, isLoading } = useQuery<Review[]>({
+        queryKey: ['review'],
+        queryFn: async () => await axios.get('/api/review').then(res => res.data),
+        retry:4
+    })
+
+    if (isLoading) return <ProductGridSkeleton skeletonCount={5} />
+
+    // const userHaveReview = reviews?.find(review => review.user.email == session?.user?.email) ? true : false
+
+
+
+    // if (userHaveReview) {
+    //     setUserHaveReview?.(true)
+    // }
+    // else {
+    //     setUserHaveReview?.(false)
+    // }
+
+    const isDashboardReviews = pathName.includes('dashboard')
+
   return (
     <>
           <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={10} >
-              {reviewList?.map((review) => (
+              {reviews?.map((review) => (
                   <Card.Root key={review.id} maxW="sm" >
                       <Card.Body gap="2" className="bg-linear-65 from-purple-300 to-pink-300 " borderRadius={10} color={'#777'}>
+                          <Flex
+                              justifyContent={'end'}
+                          >
+                              {isDashboardReviews &&
+                                  <Button
+                                      flex={1}
+                                      marginTop={-5}
+                                      borderRadius={'10px'}
+                                      fontWeight={'bold'}
+                                      bg={review.isShowed ? 'green' : '#7008e7'}
+                                      color={'white'}
+                                      _hover={{ bg: '#a800b7', color: 'white' }}
+                                      size={'xs'}
+                                      onClick={async() => {
+                                        setCurrentReviewId(review.id)
+                                        const reviewId = review.id
+                                        const isShowed = review.isShowed
+                                        ToggleReviewStatus({isShowed,reviewId})
+                                      }}
+                                  >
+                                      {chaingingReviewStatusIsPending&& review.id == currentReviewId ? "Changing..." : review.isShowed ? "Hidden From Users" : "Show To Users" }
+                                      {chaingingReviewStatusIsPending && review.id == currentReviewId &&<Spinner size={'md'}/>}
+                                  </Button>
+                              }
+                              <Button
+                                  display={session?.user?.email == review.user.email && !isDashboardReviews ? 'flex' : 'none'}
+                                  title="Remove My Review"
+                                  marginTop={-5}
+                                  marginRight={-5}
+                                  borderRadius={'10px'}
+                                  fontWeight={'bold'}
+                                  _hover={{ color: 'red', bg: 'white' }}
+                                  size={'xs'}
+                                  color={'white'}
+                                  bg={'red'}
+                                  onClick={() => {
+                                      RemoveTextReview(review.id)
+                                  }}
+                              >
+                                  {removingTextReviewIsPending ? "Removing..." : "X"}
+                                  {removingTextReviewIsPending && <Spinner size={'md'} />}
+                              </Button>
+                          </Flex>
                           <Avatar.Root size="lg">
-                              <Avatar.Image src={review.image} />
+                              <Avatar.Image src={review.user.image || ""} />
                               <Avatar.Fallback name="Review" />
                           </Avatar.Root>
-                          <Card.Title mt="2" color={'black'}>{review.name}</Card.Title>
+                          <Card.Title mt="2" color={'black'}>{review.user.name}</Card.Title>
                           <Card.Description>
-                              {review.description}
+                              {review.textReview}
                           </Card.Description>
                       </Card.Body>
                   </Card.Root>
               ))}
-
           </SimpleGrid>
     </>
   )
 }
 
 export default ReviewsGrid
-export const reviewList = [
-    {
-        id: 1,
-        name: "Karam Ghanem",
-        image: "/Karam.jpg",
-        description: "I ordered the Nike Air Max 270, and they're even better in person! The cushioning is amazing for all-day wear, and the sizing was spot on (I went with my usual size). Shipping was fast, and the packaging was secure. Will definitely buy from this store again!"
-    },
-    {
-        id: 2,
-        name: "Sarah Jenkins",
-        image: "/Karam.jpg",
-        description: "Super comfortable and stylish! I wear my Air Force 1s everywhere now. The order process was smooth and delivery arrived a day earlier than expected."
-    },
-    {
-        id: 3,
-        name: "Alex Rivera",
-        image: "/Karam.jpg",
-        description: "Great quality running shoes. The Pegasus 40 gives awesome arch support for my long runs. Excellent customer service when I asked about sizing!"
-    },
-    {
-        id: 4,
-        name: "David Chen",
-        image: "/Karam.jpg",
-        description: "The Nike Dunk Lows I bought are 100% authentic and look clean with almost any outfit. The delivery was trackable every step of the way."
-    },
-    {
-        id: 5,
-        name: "Emma Watson",
-        image: "/Karam.jpg",
-        description: "Incredible cushioning on the VaporMax Plus! They feel like walking on clouds. Highly recommend this store for genuine Nike sneakers."
-    },
-    {
-        id: 6,
-        name: "Omar Al-Mansoor",
-        image: "/Karam.jpg",
-        description: "Bought the Metcon 9 for my gym workouts. The stability during heavy squats is unmatched. Great prices and hassle-free checkout experience."
-    },
-    {
-        id: 7,
-        name: "Jessica Taylor",
-        image: "/Karam.jpg",
-        description: "Loved the vintage vibe of the Blazer Mid '77. Fits perfectly and required very little break-in time. Will be ordering another color soon!"
-    },
-    {
-        id: 8,
-        name: "Michael Brown",
-        image: "/Karam.jpg",
-        description: "The Invincible 3s helped eliminate my knee pain during marathon training. Premium build quality and fast dispatch. Very satisfied customer!"
-    },
-    {
-        id: 9,
-        name: "Sophia Martinez",
-        image: "/Karam.jpg",
-        description: "Seamless shopping experience from start to finish. The customer support team helped me pick the right size quickly. Top tier store!"
-    },
-    {
-        id: 10,
-        name: "Lucas Silva",
-        image: "/Karam.jpg",
-        description: "Air Zoom Alphafly is a game changer for race day. Unbelievable energy return! Thanks for the authentic product and quick delivery."
-    }
-];

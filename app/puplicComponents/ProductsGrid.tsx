@@ -48,6 +48,19 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
     const pathName = usePathname()
     const editPage = pathName.includes('/dashboard/edit-product')
     const archivePage = pathName.includes('/dashboard/archive-product')
+
+
+    const existInCart = (product: ProductWithFav) => {
+        let result;
+        if (product.carts.find(productCart => productCart.productId == product.id)?.id)
+            result = true
+        else
+            result = false
+
+        return result
+    }
+
+
     if (isLoading) return <ProductGridSkeleton skeletonCount={10} />
 
   return (
@@ -90,24 +103,36 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
                                   <Card.Footer gap="20">
                                       <HStack>
                                           {!editPage && !archivePage && <GoToProductDetailsBTN productId={product.id} />}
-                                          {editPage && <Link href={`/dashboard/edit-product/${product.id}`}><Button variant="solid" bg={'#ffc107'}>Edit Product</Button></Link>}
-                                          {archivePage && <Button
-                                              variant="solid"
-                                              bg={'#D97706'}
-                                              onClick={() =>{ 
-                                                ArchiveProduct(product)
-                                                setArchivedProductId(product.id)
-                                            }}
-                                          >
-                                              {
-                                                  (archivingIsPending && (archivedProductId == product.id)) ?
-                                                      "Archiving...  "
-                                                      :
-                                                      "Archive Product "
-                                              }
-                                              {(archivingIsPending && (archivedProductId == product.id)) && <Spinner size="sm" />}
+                                          {editPage && <Link href={`/dashboard/edit-product/${product.id}`}>
+                                              <Button variant="solid" bg={'#ffc107'}>Edit Product</Button></Link>}
+                                          {archivePage && !editPage &&
 
-                                          </Button>}
+                                              (existInCart(product) ?
+                                                  <Text cursor={'disabled'} color={'red'}>Exist in Cart</Text>
+                                                  :
+                                                  (
+                                                  <Button
+                                                      variant="solid"
+                                                      bg={'#D97706'}
+                                                  onClick={() => {
+                                                      ArchiveProduct(product)
+                                                      setArchivedProductId(product.id)
+                                                  }}
+                                              >
+
+                                                  {
+                                                      (archivingIsPending && (archivedProductId == product.id)) ?
+                                                          "Archiving...  "
+                                                          :
+                                                          "Archive Product"
+                                                  }
+                                                  {(archivingIsPending && (archivedProductId == product.id)) && <Spinner size="sm" />}
+                                                  </Button>
+                                                  ))
+                                          }
+
+
+
                                           <ToggleFavoriteProductIconBTN product={product} />
                                       </HStack>
                                   </Card.Footer>

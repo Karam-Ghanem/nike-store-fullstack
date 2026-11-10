@@ -13,6 +13,7 @@ export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:st
         }
     })
 
+
     if(!currentOrder)
         return NextResponse.json({error:"Not Found !"},{status:404})
 
@@ -23,6 +24,8 @@ export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:st
     })
 
 
+    if(currentOrder.status=="PAID")
+        return NextResponse.json({error:"Can Not Remove PAID Order !"},{status:401})
 
     const result = await prisma.$transaction(async(prisma)=>{
 
