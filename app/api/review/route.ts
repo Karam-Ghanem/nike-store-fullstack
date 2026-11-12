@@ -48,7 +48,10 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
 
+    const searchParams = request.nextUrl.searchParams;
+    const show = searchParams.get('show')
 
+    const validationShow = (show === "showen" || show === "hidden") ? show : undefined
     const session = await getServerSession()
 
     const currentUser = await prisma.user.findUnique({
@@ -58,16 +61,19 @@ export async function GET(request: NextRequest) {
     })
 
     let reviews;
-    if (currentUser?.role == "ADMIN"||"SUPERUSER")
-        reviews = await prisma.review.findMany({
+    if (currentUser?.role === "ADMIN" || currentUser?.role === "SUPERUSER")
+            reviews = await prisma.review.findMany({
             include: {
                 user: true
+            },
+            where:{
+                ...(validationShow && { isShowed: validationShow=="showen" ? true : false})
             }
         })
     else if (currentUser?.role == "USER")
         reviews = await prisma.review.findMany({
             where: {
-                isShowed: true
+                isShowed: true,
             },
             include: {
                 user: true

@@ -5,21 +5,39 @@ import Link from "next/link"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Category } from "@prisma/client"
 import axios from "axios"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import ToggleFavoriteProductIconBTN from "../products/ToggleFavoriteProductIconBTN"
 import GoToProductDetailsBTN from "../products/GoToProductDetailsBTN"
 import { ProductWithFav } from "../products/page"
 import ProductGridSkeleton from "../products/ProductGridSkeleton"
 import toast from 'react-hot-toast';
 import { useState } from "react"
+import MainTitle from "./MainTitle"
 
-const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProducts?: boolean, productCategory?: Category }) => {
+const ProductsGrid = ({ isRelatedProducts, productCategory, isInLandingPage }: { isRelatedProducts?: boolean, productCategory?: Category, isInLandingPage ?:boolean}) => {
 
     const [archivedProductId, setArchivedProductId] = useState(0)
 
+    const searchParams = useSearchParams();
+    const categoryFilter = searchParams.get("category");
+    const genderFilter = searchParams.get("gender");
+
+
     const { data: responseData,isLoading } = useQuery<{ products: ProductWithFav[]; userId: string | null }>({
-        queryKey: ['products'],
-        queryFn: () => axios.get('/api/products').then(res => res.data),
+        queryKey: ['products', categoryFilter,genderFilter],
+        queryFn: async () => {
+
+            const params = new URLSearchParams();
+            if (categoryFilter) params.append("category", categoryFilter);
+            if (genderFilter) params.append("gender", genderFilter);
+
+
+            const url = params.toString() ? `/api/products?${params.toString()}` : '/api/products';
+
+
+            const res = await axios.get(url);
+            return res.data;
+        },
         staleTime:0,
         retry: 3,
     });
@@ -42,7 +60,6 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
     const products = responseData?.products || [];
     const userId = responseData?.userId || null;
 
-
     const showedProducts = isRelatedProducts ? products?.filter(relproduct => relproduct.category == productCategory) : products
 
     const pathName = usePathname()
@@ -63,6 +80,13 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
 
     if (isLoading) return <ProductGridSkeleton skeletonCount={10} />
 
+    if (showedProducts.length < 1) return <MainTitle title="No matching products found"/>
+
+
+
+
+
+
   return (
     <>
           <Box>
@@ -70,7 +94,8 @@ const ProductsGrid = ({ isRelatedProducts, productCategory }: { isRelatedProduct
                   <Button bg={'#6c14d0'} size={{ base: 'xs', sm: 'xl', md: 'lg' }} marginBottom={{ base: 20, sm: 12 }}>Show All Products </Button>
             </Link>
               <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={{ sm: 2, md: 10 }} >
-                  {showedProducts?.map((product) => {
+                  {showedProducts?.map((product,index) => {
+                      if (isInLandingPage && index>=3) return ; // to show just 3 products
                       const IsInFavoriteUser = product.favorites.find(favorite => favorite.productId == product.id && favorite.userId == userId)?.id
                       return (
                           (

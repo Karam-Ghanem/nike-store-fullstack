@@ -8,11 +8,9 @@ import OrderStatusBadge from "./[id]/OrderStatusBadge";
 import EditOrderPhoneNumberDialog from "./[id]/EditOrderPhoneNumberDialog";
 import EditOrderDeliveryLocationDialog from "./[id]/EditOrderDeliveryLocationDialog";
 
-const OrderTable = ({ orders }: { orders: OrderInterface[] }) => {
 
+const OrderTable = ({ orders, isDashboard }: { orders: OrderInterface[], isDashboard?:boolean, }) => {
     const { data: session } = useSession()
-
-
     return (
         <>
             <Table.Root size="sm">
@@ -24,47 +22,44 @@ const OrderTable = ({ orders }: { orders: OrderInterface[] }) => {
                         <Table.ColumnHeader textAlign={'center'} fontWeight={'bold'} >Total Amount </Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'} >Show Products </Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'} >Status</Table.ColumnHeader>
-                        <Table.ColumnHeader fontWeight={'bold'} >Cntinue To Pay</Table.ColumnHeader>
-                        <Table.ColumnHeader color={'red'} fontWeight={'bold'} >Delete</Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight={'bold'} display={isDashboard ? 'none' : 'table-cell'}>Continue To Pay</Table.ColumnHeader>
+                        <Table.ColumnHeader color={'red'} fontWeight={'bold'} display={isDashboard ? 'none' : 'table-cell'}>Delete</Table.ColumnHeader>
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                    {orders!.map((order) => (
-                        <Table.Row key={order.id}>
-                            <Table.Cell color={'#6b13d0'}>{session?.user?.name}</Table.Cell>
-                            <Table.Cell fontSize={{ md: 10, lg: 'sm' }} color={'#6b13d0'}>
-
-
-                                {order.status == "PAID" && order.userPhoneNumber || ""}
-                                {order.status != "PAID" &&
-                                    <EditOrderPhoneNumberDialog order={order} />
-                                }
-
-
-                            </Table.Cell>
-
-                            <Table.Cell textAlign={'center'} color={'#6b13d0'}>
-
-                                {order.status == "PAID" && order.textAddress}
-                                {order.status != "PAID" &&
-                                    <EditOrderDeliveryLocationDialog order ={order}/>
-                                }
-
-
-                            </Table.Cell>
-                            <Table.Cell textAlign={'center'} color={'#6b13d0'}>{order.totalAmount} $</Table.Cell>
-                            <Table.Cell color={'#6b13d0'}><ShowOrderItemBTN orderId={order.id} /> </Table.Cell>
-                            <Table.Cell >
-                                <OrderStatusBadge status={order.status} />
-                            </Table.Cell>
-                            <Table.Cell color={'#6b13d0'}>
-                                {order.status == "PAID" ? <Text color={'green'}>Completed ✅ </Text> : <ContinueToPayBTN order={order} />}
-                            </Table.Cell>
-                            <Table.Cell color={'#6b13d0'}>
-                                {order.status!=="PAID" &&  <RemoveOrderDialog orderId={order.id} />}
-                            </Table.Cell>
-                        </Table.Row>
-                    ))}
+                    {orders!.map((order) => {
+                        if(!isDashboard&&order.user.name!==session?.user?.name) return ;
+                        
+                            return (
+                                <Table.Row key={order.id}>
+                                    <Table.Cell color={'#6b13d0'}>{order.user.name}</Table.Cell>
+                                    <Table.Cell fontSize={{ md: 10, lg: 'sm' }} color={'#6b13d0'}>
+                                        {order.status == "PAID" && order.userPhoneNumber || ""}
+                                        {order.status != "PAID" &&  
+                                        ( isDashboard ? order.userPhoneNumber: <EditOrderPhoneNumberDialog order={order}/>)
+                                        }
+                                    </Table.Cell>
+                                    <Table.Cell textAlign={'center'} color={'#6b13d0'}>
+                                        {order.status == "PAID" && order.textAddress}
+                                        {order.status != "PAID" &&
+                                            (isDashboard ? order.textAddress : <EditOrderDeliveryLocationDialog order={order} />)
+                                        }
+                                    </Table.Cell>
+                                    <Table.Cell textAlign={'center'} color={'#6b13d0'}>{order.totalAmount} $</Table.Cell>
+                                    <Table.Cell color={'#6b13d0'}><ShowOrderItemBTN orderId={order.id} /> </Table.Cell>
+                                    <Table.Cell >
+                                        <OrderStatusBadge status={order.status} />
+                                    </Table.Cell>
+                                    <Table.Cell color={'#6b13d0'} display={isDashboard ? 'none' : 'table-cell'}>
+                                        {order.status == "PAID" ? <Text color={'green'}>Completed ✅ </Text> : <ContinueToPayBTN order={order} />}
+                                    </Table.Cell>
+                                    <Table.Cell color={'#6b13d0'} display={isDashboard ? 'none' : 'table-cell'}>
+                                        {order.status !== "PAID" && <RemoveOrderDialog orderId={order.id} />}
+                                    </Table.Cell>
+                                </Table.Row>
+                            )
+                        }
+                    )}
                 </Table.Body>
             </Table.Root>
         </>

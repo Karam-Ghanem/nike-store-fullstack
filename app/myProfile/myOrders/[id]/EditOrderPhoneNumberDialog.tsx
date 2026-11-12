@@ -14,7 +14,7 @@ import { Tooltip } from "@/components/ui/tooltip"
 import { useId } from "react"
 import { OrderInterface } from "../page"
 
-const EditOrderPhoneNumberDialog = ({order }: {order:OrderInterface}) => {
+const EditOrderPhoneNumberDialog = ({ order }: { order: OrderInterface}) => {
     const triggerId = useId()
     const queryClient = useQueryClient()
 

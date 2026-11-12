@@ -20,6 +20,7 @@ export const headerDashBoardLinks = [
     { label: "Archive_Product", value: "/dashboard/archive-product" },
     { label: "Archive", value: "/dashboard/archive" },
     { label: "Coupons", value: "/dashboard/coupon" },
+    { label: "Orders", value: "/dashboard/orders" },
     { label: "Users", value: "/dashboard/users" },
 ];
 

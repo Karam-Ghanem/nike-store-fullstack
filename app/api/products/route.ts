@@ -70,17 +70,32 @@ export async function POST(request:NextRequest) {
 
 
 
-export async function GET(request:NextResponse) {
-    const session =await  getServerSession(authOptions)
+export async function GET(request: NextRequest) {
+
+    const searchParams = request.nextUrl.searchParams;
+
+    const category = searchParams.get("category");
+
+    const validationCategory = Object.values(Category).includes(category as Category) ? category as Category : undefined
+
+    const gender = searchParams.get("gender");
+
+    const validationGender = Object.values(Gender).includes(gender as Gender) ? gender as Gender : undefined
+
+
+    const session =await getServerSession(authOptions)
 
     const currentUser = await prisma.user.findUnique({
         where:{
             email:session?.user?.email||''
         }
     })
+
     const products = await prisma.product.findMany({
         where:{
-            isArchived:false
+            isArchived: false,
+            ...(validationCategory && { category: validationCategory }),
+            ...(validationGender && { gender: validationGender }),
         },
         include:{
             favorites:true,

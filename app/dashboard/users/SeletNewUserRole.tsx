@@ -32,7 +32,7 @@ const SeletNewUserRole = ({ user, }: { user: User }) => {
         mutationFn: edituserRole,
         onSuccess: () => {
             toast.success('Editing User Role successfully !')
-            queryClient.invalidateQueries({ queryKey: ['products'] })
+            queryClient.invalidateQueries({ queryKey: ['users'] })
         },
         onError: () => {
             toast.error("Editing user Role failed")

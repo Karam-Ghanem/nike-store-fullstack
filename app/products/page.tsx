@@ -1,7 +1,10 @@
+'use client'
 import { $Enums, cart, favorite } from "@prisma/client"
 import MainTitle from "../puplicComponents/MainTitle"
 import ProductsGrid from "../puplicComponents/ProductsGrid"
 import { OrderItemInterface } from "../myProfile/myOrders/page"
+import PublicController from "../puplicComponents/PuplicController"
+
 export interface ProductWithFav {
   name: string
   id: number
@@ -20,17 +23,16 @@ export interface ProductWithFav {
 }
 
 
-const page =() => {
-
+const PrdouctsPage = () => {
 
   return (
     <>
     <MainTitle title="products"/>
-    {/* <ProductsController/> */}
+    <PublicController firstFilterationBy="category" secondFilterationBy="gender"/>
     <ProductsGrid/>
     </>
   )
 }
 
-export default page
+export default PrdouctsPage
 

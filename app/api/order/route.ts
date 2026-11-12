@@ -107,31 +107,71 @@ export async function POST(request:NextRequest) {
 
 
 export async function GET(request:NextRequest) {
+    const searchParams = request.nextUrl.searchParams
+    const status = searchParams.get('status')
+    const validationStatus = (status=="PAID" || status=="PENDING") ? status : undefined
+
+    const user = searchParams.get('user')
+
+
+
     const session = await getServerSession()
     const currentuser  = await prisma.user.findUnique({
         where:{
             email:session?.user?.email||""
         }
     })
-    const Orders = await prisma.order.findMany({
-        where:{
-            userId:currentuser?.id
-        },
-        include:{
-            orderItems:{
-                include:{
-                    product:true,
-                    productStock:{
-                        include:{
-                            size:true
+    let Orders;
+    if(currentuser?.role!="USER"){
+        Orders = await prisma.order.findMany({
+            where:{
+                ...(validationStatus && { status: validationStatus }),
+                ...(user && { user:{name:user} }),
+                
+            },
+            include: {
+                user:true,
+                orderItems: {
+                    include: {
+                        product: true,
+                        productStock: {
+                            include: {
+                                size: true
+                            }
                         }
                     }
                 }
             }
-        }
-    })
+        })
+    }
+    else{
+        Orders = await prisma.order.findMany({
+            where: {
+                userId: currentuser?.id,
+            },
+            include: {
+                orderItems: {
+                    include: {
+                        product: true,
+                        productStock: {
+                            include: {
+                                size: true
+                            }
+                        }
+                    }
+                }
+            }
+        })
+    }
+
+
+
     if(!Orders)
         return NextResponse.json({error:"Not Found !"},{status:404})
+
+    
     return NextResponse.json(Orders)
 }
+
+
 

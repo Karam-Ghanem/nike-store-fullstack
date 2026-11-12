@@ -63,7 +63,7 @@ const MyOrdersPage = () => {
   return (
     <>
       <MainTitle title="my orders" />
-      
+
       <Box display={{base:'none',md:'block'}}>
           <OrderTable orders={orders!} />
         </Box>
@@ -73,5 +73,4 @@ const MyOrdersPage = () => {
     </>
   )
 }
-
 export default MyOrdersPage

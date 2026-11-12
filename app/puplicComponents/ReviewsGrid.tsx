@@ -5,8 +5,9 @@ import axios from "axios"
 import { useSession } from "next-auth/react"
 import toast from "react-hot-toast"
 import ProductGridSkeleton from "../products/ProductGridSkeleton"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { useState } from "react"
+import MainTitle from "./MainTitle"
 
 export interface Review {
     id: number,
@@ -16,6 +17,8 @@ export interface Review {
     user: User
 }
 const ReviewsGrid = ({ setUserHaveReview }: { setUserHaveReview?: (userHaveReview: boolean) => void }) => {
+    const searchParams = useSearchParams()
+    const showFilter = searchParams.get('show')
 
     const pathName = usePathname()
     const [currentReviewId, setCurrentReviewId] = useState(0)
@@ -66,12 +69,22 @@ const ReviewsGrid = ({ setUserHaveReview }: { setUserHaveReview?: (userHaveRevie
 
 
     const { data: reviews, isLoading } = useQuery<Review[]>({
-        queryKey: ['review'],
-        queryFn: async () => await axios.get('/api/review').then(res => res.data),
+        queryKey: ['review', showFilter],
+        queryFn: async () => {
+
+            const url = showFilter ? `/api/review/?show=${showFilter}` : `/api/review`
+
+            const res = await axios.get(url)
+
+            return res.data
+        },
         retry:4
     })
 
+
     if (isLoading) return <ProductGridSkeleton skeletonCount={5} />
+
+    if (reviews!.length<1) return <MainTitle title="no matching reviews found"/>
 
     // const userHaveReview = reviews?.find(review => review.user.email == session?.user?.email) ? true : false
 
@@ -91,7 +104,7 @@ const ReviewsGrid = ({ setUserHaveReview }: { setUserHaveReview?: (userHaveRevie
           <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={10} >
               {reviews?.map((review) => (
                   <Card.Root key={review.id} maxW="sm" >
-                      <Card.Body gap="2" className="bg-linear-65 from-purple-300 to-pink-300 " borderRadius={10} color={'#777'}>
+                      <Card.Body gap="2" className="bg-linear-65 from-purple-300 to-pink-300" borderRadius={10} color={'#777'}>
                           <Flex
                               justifyContent={'end'}
                           >
