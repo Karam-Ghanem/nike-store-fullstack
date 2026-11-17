@@ -1,11 +1,11 @@
 import { Box, Flex, SimpleGrid } from "@chakra-ui/react"
-import { featureList } from "../page"
+import { featureList } from "../services/servicesData"
 
 const ServicesSection = () => {
   return (
     <>
           <SimpleGrid columns={{ base: 1, sm: 1, md: 2, lg: 3 }} gap={5}>
-              {featureList.map(service => (
+        {featureList!.map(service => (
                   <Flex key={service.id} flexDir={'column'} textAlign={'center'} alignItems={'center'}>
                       <Box marginBottom={5} fontSize={{ base: 60, sm: 70, md: 60, lg: 90, xl: 100 }}>{service.icon}</Box>
                       <Box fontWeight={'bold'} fontSize={{ base: 20, sm: 20, md: 20, lg: 25, xl: 30 }} marginBottom={2}>{service.title}</Box>

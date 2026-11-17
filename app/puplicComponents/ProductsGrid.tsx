@@ -16,6 +16,7 @@ import MainTitle from "./MainTitle"
 
 const ProductsGrid = ({ isRelatedProducts, productCategory, isInLandingPage }: { isRelatedProducts?: boolean, productCategory?: Category, isInLandingPage ?:boolean}) => {
 
+
     const [archivedProductId, setArchivedProductId] = useState(0)
 
     const searchParams = useSearchParams();
@@ -24,7 +25,7 @@ const ProductsGrid = ({ isRelatedProducts, productCategory, isInLandingPage }: {
 
 
     const { data: responseData,isLoading } = useQuery<{ products: ProductWithFav[]; userId: string | null }>({
-        queryKey: ['products', categoryFilter,genderFilter],
+        queryKey: ['products', categoryFilter, genderFilter],
         queryFn: async () => {
 
             const params = new URLSearchParams();

@@ -107,27 +107,33 @@ export async function POST(request:NextRequest) {
 
 
 export async function GET(request:NextRequest) {
+
     const searchParams = request.nextUrl.searchParams
     const status = searchParams.get('status')
     const validationStatus = (status=="PAID" || status=="PENDING") ? status : undefined
-
     const user = searchParams.get('user')
-
-
+    const orderByWord = searchParams.get('orderBy') ? searchParams.get('orderBy') : undefined
+    const asc = orderByWord?.includes('ASC') 
 
     const session = await getServerSession()
+
     const currentuser  = await prisma.user.findUnique({
         where:{
             email:session?.user?.email||""
         }
     })
+
     let Orders;
+
     if(currentuser?.role!="USER"){
         Orders = await prisma.order.findMany({
             where:{
                 ...(validationStatus && { status: validationStatus }),
                 ...(user && { user:{name:user} }),
                 
+            },
+            orderBy: {
+                totalAmount: asc ?'asc' : 'desc'
             },
             include: {
                 user:true,
@@ -148,6 +154,11 @@ export async function GET(request:NextRequest) {
         Orders = await prisma.order.findMany({
             where: {
                 userId: currentuser?.id,
+                ...(validationStatus && { status: validationStatus }),
+
+            },
+            orderBy: {
+                totalAmount: asc ? 'asc' : 'desc'
             },
             include: {
                 orderItems: {

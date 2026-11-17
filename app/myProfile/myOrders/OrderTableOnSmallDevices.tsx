@@ -1,25 +1,43 @@
 import { OrderInterface } from "./page"
-import { Badge, Box, Card, HStack, SimpleGrid } from "@chakra-ui/react"
+import { Badge, Box, Card, Center, HStack, SimpleGrid, Span, Text } from "@chakra-ui/react"
 import { useSession } from "next-auth/react"
 import ShowOrderItemBTN from "./[id]/ShowOrderItemBTN"
 import RemoveOrderDialog from "./RemoveOrderDialog"
 import EditOrderPhoneNumberDialog from "./[id]/EditOrderPhoneNumberDialog"
 import OrderStatusBadge from "./[id]/OrderStatusBadge"
 import EditOrderDeliveryLocationDialog from "./[id]/EditOrderDeliveryLocationDialog"
-const OrderTableOnSmallDevices = ({ orders }: { orders: OrderInterface[] }) => {
+import SortingArrows from "@/app/puplicComponents/SortingArrows"
+
+
+const OrderTableOnSmallDevices = ({ orders, isDashboard }: { orders: OrderInterface[], isDashboard?: boolean }) => {
     const {data:session} = useSession()
   return (
     <>
+    <Center marginBottom={8}>
+        <SortingArrows>
+          <Text marginX={2}>Sorting Total Amount</Text>
+        </SortingArrows>
+    </Center>
+
     <SimpleGrid columns={1} gap={5}>
-              {orders.map(order =>
+              {orders!.map(order =>
 
                   <Card.Root key={order.id} flexDirection="row" overflow="hidden" maxW="xl">
                       <Box>
                           <Card.Body>
                               <Card.Title mb="2">{session?.user?.name}</Card.Title>
                               <Card.Description>
-                                <EditOrderDeliveryLocationDialog order={order}/>
-                                {/* {order.textAddress} */}
+                        {order.status == "PAID" && order.textAddress}
+                        {order.status != "PAID" &&
+                          (isDashboard ? order.textAddress : <EditOrderDeliveryLocationDialog order={order} />)
+                        }
+                          <Span fontWeight={'bold'}>Added At</Span>
+                          {` ${order.createdAt
+                            ? new Date(order.createdAt).toLocaleDateString('en-GB')
+                            : ""
+
+                            }`}
+
                               </Card.Description>
                               <HStack mt="4">
                                   <Badge>
@@ -27,13 +45,16 @@ const OrderTableOnSmallDevices = ({ orders }: { orders: OrderInterface[] }) => {
                                   </Badge>
                                   <Badge>{order.totalAmount} $</Badge>
                                   <Badge>
-                                    <EditOrderPhoneNumberDialog order={order}/>
+                          {order.status == "PAID" && order.userPhoneNumber || ""}
+                          {order.status != "PAID" &&
+                            (isDashboard ? order.userPhoneNumber : <EditOrderPhoneNumberDialog order={order} />)
+                          }
                                 </Badge>
                               </HStack>
                           </Card.Body>
                           <Card.Footer>
                               <ShowOrderItemBTN orderId={order.id} />
-                              <RemoveOrderDialog orderId={order.id} />
+                        <RemoveOrderDialog orderId={order.id} />
                           </Card.Footer>
                       </Box>
                   </Card.Root>

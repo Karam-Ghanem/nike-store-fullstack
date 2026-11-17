@@ -17,7 +17,7 @@ const MyPurchasesPage = async() => {
     return (
         <>
         <MainTitle title="my purchases"/>
-        <MyPurchasesOrderTable orders={orders}/>
+        <MyPurchasesOrderTable orders={orders!}/>
         </>
     )
 }

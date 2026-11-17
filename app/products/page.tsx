@@ -28,8 +28,8 @@ const PrdouctsPage = () => {
   return (
     <>
     <MainTitle title="products"/>
-    <PublicController firstFilterationBy="category" secondFilterationBy="gender"/>
-    <ProductsGrid/>
+    <PublicController firstFilterationBy="category" secondFilterationBy="gender" productPage={true}/>
+    <ProductsGrid />
     </>
   )
 }

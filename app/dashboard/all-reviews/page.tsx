@@ -2,7 +2,7 @@
 import FilterByComponent from "@/app/puplicComponents/FilterByComponent"
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import ReviewsGrid from "@/app/puplicComponents/ReviewsGrid"
-import { Center, Flex } from "@chakra-ui/react"
+import { Center } from "@chakra-ui/react"
 
 const DahsBoardReviewsPage = () => {
 
@@ -12,7 +12,6 @@ const DahsBoardReviewsPage = () => {
       <Center marginBottom={10}>
         <FilterByComponent filterationBy="show" />
       </Center>
-
     <ReviewsGrid/>
     </>
   )

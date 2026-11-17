@@ -7,6 +7,8 @@ import { Box } from "@chakra-ui/react";
 import { User } from "@prisma/client";
 import TableSkeleton from "@/app/puplicComponents/TableSkeleton";
 import OrderTableOnSmallDevices from "./OrderTableOnSmallDevices";
+import PublicController from "@/app/puplicComponents/PuplicController";
+import { useSearchParams } from "next/navigation";
 
 export interface OrderItemInterface {
   id: number;
@@ -34,6 +36,7 @@ export interface OrderItemInterface {
 
   }
 }
+
 export interface OrderInterface {
   id: number;
   userId: string;
@@ -49,28 +52,43 @@ export interface OrderInterface {
 }
 const MyOrdersPage = () => {
 
+
+  const searchparams = useSearchParams()
+
+  const statusFilter = searchparams.get('status')
+  const orderBy = searchparams.get('orderBy')
   const { data: orders, isLoading } = useQuery<OrderInterface[]>({
-    queryKey: ['order'],
-    queryFn: () => axios.get('/api/order').then(res => res.data)
+    queryKey: ['order', statusFilter, orderBy],
+    queryFn:async () => {
+
+      const params = new URLSearchParams(searchparams)
+
+      if (statusFilter) params.append('status',statusFilter)
+      if (orderBy) params.append('orderBy', orderBy)
+      
+
+      const url = params.toString() ? `/api/order?${params.toString()}` : `/api/order`
+
+      const res = await axios.get(url)
+      return res.data
+    }
   })
 
-
-
   if (isLoading) return <TableSkeleton title="my orders" />
-
-  if (orders!.length < 1) return <MainTitle title="no orders to show" />
-
+  if (!orders||orders!.length < 1) return <MainTitle title="no orders to show" />
   return (
     <>
       <MainTitle title="my orders" />
-
       <Box display={{base:'none',md:'block'}}>
+        <PublicController firstFilterationBy="status"/>
           <OrderTable orders={orders!} />
         </Box>
       <Box display={{md:'none'}}>
-          <OrderTableOnSmallDevices orders={orders!}/>
+        <PublicController firstFilterationBy="status" />
+        <OrderTableOnSmallDevices orders={orders!} />
       </Box>
     </>
   )
 }
+
 export default MyOrdersPage

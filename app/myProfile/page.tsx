@@ -12,7 +12,11 @@ const MyProfile = () => {
     <Image src={session?.user?.image || "/Karam.jpg"} alt={session?.user?.name+" image"} width={200} height={200}/>
     <Text>{session?.user?.name}</Text>
     <Text>{session?.user?.email}</Text>
-      <Link href={'/myProfile/myOrders'}><Button>my orders</Button></Link>
+      <Link href={'/myProfile/myOrders'}>
+        <Button>
+          my orders
+        </Button>
+      </Link>
     </>
   )
 }

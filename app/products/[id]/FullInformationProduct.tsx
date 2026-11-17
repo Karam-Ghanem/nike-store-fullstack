@@ -60,7 +60,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                     type="number"
                                     placeholder="quantity"
                                     min={0}
-                                    defaultValue={0}
+                                    // defaultValue={0}
                                     disabled={selectedProductStockId != 0 ? false : true}
                                     max={currentProduct.stocks.find(stock => stock.id == selectedProductStockId)?.quantity}
                                 />

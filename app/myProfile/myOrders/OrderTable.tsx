@@ -7,10 +7,12 @@ import ContinueToPayBTN from "./[id]/ContinueToPayBTN";
 import OrderStatusBadge from "./[id]/OrderStatusBadge";
 import EditOrderPhoneNumberDialog from "./[id]/EditOrderPhoneNumberDialog";
 import EditOrderDeliveryLocationDialog from "./[id]/EditOrderDeliveryLocationDialog";
+import SortingArrows from "@/app/puplicComponents/SortingArrows";
 
 
 const OrderTable = ({ orders, isDashboard }: { orders: OrderInterface[], isDashboard?:boolean, }) => {
     const { data: session } = useSession()
+
     return (
         <>
             <Table.Root size="sm">
@@ -18,8 +20,13 @@ const OrderTable = ({ orders, isDashboard }: { orders: OrderInterface[], isDashb
                     <Table.Row>
                         <Table.ColumnHeader fontWeight={'bold'}>User Name</Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'}>Phone Number</Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight={'bold'}>Added At</Table.ColumnHeader>
                         <Table.ColumnHeader textAlign={'center'} fontWeight={'bold'} >Text Address</Table.ColumnHeader>
-                        <Table.ColumnHeader textAlign={'center'} fontWeight={'bold'} >Total Amount </Table.ColumnHeader>
+                        <Table.ColumnHeader textAlign={'center'} fontWeight={'bold'} >
+                                <SortingArrows>
+                                    <Text marginX={2}>Total Amount</Text>
+                                </SortingArrows>
+                        </Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'} >Show Products </Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'} >Status</Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'} display={isDashboard ? 'none' : 'table-cell'}>Continue To Pay</Table.ColumnHeader>
@@ -28,8 +35,7 @@ const OrderTable = ({ orders, isDashboard }: { orders: OrderInterface[], isDashb
                 </Table.Header>
                 <Table.Body>
                     {orders!.map((order) => {
-                        if(!isDashboard&&order.user.name!==session?.user?.name) return ;
-                        
+                        if (!isDashboard && order.user.name !== session?.user?.name) return;
                             return (
                                 <Table.Row key={order.id}>
                                     <Table.Cell color={'#6b13d0'}>{order.user.name}</Table.Cell>
@@ -38,6 +44,14 @@ const OrderTable = ({ orders, isDashboard }: { orders: OrderInterface[], isDashb
                                         {order.status != "PAID" &&  
                                         ( isDashboard ? order.userPhoneNumber: <EditOrderPhoneNumberDialog order={order}/>)
                                         }
+                                    </Table.Cell>
+                                    <Table.Cell color={'#6b13d0'}>
+                                        {
+                                            order.createdAt
+                                                ? new Date(order.createdAt).toLocaleDateString('en-GB')
+                                                : ""
+                                        }
+
                                     </Table.Cell>
                                     <Table.Cell textAlign={'center'} color={'#6b13d0'}>
                                         {order.status == "PAID" && order.textAddress}

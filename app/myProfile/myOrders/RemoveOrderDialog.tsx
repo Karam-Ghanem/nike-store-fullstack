@@ -4,6 +4,7 @@ import { Button, CloseButton, Dialog, Portal, Spinner, Text } from "@chakra-ui/r
 import axios from "axios"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
+import { usePathname } from "next/navigation"
 const RemoveOrderDialog = ({ orderId }: { orderId: number }) => {
 
 
@@ -21,6 +22,9 @@ const RemoveOrderDialog = ({ orderId }: { orderId: number }) => {
       toast.error('Failed To Delete Order')
     }
   })
+  const pathName = usePathname()
+  const isDashboard = pathName.includes('dashboard')
+  if(isDashboard) return null
   return (
     <>
 

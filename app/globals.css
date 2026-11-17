@@ -27,3 +27,47 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+
+
+
+
+/* scroller */
+
+/* --- للشاشات التي تدعم المعيار القياسي الحديث (Firefox ومتصفحات أخرى) --- */
+html {
+  scrollbar-width: thin;
+  /* يجعل الشريط رفيعاً وجميلاً: auto أو thin */
+  scrollbar-color: #6c14d0 #f1f1f1;
+  /* [لون الشريط المتحرك] [لون الخلفية أو المسار] */
+}
+
+/* --- لمتصفحات Chrome, Edge, و Safari (WebKit) --- */
+/* عرض شريط التمرير العمودي والأفقي */
+::-webkit-scrollbar {
+  width: 10px;
+  /* عرض الشريط العمودي */
+  height: 10px;
+  /* ارتفاع الشريط الأفقي */
+}
+
+/* خلفية المسار (Track) الذي يتحرك فوقه الشريط */
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 20px;
+}
+
+/* الجزء المتحرك من الشريط (Thumb) */
+::-webkit-scrollbar-thumb {
+  background: #6c14d0;
+  /* لون الشريط (يمكنك وضعه نفس لون بنية متجرك البنفسجي) */
+  border-radius: 10px;
+}
+
+/* لون الشريط عند المرور فوقه بالマウス (Hover) */
+::-webkit-scrollbar-thumb:hover {
+  background: #550fb0;
+  /* لون أغمق قليلاً عند التمرير فوقه */
+}
+
+/* scroller */

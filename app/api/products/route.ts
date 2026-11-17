@@ -71,38 +71,57 @@ export async function POST(request:NextRequest) {
 
 
 export async function GET(request: NextRequest) {
-
     const searchParams = request.nextUrl.searchParams;
 
     const category = searchParams.get("category");
-
-    const validationCategory = Object.values(Category).includes(category as Category) ? category as Category : undefined
+    const validationCategory = Object.values(Category).includes(category as Category) ? category as Category : undefined;
 
     const gender = searchParams.get("gender");
+    const validationGender = Object.values(Gender).includes(gender as Gender) ? gender as Gender : undefined;
 
-    const validationGender = Object.values(Gender).includes(gender as Gender) ? gender as Gender : undefined
+    const search = searchParams.get('search');
 
-
-    const session =await getServerSession(authOptions)
+    const session = await getServerSession(authOptions);
 
     const currentUser = await prisma.user.findUnique({
-        where:{
-            email:session?.user?.email||''
+        where: {
+            email: session?.user?.email || ''
         }
-    })
+    });
 
-    const products = await prisma.product.findMany({
-        where:{
-            isArchived: false,
-            ...(validationCategory && { category: validationCategory }),
-            ...(validationGender && { gender: validationGender }),
-        },
-        include:{
-            favorites:true,
-            carts:true
-        }
-    })
-    if(!products)
-        return NextResponse.json({error:"can not find "},{status:401})
-    return NextResponse.json({products,userId:currentUser?.id}, { status: 200 })
+    let products;
+
+    if (search) {
+        products = await prisma.product.findMany({
+            where: {
+                isArchived: false,
+                ...(validationCategory && { category: validationCategory }),
+                ...(validationGender && { gender: validationGender }),
+                name: {
+                    contains: search,
+                }
+            },
+            take: 5,
+            select: {
+                id: true,
+                name: true,
+                price: true,
+                image:true,
+            }
+        });
+    } else {
+        // 2️⃣ الحالة العادية (عرض منتجات الصفحة): نستخدم include لجلب المفضلة والسلة
+        products = await prisma.product.findMany({
+            where: {
+                isArchived: false,
+                ...(validationCategory && { category: validationCategory }),
+                ...(validationGender && { gender: validationGender }),
+            },
+            include: {
+                favorites: true,
+                carts: true
+            }
+        });
+    }
+    return NextResponse.json({ products, userId: currentUser?.id }, { status: 200 });
 }

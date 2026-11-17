@@ -2,7 +2,7 @@
 import { Portal, Select, createListCollection } from "@chakra-ui/react"
 import { Category, Role, User } from "@prisma/client"
 import { Gender } from "@prisma/client"
-import { useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
  import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 
@@ -20,6 +20,8 @@ enum Status{
 
 const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
 
+    const pathName = usePathname()
+    const myOrders = pathName.includes('/myProfile/myOrders')
 
     // const fiterationList = filterationBy == "category" ? Object.values(Category) : Object.values(Gender)
 
@@ -75,23 +77,23 @@ const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
 
         }
         if (filterationBy == "status"||filterationBy=="user"){
-
-            router.push(`/dashboard/orders?${params.toString()}`)
+            if (myOrders)
+                router.push(`/myProfile/myOrders?${params.toString()}`)
+            else
+             router.push(`/dashboard/orders?${params.toString()}`)
         }
     
         if (filterationBy == "role") {
             router.push(`/dashboard/users?${params.toString()}`)
 
         }
-        else{
+        if(filterationBy=='category' || filterationBy=='gender'){
             router.push(`/products?${params.toString()}`)
 
         }
     }
 
     const router = useRouter()
-
-
 
     return (
         <>
