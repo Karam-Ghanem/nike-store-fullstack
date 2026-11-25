@@ -20,6 +20,9 @@ export interface ProductWithFav {
   favorites: favorite[],
   orderItems:OrderItemInterface[]
   carts:cart[]
+  isDiscounted:boolean;
+  oldPrice:number,
+  priceAfterCoupon:number,
 }
 
 
@@ -28,7 +31,7 @@ const PrdouctsPage = () => {
   return (
     <>
     <MainTitle title="products"/>
-    <PublicController firstFilterationBy="category" secondFilterationBy="gender" productPage={true}/>
+    <PublicController firstFilterationBy="category" secondFilterationBy="gender" />
     <ProductsGrid />
     </>
   )

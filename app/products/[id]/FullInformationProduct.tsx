@@ -3,14 +3,21 @@ import { Alert, Box, Button, Flex, Input, SimpleGrid, Text, VStack } from "@chak
 import Image from "next/image"
 import { useState } from "react"
 import { ProductWithStocks } from "./page"
-import { cart } from "@prisma/client"
+import { cart, User } from "@prisma/client"
 import AddToCartBTN from "./AddToCartBTN"
+import { useQuery } from "@tanstack/react-query"
+import axios from "axios"
 
 const FullInformationProduct = ({ currentProduct, productsCart }: { currentProduct: ProductWithStocks, productsCart:cart[] }) => {
     const [selectedProductStockId, setSelectedProductStockId] = useState(0)
     const [chosenQuantity, setChosenQuantity] = useState(0)
     const [isEnoughQuantity,setIsEnoughQuantity] = useState(true)
     const currentProductCartQuantity = productsCart.find(productCart=>productCart.productStockId==selectedProductStockId)?.productQuantity ||0
+
+    const { data: currentUser } = useQuery<User>({
+        queryKey: ['user'],
+        queryFn: async () => await axios.get(`/api/users/currentUser`).then(res => res.data)
+    })
     return (
         <>
             <Box className="Full Information">
@@ -22,7 +29,25 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                         <Text color={'#a800b7'} fontWeight={'bold'} fontSize={30}>{currentProduct?.name}</Text>
                         <Text bg={'#7008e7'} color={'white'} padding={2} borderRadius={5} fontSize={18}>{currentProduct?.category}</Text>
                         <Text bg={'#7008e7'} color={'white'} padding={2} borderRadius={5} fontSize={18}>{currentProduct?.gender}</Text>
-                        <Text bg={'#7008e7'} color={'white'} padding={2} borderRadius={5} fontSize={18}>{currentProduct?.price} $</Text>
+                        
+                            {currentUser?.isUsedCoupon ?
+                                <Text
+                                    textStyle="2xl"
+                                    fontWeight="extrabold"
+                                    color="purple.600"
+                                    letterSpacing="tight"
+                                    mt="2"
+                                    className="animate-bounce"
+                                >
+                                    {currentProduct.priceAfterCoupon} $ 
+                                </Text>
+                             :
+                             <Text bg={'#7008e7'} color={'white'} padding={2} borderRadius={5} fontSize={18}>
+                                {currentProduct?.price} $
+                             </Text>
+                              }
+                            
+                             
                         <Text bg={'#7008e7'} color={'white'} padding={2} borderRadius={5} fontSize={14}>{currentProduct?.description}</Text>
                         <Box>
                             {currentProduct?.stocks.map(stock =>

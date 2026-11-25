@@ -1,4 +1,5 @@
 import prisma from "@/prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 
@@ -63,6 +64,8 @@ export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:st
 
 export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
     
+    const searchParams = request.nextUrl.searchParams
+    const editReturnDeadLine = searchParams.get('return-dead-line')
     const body = await request.json()
     const {id} = await params
     const orderId = parseInt(id)
@@ -72,13 +75,13 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
             id:orderId
         }
     })
-    if(currentOrder?.status=="PAID")
+    if(!editReturnDeadLine&&currentOrder?.status=="PAID")
         return NextResponse.json({error:"Order Already Paid !"},{status:400})
 
     if(!currentOrder)
         return NextResponse.json({error:"Not Found !"},{status:404})
 
-    const { status, newPhoneNumber: userPhoneNumber,latitude,longitude,textAddress } = body
+    const { status, newPhoneNumber: userPhoneNumber, latitude, longitude, textAddress, newReturnDeadLine } = body
 
     let updatedOrder
     if (latitude&& longitude&& textAddress){
@@ -114,7 +117,64 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
             }
         })
     }
+    if (editReturnDeadLine){
+        updatedOrder = await prisma.order.update({
+            where:{
+                id:currentOrder.id
+            },
+            data:{
+                returnDeadline: newReturnDeadLine
+            }
+        })
+    }
 
 
     return NextResponse.json({updatedOrder})
+}
+
+export async function GET(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const { id } = await params
+    const currentOrderId = Number(id)
+
+    if (!Number.isInteger(currentOrderId) || currentOrderId <= 0) {
+        return NextResponse.json({ error: "Invalid order id" }, { status: 400 })
+    }
+
+    const session = await getServerSession()
+    if (!session?.user?.email) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const currentUser = await prisma.user.findUnique({
+        where: { email: session.user.email },
+    })
+
+    if (!currentUser) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const currentOrder = await prisma.order.findUnique({
+        where: { id: currentOrderId },
+        include: {
+            orderItems: {
+                include: {
+                    product: true,
+                    productStock: {
+                        include: { size: true },
+                    },
+                },
+            },
+        },
+    })
+
+    if (!currentOrder) {
+        return NextResponse.json({ error: "Order not found" }, { status: 404 })
+    }
+
+
+
+    return NextResponse.json(currentOrder.orderItems)
 }

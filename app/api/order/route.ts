@@ -1,4 +1,5 @@
 import prisma from "@/prisma/client";
+import { RequestStatus } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -47,6 +48,7 @@ export async function POST(request:NextRequest) {
                 status:'PENDING',
                 userPhoneNumber: endNumberForm,
                 userId,
+                
             }
         })
 // من اجل كل عنصر موجود بالسله بدي مر عليه مشان اعرف العنوان تبع المخزن الخاص فيه 
@@ -57,7 +59,6 @@ export async function POST(request:NextRequest) {
                     id: productCart.productStockId
                 }
             })
-
  // انشاء جدول orderItem يخزن كل عنصر موجود بالطلب
             const {price,id} = productCart.productCart
             await prisma.orderItem.create({
@@ -94,6 +95,33 @@ export async function POST(request:NextRequest) {
             }
         })
 
+        //انهاء عملية الكوبون ان وجدت
+        //المستخدم الحالي 
+        const currentuser = await prisma.user.findUnique({
+            where:{
+                email:session?.user?.email||''
+            }
+        })
+        if(!currentUser)
+            return NextResponse.json({error:"Not Found"},{status:404})
+        
+        if (currentuser!.isUsedCoupon){
+            await prisma.user.update({
+                where:{
+                    id:currentUser.id
+                },
+                data:{
+                    isUsedCoupon:false,
+
+                }
+            })
+            await prisma.product.updateMany({
+                data:{
+                    priceAfterCoupon:0
+                }
+            })
+        }
+        
 
 
         return newOrder
@@ -102,7 +130,7 @@ export async function POST(request:NextRequest) {
     })
     // انتهت المناقله 
 
-    return NextResponse.json({result,orderId:result.id},{status:200})
+    return NextResponse.json({result},{status:200})
 }
 
 
@@ -114,6 +142,9 @@ export async function GET(request:NextRequest) {
     const user = searchParams.get('user')
     const orderByWord = searchParams.get('orderBy') ? searchParams.get('orderBy') : undefined
     const asc = orderByWord?.includes('ASC') 
+    const myPurchases = searchParams.get('myPurchases')
+    const returnStatus = searchParams.get('return-status')
+    const validationreturnStatus = (returnStatus == "APPROVED" || returnStatus == "PENDING" || returnStatus == "REJECTED" || returnStatus == "NOTREQUESTED") ? returnStatus : undefined
 
     const session = await getServerSession()
 
@@ -128,14 +159,18 @@ export async function GET(request:NextRequest) {
     if(currentuser?.role!="USER"){
         Orders = await prisma.order.findMany({
             where:{
+                
                 ...(validationStatus && { status: validationStatus }),
                 ...(user && { user:{name:user} }),
+                ...(myPurchases&&{userId:currentuser?.id}),
+                ...(validationreturnStatus && { returnRequestStatus: returnStatus as RequestStatus})
                 
             },
             orderBy: {
                 totalAmount: asc ?'asc' : 'desc'
             },
             include: {
+                returnRequests:true,
                 user:true,
                 orderItems: {
                     include: {
@@ -155,12 +190,14 @@ export async function GET(request:NextRequest) {
             where: {
                 userId: currentuser?.id,
                 ...(validationStatus && { status: validationStatus }),
-
+                ...(myPurchases && { userId: currentuser?.id }),
+                ...(validationreturnStatus && { returnRequestStatus: returnStatus as RequestStatus })
             },
             orderBy: {
                 totalAmount: asc ? 'asc' : 'desc'
             },
             include: {
+                returnRequests: true,
                 orderItems: {
                     include: {
                         product: true,
@@ -180,9 +217,38 @@ export async function GET(request:NextRequest) {
     if(!Orders)
         return NextResponse.json({error:"Not Found !"},{status:404})
 
+    // const returnRequest = Orders.map(order=>order.returnRequests.filter(retReq=>retReq.userId==currentuser?.id))||[]
+
     
     return NextResponse.json(Orders)
 }
 
+// export async function PATCH(request:NextRequest) {
+//     const body = await request.json()
+//     const {newReturnDeadLine} = body
+    
+//     const session = await getServerSession()
+//     const currentUser = await prisma.user.findUnique({
+//         where:{
+//             email:session?.user?.email||''
+//         }
+//     })
+//     const ADMIN = currentUser?.role=="ADMIN"
+//     const SUPERUSER = currentUser?.role=='SUPERUSER'
+//     if(ADMIN||SUPERUSER){
+//         const newOrder = await prisma.order.updateMany({
+//             where:{
+//                 editedReturnDeadLine:0
+//             },
+//             data:{
+//                 editedReturnDeadLine: newReturnDeadLine
+//             }
+//         })
+//         return NextResponse.json(newOrder)
+//     }
+//     else{
+//         return NextResponse.json({error: "Unauthorized" },{ status: 401 })
+//     }
+// }
 
 

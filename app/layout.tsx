@@ -9,6 +9,8 @@ import ReactQueryClientProvider from '@/app/QueryClientProvider'
 import SessionProvider from '@/app/auth/AuthProvider'
 
 import Header from "./TheHeader/Header";
+
+
 import { Toaster } from "react-hot-toast";
 
 const geistSans = Geist({
@@ -27,8 +29,8 @@ export const metadata: Metadata = {
   description: "Simulation to Nike Store ",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
 
+export default function RootLayout({ children }: LayoutProps<"/">) {
 
 
     return (
@@ -53,8 +55,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Provider>
             </ReactQueryClientProvider>
           </SessionProvider>
-
-         
         </body>
     </html>
   );

@@ -25,6 +25,16 @@ model product {
 
   // 👈 الإضافة الجديدة والضرورية: ربط المنتج بجدول عناصر الطلب (OrderItem)
   orderItems   OrderItem[]
+
+
+  isDiscounted Boolean? @default(false)
+  oldPrice     Float?        @db.Float() @default(0)
+
+
+  discountProcessId Int?
+  discountProcess discountProcess? @relation(fields: [discountProcessId],references: [id])
+
+  priceAfterCoupon Float? @default(0)
 }
 
 model favorite {
@@ -104,10 +114,15 @@ enum Gender {
   Women
   Men
 }
-
 model coupon {
   id          Int      @id @default(autoincrement())
-  couponValue String?
+  couponValue String? @unique
+
+  discountedPercentage Int @default(1)
+  userId String?
+  user User? @relation(fields: [userId],references: [id])
+
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now())
 }
@@ -127,6 +142,10 @@ model Order {
   latitude        Float       // خط العرض وقت الطلب
   longitude       Float       // خط الطول وقت الطلب
   textAddress     String      // العنوان النصي وقت الطلب
+
+  returnRequests returnRequest[]
+  returnRequestStatus RequestStatus @default(NOTREQUESTED)
+  returnDeadline Float @default(2)
   
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @default(now())
@@ -152,6 +171,24 @@ model OrderItem {
 }
 
 
+model returnRequest{
+  id Int @id @default(autoincrement())
+  orderId Int
+  order Order @relation(fields: [orderId],references: [id])
+  userId String
+  user User @relation(fields: [userId],references: [id])
+  requestStatus RequestStatus
+  returnReason String
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime    @default(now())
+}
+enum RequestStatus{
+  NOTREQUESTED
+  PENDING
+  REJECTED
+  APPROVED    
+}
+
 
 
 model review{
@@ -164,6 +201,15 @@ model review{
 
 }
 
+
+model discountProcess{
+  id Int @id @default(autoincrement())
+  discountedProducts product[]
+  discountType String
+  category String?
+  discountPercentage Float? @db.Float() @default(0)
+  createdAt DateTime @default(now())
+}
 
 
 // --- Auth & User Models ---
@@ -217,6 +263,11 @@ model User {
   orders        Order[] // أو order[] حسب التسمية التي استخدمتها لجدول الطلبات لديك
 
   review review? 
+  
+  isUsedCoupon Boolean? @default(false)
+  usedCoupons coupon[]
+
+  returnRequests returnRequest[]
 }
 
 enum Role{

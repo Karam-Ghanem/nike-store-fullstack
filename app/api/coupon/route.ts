@@ -4,7 +4,8 @@ import {z} from 'zod'
 
 
 export const couponSchema = z.object({
-    couponValue:z.string().min(3).max(40)
+    couponValue:z.string().min(3).max(40),
+    discountedPercentage:z.int().min(1).max(99)
 })
 
 export async function POST(request:NextRequest) {
@@ -14,11 +15,12 @@ export async function POST(request:NextRequest) {
     if(!validation.success)
         return NextResponse.json({error:validation.error.format()},{status:400})
 
-    const {couponValue} = body
+    const { couponValue, discountedPercentage } = body
 
     const newCoupon = await prisma.coupon.create({
         data:{
-            couponValue
+            couponValue,
+            discountedPercentage,
         }
     })
 

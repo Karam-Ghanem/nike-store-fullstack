@@ -91,3 +91,32 @@ export async function PATCH(
         });
     return NextResponse.json(updatedProduct);
 }
+
+
+export async function GET(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
+    
+    const {id} = await params
+    const currentProductId = parseInt(id)
+    const currentProduct = await prisma.product.findUnique({
+        where:{
+            id:currentProductId
+        },
+        include: {
+            stocks: {
+                include: {
+                    size: true
+                }
+            },
+            carts: {
+                include: {
+                    productStock: true
+                }
+            }
+        }, 
+      })
+    
+    if(!currentProduct)
+        return NextResponse.json({error:'Not Found'},{status:400})
+
+    return NextResponse.json(currentProduct)
+}

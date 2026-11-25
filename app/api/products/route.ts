@@ -71,7 +71,11 @@ export async function POST(request:NextRequest) {
 
 
 export async function GET(request: NextRequest) {
+
     const searchParams = request.nextUrl.searchParams;
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    // const pageSize = parseInt(searchParams.get('pageSize') || '10', 10);
+    const pageSize = 2
 
     const category = searchParams.get("category");
     const validationCategory = Object.values(Category).includes(category as Category) ? category as Category : undefined;
@@ -117,11 +121,23 @@ export async function GET(request: NextRequest) {
                 ...(validationCategory && { category: validationCategory }),
                 ...(validationGender && { gender: validationGender }),
             },
+            skip:(page - 1) * pageSize,
+            take:pageSize,
             include: {
                 favorites: true,
-                carts: true
+                carts: true,
+                discountProcess:true,
             }
         });
     }
-    return NextResponse.json({ products, userId: currentUser?.id }, { status: 200 });
+    const whereClause = {
+        isArchived: false,
+        ...(validationCategory && { category: validationCategory }),
+        ...(validationGender && { gender: validationGender }),
+    }
+
+    const itemCount = await prisma.product.count({
+        where: whereClause
+    })
+    return NextResponse.json({ products, userId: currentUser?.id, itemCount}, { status: 200 });
 }

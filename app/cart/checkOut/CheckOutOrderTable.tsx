@@ -1,12 +1,23 @@
-import { Badge, Table } from "@chakra-ui/react"
+import {Table } from "@chakra-ui/react"
 import { Cart } from "../page"
 import OrderStatusBadge from "@/app/myProfile/myOrders/[id]/OrderStatusBadge"
+import { useQuery } from "@tanstack/react-query"
+import { User } from "@prisma/client"
+import axios from "axios"
 
 const CheckOutOrderTable = ({ productsCart, setTotalAmount }: { productsCart?: Cart[], setTotalAmount?: (totalAmount: number) => void }) => {
 
-    const getTotalAmount = (productsCart: Cart[]) => {
+    const { data: currentUser } = useQuery<User>({
+        queryKey: ['user'],
+        queryFn: async () => await axios.get(`/api/users/currentUser`).then(res => res.data)
+    })
 
-        const totalAmount = productsCart.reduce((total, product) => total + product.productCart.price * product.productQuantity, 0)
+    const getTotalAmount = (productsCart: Cart[]) => {
+        const totalAmount = productsCart.reduce((total, product) => {
+            const currentPrice = currentUser?.isUsedCoupon ? product.productCart.priceAfterCoupon! : product.productCart.price
+            return total + currentPrice * product.productQuantity
+        }, 0)
+
         if (setTotalAmount) {
             setTotalAmount(totalAmount)
         }
@@ -34,13 +45,13 @@ const CheckOutOrderTable = ({ productsCart, setTotalAmount }: { productsCart?: C
                 </Table.Header>
                 <Table.Body>
                     {productsCart!.map((productCart) => {
-                        const { name, price } = productCart.productCart
+                        const { name, price,priceAfterCoupon } = productCart.productCart
                         return (
                             <Table.Row key={productCart.id}>
                                 <Table.Cell>{name}</Table.Cell>
                                 <Table.Cell>{productCart.productStock.size.value}</Table.Cell>
                                 <Table.Cell textAlign={'center'} >{productCart.productQuantity}</Table.Cell>
-                                <Table.Cell >{price} $</Table.Cell>
+                                <Table.Cell >{currentUser?.isUsedCoupon ? priceAfterCoupon:  price} $</Table.Cell>
                                 <Table.Cell title="Click Check Out To Confirm Your Orde"><OrderStatusBadge status={'NOT CONFIRM'}/></Table.Cell>
                             </Table.Row>
                         )

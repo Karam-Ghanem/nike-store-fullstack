@@ -8,7 +8,6 @@ import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import CartTableSkeleton from "../CartTableSkeleton"
-import Link from "next/link"
 import toast from "react-hot-toast"
 import { useRouter } from "next/navigation"
 

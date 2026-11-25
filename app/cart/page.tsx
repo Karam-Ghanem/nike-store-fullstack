@@ -1,7 +1,7 @@
 'use client'
 import { $Enums } from "@prisma/client";
 import MainTitle from "../puplicComponents/MainTitle"
-import { Box, Text } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import CartPageContenentOnLargeDevice from "./CartPageContenentOnLargeDevice";
 import CartPageContenentOnSmallDevice from "./CartPageContenentOnSmallDevice";
 import { useQuery } from "@tanstack/react-query";
@@ -31,9 +31,8 @@ export interface Cart{
         gender: $Enums.Gender;
         isArchived: boolean | null;
         archivedAt: Date | null;
-
+      priceAfterCoupon:number|null
     }
-
 }
 
 

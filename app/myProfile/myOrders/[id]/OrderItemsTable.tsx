@@ -21,10 +21,10 @@ const OrderItemsTable = ({ orderItems }: { orderItems :OrderItemInterface[]}) =>
                   </Table.Row>
               </Table.Header>
               <Table.Body>
-                  {orderItems.map((orderItem) => {
-                      const { category,gender,image,name,price} = orderItem.product
+                  {orderItems?.map((orderItem) => {
+                      const { category,gender,image,name} = orderItem.product
                       const {size:{value}} = orderItem.productStock
-                      const {quantity} = orderItem
+                      const {quantity,priceAtPurchase} = orderItem
                     return(
                         (
                             <Table.Row key={orderItem.id}>
@@ -35,9 +35,9 @@ const OrderItemsTable = ({ orderItems }: { orderItems :OrderItemInterface[]}) =>
                                 <Table.Cell color={'#6b13d0'}>{category}</Table.Cell>
                                 <Table.Cell color={'#6b13d0'}>{gender}</Table.Cell>
                                 <Table.Cell color={'#6b13d0'}>{value}</Table.Cell>
-                                <Table.Cell color={'#6b13d0'}>{price} $</Table.Cell>
+                                <Table.Cell color={'#6b13d0'}>{priceAtPurchase} $</Table.Cell>
                                 <Table.Cell color={'#6b13d0'} textAlign={'center'}>{quantity}</Table.Cell>
-                                <Table.Cell color={'#6b13d0'} textAlign={'center'}>{price*quantity} $</Table.Cell>
+                                <Table.Cell color={'#6b13d0'} textAlign={'center'}>{priceAtPurchase *quantity} $</Table.Cell>
                             </Table.Row>
                         )
                     )
@@ -47,5 +47,4 @@ const OrderItemsTable = ({ orderItems }: { orderItems :OrderItemInterface[]}) =>
     </>
   )
 }
-
 export default OrderItemsTable

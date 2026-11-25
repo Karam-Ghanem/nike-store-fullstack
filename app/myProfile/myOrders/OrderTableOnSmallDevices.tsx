@@ -1,12 +1,13 @@
 import { OrderInterface } from "./page"
 import { Badge, Box, Card, Center, HStack, SimpleGrid, Span, Text } from "@chakra-ui/react"
 import { useSession } from "next-auth/react"
-import ShowOrderItemBTN from "./[id]/ShowOrderItemBTN"
+import ShowProductTableBTN from "./[id]/ShowProductTableBTN"
 import RemoveOrderDialog from "./RemoveOrderDialog"
 import EditOrderPhoneNumberDialog from "./[id]/EditOrderPhoneNumberDialog"
 import OrderStatusBadge from "./[id]/OrderStatusBadge"
 import EditOrderDeliveryLocationDialog from "./[id]/EditOrderDeliveryLocationDialog"
 import SortingArrows from "@/app/puplicComponents/SortingArrows"
+import EditReturnDeadLineDialog from "./EditReturnDeadLineDialog"
 
 
 const OrderTableOnSmallDevices = ({ orders, isDashboard }: { orders: OrderInterface[], isDashboard?: boolean }) => {
@@ -53,8 +54,9 @@ const OrderTableOnSmallDevices = ({ orders, isDashboard }: { orders: OrderInterf
                               </HStack>
                           </Card.Body>
                           <Card.Footer>
-                              <ShowOrderItemBTN orderId={order.id} />
+                      <ShowProductTableBTN orderId={order.id} />
                         <RemoveOrderDialog orderId={order.id} />
+                        <EditReturnDeadLineDialog orderId={order.id} currentOrdeReturnDeadline={order.returnDeadline}/>
                           </Card.Footer>
                       </Box>
                   </Card.Root>

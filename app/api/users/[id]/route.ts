@@ -1,7 +1,6 @@
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { useId } from "react";
 
 
 
@@ -48,3 +47,4 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
     return NextResponse.json(userWithNewRole)
 
 }
+

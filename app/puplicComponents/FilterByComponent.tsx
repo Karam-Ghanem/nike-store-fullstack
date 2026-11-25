@@ -1,6 +1,6 @@
 'use client'
 import { Portal, Select, createListCollection } from "@chakra-ui/react"
-import { Category, Role, User } from "@prisma/client"
+import { Category, RequestStatus, Role, User } from "@prisma/client"
 import { Gender } from "@prisma/client"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
  import { useQuery } from "@tanstack/react-query"
@@ -22,6 +22,7 @@ const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
 
     const pathName = usePathname()
     const myOrders = pathName.includes('/myProfile/myOrders')
+    const disconuntsPage = pathName.includes('/dashboard/discounts')
 
     // const fiterationList = filterationBy == "category" ? Object.values(Category) : Object.values(Gender)
 
@@ -38,6 +39,9 @@ const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
     if(filterationBy=="status"){
         fiterationList = Object.values(Status).filter(val => typeof val === 'string');
     }
+    if (filterationBy =="return-status"){
+        fiterationList = Object.values(RequestStatus).filter(val => typeof val === 'string');
+    }
 
     const { data: users } = useQuery<User[]>({
         queryKey: ['users'],
@@ -53,7 +57,6 @@ const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
         fiterationList = Object.values(Role).filter(val => typeof val === 'string');
     }
 
-    // : (string | Show)[] | undefined;
 
     const ListCollection = createListCollection({
         items: ["All", ...(fiterationList || [])]
@@ -74,7 +77,6 @@ const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
 
         if (filterationBy == "show"){
             router.push(`/dashboard/all-reviews?${params.toString()}`)
-
         }
         if (filterationBy == "status"||filterationBy=="user"){
             if (myOrders)
@@ -88,7 +90,11 @@ const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
 
         }
         if(filterationBy=='category' || filterationBy=='gender'){
-            router.push(`/products?${params.toString()}`)
+            if (disconuntsPage) router.push(`/dashboard/discounts?${params.toString()}`)
+            else router.push(`/products?${params.toString()}`)
+        }
+        if (filterationBy == "return-status") {
+            router.push(`/my_purchases?${params.toString()}`)
 
         }
     }
@@ -101,7 +107,6 @@ const FilterByComponent = ({ filterationBy }: { filterationBy: string }) => {
                 <Select.HiddenSelect />
                 <Select.Control>
                     <Select.Trigger>
-                        {/* <Select.ValueText placeholder={`Filter By ${filterationBy}`} /> */}
                         <Select.ValueText placeholder={filterationBy=="user" ? userFilter ? userFilter:`Filter By user ` : filterationBy=="status" ? statusFilter ? statusFilter : `Filter By Status`:`Filter By ${filterationBy}`} />
                     </Select.Trigger>
                     <Select.IndicatorGroup>

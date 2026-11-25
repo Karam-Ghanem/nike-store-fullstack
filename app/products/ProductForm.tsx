@@ -7,7 +7,7 @@ import NameAndPriceField from "./NameAndPriceField";
 import UploadingFile from "./UploadingFile";
 import CategoryMenue from "./CategoryMenue";
 import GenderMenue from "./GenderMenue";
-import FormSubmitionButton from "../api/products/FormSubmitionButton";
+import FormSubmitionButton from "./FormSubmitionButton";
 import DescriptionTextArea from "./DescriptionTextArea";
 import SizesAndQuantities from "./SizesAndQuantities";
 import { zodResolver } from '@hookform/resolvers/zod';

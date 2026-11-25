@@ -1,22 +1,31 @@
-'use client'
-import { useSession } from "next-auth/react"
-import MainTitle from "../puplicComponents/MainTitle"
-import { Button, Image, Text } from "@chakra-ui/react"
-import Link from "next/link"
-
+import { Box, Flex, SimpleGrid } from "@chakra-ui/react"
+import MyProfileDataCard from "./MyProfileDataCard"
+import Statistics from "./Statistics"
+import MyProfilePublicTable from "./MyProfilePublicTable"
 const MyProfile = () => {
-  const {data:session} = useSession()
+
+
+
+
   return (
     <>
-    <MainTitle title={session?.user?.name+" profile"}/>
-    <Image src={session?.user?.image || "/Karam.jpg"} alt={session?.user?.name+" image"} width={200} height={200}/>
-    <Text>{session?.user?.name}</Text>
-    <Text>{session?.user?.email}</Text>
-      <Link href={'/myProfile/myOrders'}>
-        <Button>
-          my orders
-        </Button>
-      </Link>
+      <Box display={{base:'none',lg:'block'}} marginTop={-10} className="h-60 bg-linear-15 from-purple-500 to-pink-100">
+      </Box>
+      <Flex justifyContent={'space-between'} marginBottom={20} alignItems={'center'} flexDir={{base:'column',lg:'row'}} gap={10}>
+        <MyProfileDataCard />
+        <Statistics />
+      </Flex>
+      <SimpleGrid columns={{base:1,sm:2,lg:3}} gap={{base:10,lg:20}}>
+        <Box>
+          <MyProfilePublicTable tableName={'myOrders'}  />
+        </Box>
+        <Box>
+          <MyProfilePublicTable tableName={'favorites'}  />
+        </Box>
+        <Box>
+          <MyProfilePublicTable tableName={'carts'} />
+        </Box>
+      </SimpleGrid>
     </>
   )
 }

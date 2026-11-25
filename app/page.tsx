@@ -12,21 +12,21 @@ export default function Home() {
     <>
       <IntroductionSection />
       <Box className="Product Section">
-        <MainTitle title="products" />
+        <MainTitle title="products" homePage={true} />
         <ProductsGrid isInLandingPage ={true}/>
       </Box>
       <Box className="About Us Section">
-        <MainTitle title="About Us" />
+        <MainTitle title="About Us" homePage={true} />
         <TextSectionAbout />
       </Box>
       <Box className="Reviews Section">
-        <MainTitle title="Reviews" />
+        <MainTitle title="Reviews" homePage={true} />
         <Box>
           <ReviewsGrid />
         </Box>
       </Box>
       <Box className="Our Services Section ">
-        <MainTitle title="our services" />
+        <MainTitle title="our services" homePage={true} />
         <ServicesSection />
       </Box>
     </>

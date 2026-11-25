@@ -1,14 +1,14 @@
 'use client'
 import { Center, Flex } from "@chakra-ui/react"
 import FilterByComponent from "./FilterByComponent"
-
 import InputSearch from "./InputSearch"
 import { usePathname } from "next/navigation"
 
-const PublicController = ({ firstFilterationBy, secondFilterationBy, productPage }: { firstFilterationBy?: string, secondFilterationBy?: string, productPage?:boolean }) => {
 
-const pathName = usePathname()
-const productsPage = pathName.includes('products')
+const PublicController = ({ firstFilterationBy, secondFilterationBy }: { firstFilterationBy?: string, secondFilterationBy?: string }) => {
+
+  const pathName = usePathname()
+  const productsPage = pathName.includes('products') || pathName.includes('/dashboard/discounts') 
 
   return (
     <Center marginBottom={20}>
@@ -18,7 +18,7 @@ const productsPage = pathName.includes('products')
         className="bg-linear-65 from-purple-300 to-pink-300"
         padding={{ base: 1, lg: 10 }}
       >
-        {productPage && <InputSearch page={productsPage ? 'products' : 'edit-product'} />}
+        {productsPage && <InputSearch />}
         {firstFilterationBy && <FilterByComponent filterationBy={firstFilterationBy} />}
         {secondFilterationBy && <FilterByComponent filterationBy={secondFilterationBy} />}
       </Flex>

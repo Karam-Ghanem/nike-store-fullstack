@@ -75,7 +75,9 @@ const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {
                                       <Text>
                                           <EditDialog item={item} type={type}/>
                                       </Text>
-                                      <Text>{type==="coupon" ? (item as coupon).couponValue : (item as size).value}</Text>
+                                      <Text>
+                                          {type === "coupon" ? (item as coupon).couponValue + `  With a ${(item as coupon).discountedPercentage}% discount` : (item as size).value}
+                                        </Text>
                                       <Text>
                                         <Button
                                          size={'xs'}

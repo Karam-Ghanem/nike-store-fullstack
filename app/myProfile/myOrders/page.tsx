@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import OrderTable from "./OrderTable";
 import { Box } from "@chakra-ui/react";
-import { User } from "@prisma/client";
+import { RequestStatus, User } from "@prisma/client";
 import TableSkeleton from "@/app/puplicComponents/TableSkeleton";
 import OrderTableOnSmallDevices from "./OrderTableOnSmallDevices";
 import PublicController from "@/app/puplicComponents/PuplicController";
@@ -48,7 +48,9 @@ export interface OrderInterface {
   longitude: number;
   textAddress: string;
   orderItems: OrderItemInterface[];
-  createdAt:Date|null
+  createdAt:Date|null;
+  returnRequestStatus:RequestStatus;
+  returnDeadline : number;
 }
 const MyOrdersPage = () => {
 
@@ -90,5 +92,4 @@ const MyOrdersPage = () => {
     </>
   )
 }
-
 export default MyOrdersPage

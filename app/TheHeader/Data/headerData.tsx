@@ -13,10 +13,13 @@ export const headerLinks = [
 ];
 
 export const headerDashBoardLinks = [
+    { label: "Return Requests", value: "/dashboard/return-requests" },
+    { label: "Discount Log", value: "/dashboard/discounts-log" },
+    { label: "Discounts", value: "/dashboard/discounts" },
     { label: "Sizes", value: "/dashboard/sizes" },
     { label: "Add_Product", value: "/dashboard/add-product" },
     { label: "Edit_Product", value: "/dashboard/edit-product" },
-    { label: "All_Reviews", value: "/dashboard/all-reviews" },
+    { label: "Reviews", value: "/dashboard/all-reviews" },
     { label: "Archive_Product", value: "/dashboard/archive-product" },
     { label: "Archive", value: "/dashboard/archive" },
     { label: "Coupons", value: "/dashboard/coupon" },

@@ -9,8 +9,8 @@ const OrderItemsTableOnSmallDevices = ({ orderItems }: { orderItems: OrderItemIn
     <>
           <SimpleGrid columns={1} gap={5}>
               {orderItems.map(orderItem =>{
-                const {image,name,category,gender,price} = orderItem.product
-                const {quantity,productStock:{size:{value}}} = orderItem
+                const {image,name,category,gender} = orderItem.product
+                const {quantity,productStock:{size:{value}},priceAtPurchase} = orderItem
                 return(
                     <Card.Root key={orderItem.id} flexDirection="row" overflow="hidden" maxW="xl">
                         <Image src={image} width={100} height={25} alt='product img' />
@@ -18,18 +18,20 @@ const OrderItemsTableOnSmallDevices = ({ orderItems }: { orderItems: OrderItemIn
                             <Card.Body>
                                 <Card.Title mb="2">{name}</Card.Title>
                                 <Card.Description>
-                                    <Box>Quantity : {quantity}</Box>
-                                    <Box>Size : {value}</Box>
+                                    Quantity : {quantity}
+                                    
+                                    Size : {value}
+
                                 </Card.Description>
                                 <HStack mt="4">
-                                    <Badge>{price} $</Badge>
+                                    <Badge>{priceAtPurchase} $</Badge>
                                     <Badge>{category}</Badge>
                                     <Badge>{gender}</Badge>
                                 </HStack>
                             </Card.Body>
                             <Separator/>
                             <Card.Footer fontWeight={'bold'} >
-                                <Text>Total price : {quantity*price} $</Text>
+                                <Text>Total price : {quantity * priceAtPurchase} $</Text>
                             </Card.Footer>
                         </Box>
                     </Card.Root>

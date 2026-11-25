@@ -3,12 +3,20 @@ import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { ProductWithFav } from "../products/page"
 import { useDebounce } from 'use-debounce';
-import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
-const InputSearch = ({page}:{page?:string}) => {
+const InputSearch = () => {
+
+
+    const pathName = usePathname()
     const router = useRouter()
     const [searchWord, setSearchWord] = useState<string>('')
+    const productsPage = pathName.includes('/products')
+    const editProductsPage = pathName.includes('/dashboard/edit-product')
+    const discountsPage = pathName.includes('/dashboard/discounts')
+
+
 
     const [debouncedSearch] = useDebounce(searchWord, 400);
 
@@ -22,7 +30,15 @@ const InputSearch = ({page}:{page?:string}) => {
         enabled: debouncedSearch.trim().length > 0,
     });
 
+    // useEffect(() => {
+    //     window.scrollTo(1000, 1000);
+    // }, [debouncedSearch]);
+
     if (error) return <Text>Error</Text>
+
+
+
+    
   return (
     <>
           <Box position={'relative'} width={300}>
@@ -32,12 +48,13 @@ const InputSearch = ({page}:{page?:string}) => {
                   value={searchWord}
                   onChange={(e) => {
                       setSearchWord(e.target.value)
-                      if(page=='products')
-                          router.push(`/products/?search=${e.target.value}`)
+                      if (productsPage)
+                          router.push(`/products/?search=${e.target.value}`, { scroll: false })
 
-                      else
-                          router.push(`/dashboard/edit-product/?search=${e.target.value}`)
-
+                      else if (editProductsPage)
+                          router.push(`/dashboard/edit-product/?search=${e.target.value}`, { scroll: false })
+                      else if (discountsPage)
+                          router.push(`/dashboard/discounts/?search=${e.target.value}`, { scroll: false })
                   }}
               />
               {isLoading && debouncedSearch.trim().length > 0 && (
@@ -57,10 +74,12 @@ const InputSearch = ({page}:{page?:string}) => {
                                               cursor="pointer"
                                               _hover={{ bg: "gray.50" }}
                                               onClick={() => {
-                                                if(page=='products')
+                                                if(productsPage)
                                                       router.push(`/products/${product.id}`);
-                                                    else
+                                                else if(editProductsPage)
                                                     router.push(`/dashboard/edit-product/${product.id}`);
+                                                else if(discountsPage)
+                                                    router.push(`/dashboard/discounts/${product.id}`);
 
                                               }}>
                                               <Text

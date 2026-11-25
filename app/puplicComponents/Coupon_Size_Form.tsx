@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { couponSchema } from "@/app/api/coupon/route"
 import TextError from "@/app/puplicComponents/TextError"
@@ -21,7 +22,7 @@ interface Props<T extends DataType> {
 }
 const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
 
-    const addCoupon = (async (couponValue:string) => await axios.post('/api/coupon', {couponValue}))
+    const addCoupon = (async (data: { couponValue: string ,discountedPercentage:number}) => await axios.post('/api/coupon', data))
     const addSize = (async (value: string) => await axios.post('/api/sizes', { value }))
 
     const queryClient = useQueryClient()
@@ -64,7 +65,9 @@ const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
                 <Box bg={'#f6f6f6'} minW={{ base: 500 }} padding={100}>
                     <form onSubmit={handleSubmit(async (data) => {
                         if(type=="coupon"){
-                            AddCoupon((data as coupon).couponValue!)
+                            const couponValue = (data as coupon).couponValue!
+                            const discountedPercentage= (data as coupon).discountedPercentage
+                            AddCoupon({ couponValue,discountedPercentage})
                         }
                         else if(type=='size'){
                             AddSize((data as size).value)
@@ -78,6 +81,20 @@ const Coupon_Size_Form =<T extends DataType>({ type }: Props<T>) => {
                                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                 : (errors as any).value?.message}
                         </TextError>
+                        {type === "coupon"&&
+                        <Box>
+                                <Input
+                                    {...register('discountedPercentage', { valueAsNumber: true })}
+                                    type="number"
+                                    marginBottom={2}
+                                    placeholder={`Enter Discounted Percentage `}
+                                    border={'2px solid #a800b7'}
+                                />                                {type === "coupon" && <TextError>{(errors as any).discountedPercentage?.message}</TextError>}
+                        </Box>
+
+                            
+                        }
+
                         <Button  type="submit" size={'xs'} bg={'#6a13cc'}>{
                             AddingInPending ? 
                                 "Adding...  "  

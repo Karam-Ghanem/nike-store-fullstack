@@ -8,9 +8,9 @@ const GoToProductDetailsBTN = ({ productId }: { productId: number }) => {
             <Link href={'/products/' + productId}>
                 <Button
                     size={{ base: 'xs', md: 'sm' }}
-                    bg={'#f3f1f1'}
-                    color={'blue'}
-                    _hover={{ bg: 'blue', color: '#f3f1f1' }}
+                    bg={'#6c14d0'}
+                    color={'white'}
+                    _hover={{ bg: 'green'}}
                 >
                     Add To Cart
                 </Button></Link>
