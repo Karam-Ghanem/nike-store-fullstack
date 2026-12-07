@@ -1,29 +1,34 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { Role } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { forbidden, unauthorized } from "../HelpedMethod/helpedMethod";
+import { isAdmin } from "@/app/user/helperMethod";
+import { getPageSize } from "@/app/helperMethod";
 
 export async function GET(request:NextRequest) {
+    const session = await getServerSession(authOptions)
+    if (!session)
+        return unauthorized()
+    if (!isAdmin(session.user.role as Role))
+        return forbidden()
+
+
+    const pageSize = await getPageSize('Users')
 
     const searchParams = request.nextUrl.searchParams
     const role = searchParams.get('role')
-    // const validationRole = (role=="ADMIN" || role=="SUPERADMIN" || role=="USER") ? role : undefined 
     const validationRole = role && Object.values(Role).includes(role as Role) ? role as Role : undefined 
+    const pageParam = searchParams.get('page')||'1'
 
-    const session = await getServerSession()
-    
-    const currentUser = await prisma.user.findUnique({
-        where:{
-            email:session?.user?.email||''
-        }
-    })
-    if(currentUser?.role=='USER')
-        return NextResponse.json({error:'Not Authorization'},{status:401})
 
     const users = await prisma.user.findMany({
         where:{
             ...(validationRole && { role: validationRole })
-        }
+        },
+        take:pageSize,
+        skip: (parseInt(pageParam) - 1) * pageSize,
     })
 
     return NextResponse.json(users)

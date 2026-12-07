@@ -6,8 +6,8 @@ import { useState } from "react";
 import SelectCategoryToApplyDiscount from "./SelectCategoryToApplyDiscount";
 import { Category } from "@prisma/client";
 import { useQuery } from "@tanstack/react-query";
-import { Discount } from "../discounts-log/page";
 import axios from "axios";
+import { Discount } from "../discounts-log/DiscountsLogPageComponent";
 
 export enum DiscountType{
   category,

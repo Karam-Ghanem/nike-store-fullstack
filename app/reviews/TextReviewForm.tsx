@@ -7,12 +7,32 @@ import TextError from "../puplicComponents/TextError"
 import axios from "axios"
 import { reviewSchema } from "../api/review/route"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
+import { $Enums, review } from "@prisma/client"
 
 export type ReviewType = z.infer<typeof reviewSchema>
 
-const TextReviewForm = ({ userHaveReview } :{ userHaveReview :boolean}) => {
+interface User{
+    image: string | null;
+    id: string;
+    role: $Enums.Role;
+    name: string | null;
+    email: string | null;
+    emailVerified: Date | null;
+    isUsedCoupon: boolean | null;
+    review:review
+}
+const TextReviewForm = () => {
+
+    const { data: currentuser } = useQuery<User>({
+        queryKey:['user'],
+        queryFn:async()=>await axios.get(`/api/users/currentUser`).then(res=>res.data)
+    })
+
+    const userHaveReview =(currentuser&& currentuser?.review?.id )? true : false
+
+
     const { register, handleSubmit, reset, formState: { errors } } = useForm<ReviewType>({ resolver: zodResolver(reviewSchema) })
 
     const addTextReview = (async(textReview:string)=>{
@@ -26,12 +46,12 @@ const TextReviewForm = ({ userHaveReview } :{ userHaveReview :boolean}) => {
         onSuccess:()=>{
             toast.success('Text Review Added Successfully !')
             queryClient.invalidateQueries({ queryKey: ['review']})
+            queryClient.invalidateQueries({ queryKey: ['user']})
         },
         onError:()=>{
             toast.error('Failed To Add Review')
         }
     })
-
 
   return (
     <>
@@ -47,7 +67,7 @@ const TextReviewForm = ({ userHaveReview } :{ userHaveReview :boolean}) => {
                       <Textarea {...register('textReview')} bg={'white'} border={'3px solid white'} placeholder="Enter Your Review" />
 
                       <TextError>{errors.textReview?.message}</TextError>
-
+                      {!userHaveReview && 
                       <Button
                           disabled={userHaveReview}
                           type="submit"
@@ -56,10 +76,12 @@ const TextReviewForm = ({ userHaveReview } :{ userHaveReview :boolean}) => {
                           color={'white'}
                           _hover={{ bg: '#a800b7', color: 'white' }}
                       >
-                          {addingTextReviewisPending ? "Sending..." :"Send" }
-                          {addingTextReviewisPending&&<Spinner size={'md'}/>}
-                          
+                          {addingTextReviewisPending ? "Sending..." : "Send"}
+                          {addingTextReviewisPending && <Spinner size={'md'} />}
                       </Button>
+                      }
+
+
                   </form>
               </Box>
 

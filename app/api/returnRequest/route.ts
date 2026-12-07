@@ -1,9 +1,13 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { forbidden, unauthorized } from "../HelpedMethod/helpedMethod";
+import { isAdmin } from "@/app/user/helperMethod";
+import { Role } from "@prisma/client";
 
 export async function POST(request:NextRequest) {
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
     
     const body = await request.json()
 
@@ -70,26 +74,28 @@ export async function POST(request:NextRequest) {
 
 
 
-
-
 export async function GET(request:NextRequest) {
-    const session = await getServerSession()
 
-    const currentUser = await prisma.user.findUnique({
-        where:{
-            email:session?.user?.email||''
-        },
-        
+    const session = await getServerSession(authOptions)
+    
+    if(!session)
+        return unauthorized()
+
+    if(!isAdmin(session.user.role as Role))
+        return forbidden()
+
+    const pageSize = 3
+
+    const searchParams = request.nextUrl.searchParams
+    
+    const pageParam = searchParams.get('page')||'1'
+
+    const requestedToReturnOrders = await prisma.returnRequest.findMany({
+        include:{
+             user:true
+         },
+        take: pageSize,
+        skip:(parseInt(pageParam) - 1) * pageSize,
     })
-    if(currentUser?.role=='SUPERUSER' || currentUser?.role=='ADMIN'){
-        const requestedToReturnOrders = await prisma.returnRequest.findMany({
-            include:{
-                user:true
-            }
-        })
-        return NextResponse.json(requestedToReturnOrders)
-    }
-    else{
-        return NextResponse.json({ error:'Unauthorized'},{status:401})
-    }
+    return NextResponse.json(requestedToReturnOrders)
 }

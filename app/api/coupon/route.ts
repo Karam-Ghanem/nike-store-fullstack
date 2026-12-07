@@ -1,6 +1,11 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import {z} from 'zod'
+import { forbidden, unauthorized } from "../HelpedMethod/helpedMethod";
+import { isAdmin } from "@/app/user/helperMethod";
+import { Role } from "@prisma/client";
 
 
 export const couponSchema = z.object({
@@ -9,13 +14,20 @@ export const couponSchema = z.object({
 })
 
 export async function POST(request:NextRequest) {
+
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+    if(!isAdmin(session.user.role as Role))
+        return forbidden()
+
     const body = await request.json()
 
     const validation = couponSchema.safeParse(body)
     if(!validation.success)
         return NextResponse.json({error:validation.error.format()},{status:400})
 
-    const { couponValue, discountedPercentage } = body
+    const { couponValue, discountedPercentage } = validation.data
 
     const newCoupon = await prisma.coupon.create({
         data:{
@@ -24,10 +36,9 @@ export async function POST(request:NextRequest) {
         }
     })
 
-    if(!newCoupon)
-        return NextResponse.json({error:"Not Found"},{status:404})
+
     
-    return NextResponse.json({})
+    return NextResponse.json(newCoupon)
 }
 
 

@@ -3,13 +3,18 @@ import prisma from '@/prisma/client'
 import { getServerSession } from 'next-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import z from 'zod'
+import { unauthorized } from '../HelpedMethod/helpedMethod'
+import authOptions from '@/app/auth/authOptions'
 
 export const reviewSchema = z.object({
     textReview: z.string().min(10).max(1000)
 })
 
 export async function POST(request: NextRequest) {
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+    
     const body = await request.json()
     const validation = reviewSchema.safeParse(body)
     if (!validation.success)
@@ -52,34 +57,20 @@ export async function GET(request: NextRequest) {
     const show = searchParams.get('show')
 
     const validationShow = (show === "showen" || show === "hidden") ? show : undefined
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
 
-    const currentUser = await prisma.user.findUnique({
-        where: {
-            email: session?.user?.email || ""
-        }
-    })
-
-    let reviews;
-    if (currentUser?.role === "ADMIN" || currentUser?.role === "SUPERUSER")
-            reviews = await prisma.review.findMany({
+          const  reviews = await prisma.review.findMany({
+                where: {
+                    ...((!session || session.user.role=='USER')&&{isShowed:true}),
+                    ...(validationShow && { isShowed: validationShow == "showen" ? true : false })
+                },
             include: {
                 user: true
             },
-            where:{
-                ...(validationShow && { isShowed: validationShow=="showen" ? true : false})
-            }
-        })
-    else if (currentUser?.role == "USER")
-        reviews = await prisma.review.findMany({
-            where: {
-                isShowed: true,
-            },
-            include: {
-                user: true
-            }
+
         })
 
+        
 
     return NextResponse.json(reviews)
 }

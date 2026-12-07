@@ -1,12 +1,9 @@
 import { User } from "@prisma/client"
-import SeletNewUserRole from "./SeletNewUserRole"
-import { Box, Center, Table, Text } from "@chakra-ui/react"
-import { useState } from "react"
+import { Box, Center, Table } from "@chakra-ui/react"
+import UserRole from "./UserRole"
 
 
-const UsersTableOnLargeDevices = ({ users, isSuperUser }: { users: User[], isSuperUser :boolean}) => {
-
-    const [isSUser,] = useState(isSuperUser||true)
+const UsersTableOnLargeDevices = ({ users }: { users: User[]}) => {
 
 
 
@@ -30,7 +27,7 @@ const UsersTableOnLargeDevices = ({ users, isSuperUser }: { users: User[], isSup
                                   <Table.Cell textAlign={'center'} color={'#6c14d0'}>{user.role}</Table.Cell>
                                   <Table.Cell textAlign={'center'} color={'#6c14d0'}>{user.email}</Table.Cell>
                                   <Table.Cell color={'#6c14d0'}>
-                                      {isSUser ? <SeletNewUserRole user={user} /> : <Text color='red'> Just Super User Can Do It</Text>}
+                                    <UserRole user={user}/>
                                   </Table.Cell>
                               </Table.Row>
                           ))}

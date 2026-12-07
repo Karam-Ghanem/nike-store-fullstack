@@ -1,26 +1,23 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { forbidden, unauthorized } from "../../HelpedMethod/helpedMethod";
 
 
 
 export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
-    const session = await getServerSession()
-    const CurrentuserAdmin = await prisma.user.findUnique({
-        where:{
-            email:session?.user?.email||""
-        }
-    })
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+
+    if(session?.user.role!=='SUPERUSER')
+        return forbidden()
+
     
-
-
     const {id} = await params
     const body  = await request.json()
 
-
-
-    if (CurrentuserAdmin?.role != "SUPERUSER")
-        return NextResponse.json({ error:"Unauthorized User"},{status:401})
 
     const currentUserWhichWeNeedToChangeRole = await prisma.user.findUnique({
         where:{
@@ -45,6 +42,5 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
     })
 
     return NextResponse.json(userWithNewRole)
-
 }
 

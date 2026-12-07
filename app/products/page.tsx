@@ -1,38 +1,28 @@
-'use client'
-import { $Enums, cart, favorite } from "@prisma/client"
 import MainTitle from "../puplicComponents/MainTitle"
 import ProductsGrid from "../puplicComponents/ProductsGrid"
-import { OrderItemInterface } from "../myProfile/myOrders/page"
 import PublicController from "../puplicComponents/PuplicController"
+import { Product } from "./ProductsData"
+import { getInitialProducts } from "./HelperMethod"
+import { getPageSize } from "../helperMethod"
 
-export interface ProductWithFav {
-  name: string
-  id: number
-  description: string | null
-  price: number
-  createdAt: Date
-  updatedAt: Date
-  category: $Enums.Category
-  gender: $Enums.Gender
-  image: string
-  isArchived: boolean | null
-  archivedAt: Date | null
-  favorites: favorite[],
-  orderItems:OrderItemInterface[]
-  carts:cart[]
-  isDiscounted:boolean;
-  oldPrice:number,
-  priceAfterCoupon:number,
-}
+const PrdouctsPage =async () => {
 
 
-const PrdouctsPage = () => {
+
+  const products = await getInitialProducts()
+
+
+
+
+  const pageSize = await getPageSize('Products')
+
+  if (products&&products.length<1) return <MainTitle title="no products to show"/>
 
   return (
     <>
     <MainTitle title="products"/>
     <PublicController firstFilterationBy="category" secondFilterationBy="gender" />
-    <ProductsGrid />
+      <ProductsGrid ActualProducts={products as Product[]} pageSize={pageSize} />
     </>
   )
 }

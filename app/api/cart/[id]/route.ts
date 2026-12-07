@@ -1,21 +1,35 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
-import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { NextRequest, NextResponse } from "next/server";
+import { badRequest, notFound, unauthorized } from "../../HelpedMethod/helpedMethod";
 
 
 interface Props{
     params:Promise<{id:string}>
 }
-export async function DELETE(request:NextResponse,{params}:Props) {
+export async function DELETE(request:NextRequest,{params}:Props) {
+
+    const session = await getServerSession(authOptions)
+
+    if(!session)
+        return unauthorized()
+
     const {id} = await params
-    const currentCartId = parseInt(id)
+    const currentCartId = Number(id)
+
+    if(!Number.isInteger(currentCartId) || currentCartId<1)
+        return badRequest()
 
     const currentCart = await prisma.cart.findUnique({
         where:{
-            id:currentCartId
+            id:currentCartId,
+            userId:session.user.id
         }
     })
     if(!currentCart)
-        return NextResponse.json({error:"Not Found"},{status:404})
+        return notFound()
+
     await prisma.cart.delete({
         where:{
             id:currentCartId
@@ -32,16 +46,33 @@ export async function DELETE(request:NextResponse,{params}:Props) {
 
 
 
-export async function PATCH(request:NextResponse,{params}:Props) {
+export async function PATCH(request:NextRequest,{params}:Props) {
+
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+
     const body = await request.json()
     const {id} = await params
-    const currentProductCartId = parseInt(id)
+    const currentProductCartId = Number(id)
+
+    if (!Number.isInteger(currentProductCartId) || currentProductCartId < 1)
+        return badRequest()
+
     const {newQuantity,productId,productStockId} = body
+
+    if (newQuantity == 0 || (!Number.isInteger(productId) || productId < 1) || (!Number.isInteger(productStockId) || productStockId < 1))
+        return badRequest()
+
     const currentProduct = await prisma.product.findUnique({
         where:{
             id:productId
         },
     })
+
+    if (!currentProduct)
+        return notFound()
+
     const currentProductStock = await prisma.productstock.findUnique({
         where:{
             id:productStockId
@@ -51,14 +82,12 @@ export async function PATCH(request:NextResponse,{params}:Props) {
         }
     })
 
-    if ((currentProductStock?.quantity || 0) <newQuantity)
-        return NextResponse.json({error:"No Enough Quantity"},{status:401})
+    if (!currentProductStock)
+        return notFound()
 
-    if(newQuantity==0){
-        return NextResponse.json({ error: "Zero Quantity Is Invalid" }, { status: 401 })
-    }
-    if(!currentProduct)
-        return NextResponse.json({error:"Not Found"},{status:404})
+    if (currentProductStock.quantity<newQuantity )
+        return badRequest()
+
 
 
 

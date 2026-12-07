@@ -1,40 +1,32 @@
-'use client'
+import { getServerSession } from "next-auth"
+import { getInitialUsers } from "./HelperMethod/helperMethod"
+import UsersPageComponent from "./UsersPageComponent"
+import authOptions from "@/app/auth/authOptions"
+import { isAdmin } from "@/app/user/helperMethod"
+import { Role, User } from "@prisma/client"
 import MainTitle from "@/app/puplicComponents/MainTitle"
-import { User } from "@prisma/client"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
+import { getPageSize } from "@/app/helperMethod"
 
+const UsersPage = async() => {
 
-import UsersTable from "./UsersTable"
-import PublicController from "@/app/puplicComponents/PuplicController"
-import { useSearchParams } from "next/navigation"
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return <MainTitle title="Sign in required"/>
 
+    if(!isAdmin(session.user.role as Role))
+         return <MainTitle title="un authorized"/>
 
-const UsersPage = () => {
+    const users = await getInitialUsers()
 
-    const searchParams = useSearchParams()
-    const roleFilter = searchParams.get('role')
+    const pageSize = await getPageSize('Users')
 
-    const { data: users } = useQuery<User[]>({
-        queryKey: ['users', roleFilter],
-        queryFn: async () =>{
-
-            const url = roleFilter ? `/api/users/?role=${roleFilter}` : `/api/users`
-
-            const res = await axios.get(url)
-            
-            return res.data
-
-            }
-    })
+    if(!users||users.length<1)
+        return <MainTitle title="no users to show"/>
     
     return (
         <>
-            <MainTitle title="users" />
-            <PublicController firstFilterationBy="role"/>
-            <UsersTable users={users!}/>
+            <UsersPageComponent pageSize={pageSize} initialUsers={users as User[]}/>
         </>
-
     )
 }
 export default UsersPage

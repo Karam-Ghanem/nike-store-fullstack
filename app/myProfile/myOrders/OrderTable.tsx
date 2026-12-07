@@ -69,7 +69,6 @@ const OrderTable = ({ orders, isDashboard }: { orders: OrderInterface[], isDashb
 
 
 
-                                        {/* {order.returnDeadline} {order.returnDeadline>1 ? 'Days':'Day'} */}
 
                                         <EditReturnDeadLineDialog orderId={order.id} currentOrdeReturnDeadline={ order.returnDeadline}/>
 

@@ -47,19 +47,21 @@ const ReturnOrderDialogBTN = ({ orderId }:{ orderId: number}) => {
                 <Dialog.ActionTrigger asChild>
                   <Button variant="outline">Cancel</Button>
                 </Dialog.ActionTrigger>
-                <Button
-                  bg={'orange'}
-                  color={'white'}
-                  _hover={{ color: 'orange', bg: 'white' }}
-                  onClick={()=>{
-                    const returnReason = ref.current?.value.trim() || ""
-                    AddReturnRequest({ orderId, returnReason })
-                  }}
-                >
-                  {addingReturnRequestIsPending ? 'Sending...':'Send' }
-                  {addingReturnRequestIsPending&&<Spinner size={'md'}/>}
-                  
-                </Button>
+                <Dialog.ActionTrigger asChild>
+                  <Button
+                    bg={'orange'}
+                    color={'white'}
+                    _hover={{ color: 'orange', bg: 'white' }}
+                    onClick={() => {
+                      const returnReason = ref.current?.value.trim() || ""
+                      AddReturnRequest({ orderId, returnReason })
+                    }}
+                  >
+                    {addingReturnRequestIsPending ? 'Sending...' : 'Send'}
+                    {addingReturnRequestIsPending && <Spinner size={'md'} />}
+
+                  </Button>
+                </Dialog.ActionTrigger>
               </Dialog.Footer>
             </Dialog.Content>
           </Dialog.Positioner>

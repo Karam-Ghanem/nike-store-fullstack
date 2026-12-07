@@ -1,70 +1,37 @@
-'use client'
-import { $Enums, cart } from "@prisma/client"
-import FullInformationProduct from "./FullInformationProduct"
-import RelatedProducts from "./RelatedProducts"
-import { useParams } from "next/navigation";
-import axios from "axios";
-import { useQuery } from "@tanstack/react-query";
-import { Box } from "@chakra-ui/react";
-import ProductGridSkeleton from "../ProductGridSkeleton";
+
+import prisma from "@/prisma/client";
+import ProductDetailsPageComponent from "./ProductDetailsPageComponent";
+import { Product } from "../ProductsData";
 import MainTitle from "@/app/puplicComponents/MainTitle";
-import FullInformationProductSkeleton from "./FullInformationProductSkeleton";
+import { getInitialProductsCart } from "@/app/cart/HelperMethod/helperMethod";
+import { Cart } from "@/app/cart/page";
 
-export interface ProductWithStocks {
-    name: string;
-    id: number;
-    description: string | null;
-    price: number;
-    createdAt: Date;
-    updatedAt: Date;
-    category: $Enums.Category;
-    gender: $Enums.Gender;
-    image: string;
-    isArchived: boolean | null;
-    archivedAt: Date | null;
-    priceAfterCoupon: number | null,
-    stocks: {
-        id: number;
-        quantity:number;
-        size: {
-            value: string;
-            id: number
+const ProductDetailsPage = async ({ params }: { params: Promise<{ id: string }> }) => {
+
+    const { id } = await params
+    const cuurentProductId = Number(id)
+
+    const currentProduct = await prisma.product.findUnique({
+        where: {
+            id: cuurentProductId
+        },
+        include:{
+            stocks:{
+                include:{
+                    size:true
+                }
+            }
         }
-    }[]
-    carts:{
-        productStock:{
-            id:number;
-            quantity:number
-        }
-    }[]
-}
-
-const ProductDetailsPage =  () => {
-    const params = useParams<{ id: string }>()
-    const productId = parseInt(params?.id)
-
-    const { data: currentProduct, isLoading:currentProductIsLoading, error:errorInLoadingCurrentProduct } = useQuery<ProductWithStocks>({
-        queryKey: [productId],
-        queryFn: async () => await axios.get(`/api/products/${productId}`).then(res => res.data),
     })
 
-    const { data: productsCart, isLoading:productsCartIsLoading,error:errorInLoadingProductsCart } = useQuery<cart[]>({
-        queryKey: ['cart'],
-        queryFn: () => axios.get('/api/cart').then(res => res.data),
-        staleTime: 0
-    })
-
-
-    if(currentProductIsLoading || productsCartIsLoading) return <Box>
-        <FullInformationProductSkeleton/>
-        <MainTitle title="related products"/>
-        <ProductGridSkeleton skeletonCount={10}/>
-    </Box>
+    const productsCart = await getInitialProductsCart()
+    
+    if (!currentProduct || !productsCart)
+        return <MainTitle title="Not Found" />
 
     return (
         <>
-            <FullInformationProduct productsCart={productsCart!} currentProduct={currentProduct!} />
-            <RelatedProducts currentProduct={currentProduct!} />
+            <ProductDetailsPageComponent initialProductsCart={productsCart as Cart[]} initialCurrentProductDetails={currentProduct as Product} />
         </>
     )
 }

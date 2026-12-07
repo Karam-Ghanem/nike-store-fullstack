@@ -1,4 +1,3 @@
-'use client'
 import { Box } from "@chakra-ui/react";
 import IntroductionSection from "./puplicComponents/IntroductionSection";
 import MainTitle from "./puplicComponents/MainTitle";

@@ -1,5 +1,5 @@
 import { couponSchema } from "@/app/api/coupon/route"
-import { Button, Dialog, Field, Input, Portal, Spinner, Stack } from "@chakra-ui/react"
+import { Box, Button, Dialog, Field, Input, Portal, Spinner, Stack } from "@chakra-ui/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { coupon, size } from "@prisma/client"
 import axios from "axios"
@@ -30,9 +30,9 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
 
 
 
-    const editCoupon = (async (data:{couponId:number,couponValue: string}) => {
-        const {couponId,couponValue} = data
-        await axios.patch(`/api/coupon/${couponId}`, {couponValue })
+    const editCoupon = (async (data: { couponId: number, data: { couponValue: string, discountedPercentage: number } }) => {
+        const { couponId } = data
+        await axios.patch(`/api/coupon/${couponId}`, data.data)
     })
 
      const editSize = (async (data:{sizeId:number,value: string}) => {
@@ -97,7 +97,9 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
                     <form onSubmit={handleSubmit( (data) => {
                         if(type=="coupon"){
                             // await axios.patch(`/api/coupon/${(item as coupon).id}`, { couponValue: (data as coupon).couponValue })
-                            EditCoupon({ couponId: (item as coupon).id, couponValue: (data as coupon).couponValue !})
+                            const { } = data
+                            EditCoupon({ couponId: (item as coupon).id, data: { couponValue: (data as coupon).couponValue!, discountedPercentage: (data as coupon).discountedPercentage } })
+                            // EditCoupon({ couponId: (item as coupon).id, couponValue: (data as coupon).couponValue !})
                         }
                         else if(type=="size"){
                             // await axios.patch(`/api/sizes/${(item as size).id}`, { couponValue: (data as size).value })
@@ -107,12 +109,12 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
                     })}>
                         <Dialog.Content>
                             <Dialog.Header>
-                                <Dialog.Title>Edit Coupon</Dialog.Title>
+                                <Dialog.Title>Edit {type == 'coupon' ? "Coupon" : "Size"}</Dialog.Title>
                             </Dialog.Header>
                             <Dialog.Body pb="4">
                                 <Stack gap="4">
                                     <Field.Root>
-                                        <Field.Label>Edited Coupon</Field.Label>
+                                        <Field.Label>Edited {type == 'coupon' ? "Coupon" : "Size"} Value</Field.Label>
                                         <Input {...register(type=="coupon"?'couponValue' : 'value')} defaultValue={type=='coupon' ?(item as coupon).couponValue||"" : (item as size).value || ""} placeholder="Edited Value" />
                                         <TextError>
                                             {type === "coupon"
@@ -121,6 +123,22 @@ const EditDialog = <T extends DataType>({type,item}:Props<T>) => {
                                                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                                 : (errors as any).value?.message}
                                         </TextError>
+
+                                        {type == 'coupon' &&
+                                            <Box>
+                                                <Field.Label>Edited Discounted Percentage Value</Field.Label>
+                                                <Input {...register('discountedPercentage', { valueAsNumber: true })} defaultValue={ (item as coupon).discountedPercentage } placeholder="Edited Discounted Value" />
+                                                <TextError>
+                                                    {type === "coupon"
+                                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                                        ? (errors as any).couponValue?.message
+                                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                                        : (errors as any).value?.message}
+                                                </TextError>
+                                            </Box>
+                                        }
+
+
                                     </Field.Root>
                                 </Stack>
                             </Dialog.Body>

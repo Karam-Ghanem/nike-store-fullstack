@@ -1,5 +1,8 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { badRequest, notFound, unauthorized } from "../../HelpedMethod/helpedMethod";
 
 
 interface Props{
@@ -9,19 +12,29 @@ interface Props{
 
 export async function DELETE(request: NextRequest, { params }: Props) {
 
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+
+
     const { id } = await params
 
-    const currentId = parseInt(id)
+    const currentId = Number(id)
+
+    if(!Number.isInteger(currentId) || currentId<1)
+        return badRequest()
 
 
     const currentFavoriteProduct = await prisma.favorite.findUnique({
         where: {
-            id: currentId
+            id: currentId,
+            userId:session.user.id
         }
     })
 
     if (!currentFavoriteProduct)
-        return NextResponse.json({ error: "Not Found" }, { status: 404 })
+        return notFound()
+
     await prisma.favorite.delete({
         where: {
             id: currentId

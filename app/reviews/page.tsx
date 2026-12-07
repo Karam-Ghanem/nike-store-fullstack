@@ -1,19 +1,24 @@
-'use client'
 import MainTitle from "../puplicComponents/MainTitle"
-import ReviewsGrid from "../puplicComponents/ReviewsGrid"
-import { useState } from "react"
+import ReviewsGrid, { Review } from "../puplicComponents/ReviewsGrid"
 import TextReviewForm from "./TextReviewForm"
+import { getInitialReviews } from "./HelperMethod/helperMethod"
 
 
-const ReviewsPage = () => {
+const ReviewsPage = async () => {
 
-  const [userHaveReview, setUserHaveReview] = useState(false)
+
+
+  const reviews = await getInitialReviews()
+
+  if(!reviews || reviews.length<1)
+    return <MainTitle title="no reviews to show"/>
+
 
   return (
     <>
-    <MainTitle title="reviews"/>
-      <ReviewsGrid setUserHaveReview={(userHaveReview) => setUserHaveReview(userHaveReview)} />
-      <TextReviewForm userHaveReview={userHaveReview} />
+      <MainTitle title="reviews"/>
+      <ReviewsGrid inintialReviews={reviews as Review[]}/>
+      <TextReviewForm  />
     </>
   )
 }

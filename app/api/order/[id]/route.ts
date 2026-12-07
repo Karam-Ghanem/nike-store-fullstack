@@ -1,68 +1,116 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { badRequest, forbidden, unauthorized } from "../../HelpedMethod/helpedMethod";
+import { isAdmin } from "@/app/user/helperMethod";
+import { Role } from "@prisma/client";
 
 
-export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
-    
-    const {id} = await params
-    const orderId = parseInt(id)
-    
-    const currentOrder = await prisma.order.findUnique({
-        where:{
-            id:orderId
-        }
-    })
+export async function DELETE(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+        return unauthorized();
+    }
 
+    if (!isAdmin(session.user.role as Role)) {
+        return forbidden();
+    }
 
-    if(!currentOrder)
-        return NextResponse.json({error:"Not Found !"},{status:404})
+    const { id } = await params;
+    const orderId = Number(id);
+    if (!Number.isInteger(orderId) || orderId < 1) {
+        return badRequest();
+    }
 
-    const orderItems = await prisma.orderItem.findMany({
-        where:{
-            orderId
-        }
-    })
+    try {
+        const result = await prisma.$transaction(async (tx) => {
+            // 1. جلب الطلب وعناصره داخل المعاملة قبل الحذف (بسبب onDelete: Cascade)
+            const currentOrder = await tx.order.findUnique({
+                where: { id: orderId },
+                include: { orderItems: true },
+            });
 
-
-    if(currentOrder.status=="PAID")
-        return NextResponse.json({error:"Can Not Remove PAID Order !"},{status:401})
-
-    const result = await prisma.$transaction(async(prisma)=>{
-
-        for(const orderItem of orderItems){
-
-            const productStockId = orderItem.productStockId
-            const currentProductQuantity = orderItem.quantity
-            await prisma.productstock.update({
-                where:{
-                    id:productStockId
-                },
-                data:{
-                    quantity:{
-                        increment: currentProductQuantity
-                    }
-                }
-            })
-// end increasing quantity
-        }
-        // end for loop
-
-        await prisma.order.delete({
-            where: {
-                id: orderId
+            if (!currentOrder) {
+                return { status: 'NOT_FOUND_OR_ALREADY_DELETED' as const };
             }
-        })
-//end deleting order 
-    })
-//end transcation
 
+            if (currentOrder.status === 'PAID') {
+                return { status: 'PAID_ORDER' as const };
+            }
 
-    return NextResponse.json({result})
+            // 2. حذف ذري مشروط: يرجع count = 1 فقط إذا تم حذفه الآن وهو ليس PAID
+            const deleted = await tx.order.deleteMany({
+                where: {
+                    id: orderId,
+                    status: {
+                        not: 'PAID',
+                    },
+                },
+            });
+
+            if (deleted.count === 0) {
+                return { status: 'NOT_FOUND_OR_ALREADY_DELETED' as const };
+            }
+
+            // 3. إعادة الكميات للمخزون بأمان (مرة واحدة فقط عند count === 1)
+            for (const orderItem of currentOrder.orderItems) {
+                if (orderItem.productStockId && orderItem.quantity > 0) {
+                    await tx.productstock.update({
+                        where: { id: orderItem.productStockId },
+                        data: {
+                            quantity: {
+                                increment: orderItem.quantity,
+                            },
+                        },
+                    });
+                }
+            }
+
+            return {
+                status: 'DELETED' as const,
+                deletedOrderId: orderId,
+                deletedCount: deleted.count,
+            };
+        });
+
+        if (result.status === 'PAID_ORDER') {
+            return NextResponse.json(
+                { error: 'Cannot delete a paid order' },
+                { status: 409 }
+            );
+        }
+
+        // إذا كان محذوفاً مسبقاً أو غير موجود: نرجع 200 بشكل آمن ومكرر دون زيادة المخزون
+        if (result.status === 'NOT_FOUND_OR_ALREADY_DELETED') {
+            return NextResponse.json(
+                { message: 'Order not found or already deleted', alreadyDeleted: true },
+                { status: 200 }
+            );
+        }
+
+        return NextResponse.json({ result }, { status: 200 });
+    } catch (error) {
+        console.error('Delete order error:', error);
+        return NextResponse.json(
+            { error: 'Failed to delete order' },
+            { status: 500 }
+        );
+    }
 }
 
-
 export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
+    const session = await getServerSession(authOptions)
+    
+    if(!session)
+        return unauthorized()
+
+    if(!isAdmin(session.user.role as Role))
+        return forbidden()
+
     
     const searchParams = request.nextUrl.searchParams
     const editReturnDeadLine = searchParams.get('return-dead-line')
@@ -143,7 +191,7 @@ export async function GET(
         return NextResponse.json({ error: "Invalid order id" }, { status: 400 })
     }
 
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }

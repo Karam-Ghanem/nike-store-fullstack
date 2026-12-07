@@ -2,10 +2,11 @@ import prisma from "@/prisma/client"
 import { Badge, HStack, Text, VStack } from "@chakra-ui/react"
 import { getServerSession } from "next-auth"
 import Link from "next/link"
+import authOptions from "../auth/authOptions"
 
 const Statistics = async () => {
 
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
 
     const user = await prisma.user.findUnique({
         where: {
@@ -40,7 +41,8 @@ const Statistics = async () => {
 
     const myPurchasesProducts= await prisma.order.findMany({
         where: {
-            status: "PAID"
+            status: "PAID",
+            userId:session?.user.id
         },
     })
 

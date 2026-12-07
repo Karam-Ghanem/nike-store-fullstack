@@ -1,40 +1,22 @@
-'use client'
-import MainTitle from "@/app/puplicComponents/MainTitle"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import OrderTable from "./OrderTable";
-import { Box } from "@chakra-ui/react";
+
+import { Product, Productstock } from "@/app/products/ProductsData";
 import { RequestStatus, User } from "@prisma/client";
-import TableSkeleton from "@/app/puplicComponents/TableSkeleton";
-import OrderTableOnSmallDevices from "./OrderTableOnSmallDevices";
-import PublicController from "@/app/puplicComponents/PuplicController";
-import { useSearchParams } from "next/navigation";
+import MyOrdersPageComponent from "./[id]/MyOrdersPageComponent";
+import MainTitle from "@/app/puplicComponents/MainTitle";
+import { getInitialMyOrders } from "./HelperMethod/helperMethod";
+import { getPageSize } from "@/app/helperMethod";
 
 export interface OrderItemInterface {
   id: number;
   orderId: number;
   productId: number;
   productStockId: number;
-  productStock: {
-    quantity: number,
-
-    size: {
-      value: string
-    }
-  };
+  productStock?:Productstock
   quantity: number;
   priceAtPurchase: number;
   createdAt: Date;
-  product: {
-    id: number;
-    name: string;
-    description: string | null;
-    price: number;
-    category: string;
-    gender: string;
-    image: string;
+  product?:Product[]
 
-  }
 }
 
 export interface OrderInterface {
@@ -52,43 +34,19 @@ export interface OrderInterface {
   returnRequestStatus:RequestStatus;
   returnDeadline : number;
 }
-const MyOrdersPage = () => {
+const MyOrdersPage = async() => {
 
 
-  const searchparams = useSearchParams()
+  const  myOrders = await getInitialMyOrders()
 
-  const statusFilter = searchparams.get('status')
-  const orderBy = searchparams.get('orderBy')
-  const { data: orders, isLoading } = useQuery<OrderInterface[]>({
-    queryKey: ['order', statusFilter, orderBy],
-    queryFn:async () => {
+  const pageSize = await getPageSize('My Orders')
 
-      const params = new URLSearchParams(searchparams)
 
-      if (statusFilter) params.append('status',statusFilter)
-      if (orderBy) params.append('orderBy', orderBy)
-      
-
-      const url = params.toString() ? `/api/order?${params.toString()}` : `/api/order`
-
-      const res = await axios.get(url)
-      return res.data
-    }
-  })
-
-  if (isLoading) return <TableSkeleton title="my orders" />
-  if (!orders||orders!.length < 1) return <MainTitle title="no orders to show" />
   return (
     <>
       <MainTitle title="my orders" />
-      <Box display={{base:'none',md:'block'}}>
-        <PublicController firstFilterationBy="status"/>
-          <OrderTable orders={orders!} />
-        </Box>
-      <Box display={{md:'none'}}>
-        <PublicController firstFilterationBy="status" />
-        <OrderTableOnSmallDevices orders={orders!} />
-      </Box>
+
+      <MyOrdersPageComponent pageSize={pageSize} initialMyOrders={myOrders as OrderInterface[]}/>
     </>
   )
 }

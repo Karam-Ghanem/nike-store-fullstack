@@ -2,6 +2,7 @@ import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { badRequest, notFound, unauthorized } from "../HelpedMethod/helpedMethod";
 
 
 
@@ -9,11 +10,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions)
-    const currentUser = await prisma.user.findUnique({
-        where: {
-            email: session?.user?.email || ''
-        }
-    })
+
+    if(!session)
+        return unauthorized()
+    
     const body = await request.json();
     const { productId, chosenQuantity, selectedProductStockId } = body;
 
@@ -28,11 +28,11 @@ export async function POST(request: NextRequest) {
     });
 
     if (!currentStocks) {
-        return NextResponse.json({ error: "Product Stock Not Found" }, { status: 404 });
+        return notFound()
     }
 
     if (currentStocks.quantity < chosenQuantity) {
-        return NextResponse.json({ error: "No Enough Quantity" }, { status: 400 });
+        return badRequest()
     }
 
     const currentProduct = await prisma.product.findUnique({
@@ -42,13 +42,13 @@ export async function POST(request: NextRequest) {
     });
 
     if (!currentProduct) {
-        return NextResponse.json({ error: "Product Not Found" }, { status: 404 });
+        return notFound()
     }
 
     const newProductCart = await prisma.cart.upsert({
         where: {
             userId_productStockId: {
-                userId: currentUser?.id||"",
+                userId: session.user.id,
                 productStockId: selectedProductStockId,
             },
         },
@@ -58,8 +58,8 @@ export async function POST(request: NextRequest) {
             },
         },
         create: {
-            userId: currentUser?.id||"",
-            productId: productId,
+            userId: session.user.id,
+            productId,
             productStockId: selectedProductStockId,
             productQuantity: chosenQuantity,
         },
@@ -72,21 +72,17 @@ export async function POST(request: NextRequest) {
 
 
 export async function GET(request:NextRequest) {
+
     const session = await getServerSession(authOptions)
-    const currentUser = await prisma.user.findUnique({
-        where:{
-            email:session?.user?.email||''
-        }
-    })
-    if(!currentUser)
-        return NextResponse.json({ error: "User Not Found !" }, { status: 404 })
+
+    if(!session)
+        return unauthorized()
+    
+
 
     const cartUser = await prisma.cart.findMany({
         where:{
-            user:{
-                email:session?.user?.email
-            },
-            
+            userId:session.user.id
         },
         include:{
             productCart:true,
@@ -98,7 +94,7 @@ export async function GET(request:NextRequest) {
         }
     })
     if(!cartUser)
-        return NextResponse.json({ error: "Cart Not Found !" }, { status: 404 })
+        return notFound()
 
     return NextResponse.json(cartUser)
 }

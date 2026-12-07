@@ -11,11 +11,11 @@ const SubmitDiscountBTN = ({ percent, setPercentError, setCategoryError, selecte
 
   const {id} = useParams()
 
-  const applySingleDiscount = (async (data: { discountType: string, discountPercentage: number, productId:number})=>{
-    await axios.post(`/api/discounts/`,data)
+  const applySingleDiscount = (async (data: { discountPercentage: number, productId:number})=>{
+    await axios.post(`/api/discounts/?discountType=singleDiscount`,data)
   })
-  const applyCategoryDiscount = (async (data: { discountType: string, discountPercentage: number, category:Category})=>{
-    await axios.post(`/api/discounts/`,data)
+  const applyCategoryDiscount = (async (data: { discountPercentage: number, category:Category})=>{
+    await axios.post(`/api/discounts/?discountType=category`,data)
   })
   const router = useRouter()
 
@@ -25,10 +25,8 @@ const SubmitDiscountBTN = ({ percent, setPercentError, setCategoryError, selecte
     mutationFn: applyCategoryDiscount,
     onSuccess:()=>{
       toast.success('Apply Category Discount Successfully!')
-      
       queryClient.invalidateQueries({queryKey:['discounts']})
       router.push('/dashboard/discounts-log')
-      
     },
     onError:()=>{
       toast.error('Failed To Apply Category Discount ')
@@ -74,10 +72,10 @@ const SubmitDiscountBTN = ({ percent, setPercentError, setCategoryError, selecte
               setPercentError('')
               setCategoryError('')
               if(id){
-                ApplySingleDiscount({ discountType: 'singleDiscount', discountPercentage: selectedPercent, productId: Number(id) })
+                ApplySingleDiscount({ discountPercentage: selectedPercent, productId: Number(id) })
               }
               else{
-                ApplyCategoryDiscount({ discountType: `category`, discountPercentage: selectedPercent, category: selectedCategory })
+                ApplyCategoryDiscount({ discountPercentage: selectedPercent, category: selectedCategory })
                 
               }
             }

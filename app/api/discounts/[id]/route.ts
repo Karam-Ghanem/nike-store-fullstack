@@ -1,18 +1,30 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
-import { Category } from "@prisma/client";
+import { Category, Role } from "@prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { badRequest, forbidden, notFound, unauthorized } from "../../HelpedMethod/helpedMethod";
+import { isAdmin } from "@/app/user/helperMethod";
 
 
 export async function DELETE(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    try {
+    const session = await getServerSession(authOptions)
+
+    if(!session)
+        return unauthorized()
+
+    if(!isAdmin(session.user.role as Role))
+        return forbidden()
+
+
         const { id } = await params;
         const currentId = parseInt(id, 10);
 
         if (Number.isNaN(currentId)) {
-            return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+            return badRequest()
         }
 
         const currentDiscountProcess = await prisma.discountProcess.findUnique({
@@ -25,7 +37,7 @@ export async function DELETE(
         });
 
         if (!currentDiscountProcess) {
-            return NextResponse.json({ error: "Not Found" }, { status: 404 });
+            return notFound()
         }
 
         const discountType = currentDiscountProcess.discountType;
@@ -48,7 +60,8 @@ export async function DELETE(
                         },
                     });
                 }
-            } else if (discountType === "category") {
+            }
+             else if (discountType === "category") {
                 const category = currentDiscountProcess.category;
 
                 if (!category) {
@@ -84,18 +97,9 @@ export async function DELETE(
         });
 
         if (txResult.missingCategory) {
-            return NextResponse.json(
-                { error: "Category is null" },
-                { status: 400 }
-            );
+            return badRequest()
         }
 
         return NextResponse.json(txResult.deleted, { status: 200 });
-    } catch (error) {
-        console.error("DELETE /api/discounts/[id] error:", error);
-        return NextResponse.json(
-            { error: "Internal Server Error" },
-            { status: 500 }
-        );
-    }
+        
 }

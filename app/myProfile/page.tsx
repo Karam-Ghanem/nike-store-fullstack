@@ -2,9 +2,15 @@ import { Box, Flex, SimpleGrid } from "@chakra-ui/react"
 import MyProfileDataCard from "./MyProfileDataCard"
 import Statistics from "./Statistics"
 import MyProfilePublicTable from "./MyProfilePublicTable"
-const MyProfile = () => {
+import { getServerSession } from "next-auth"
+import authOptions from "../auth/authOptions"
+import MainTitle from "../puplicComponents/MainTitle"
 
+const MyProfile = async() => {
 
+const session = await getServerSession(authOptions)
+if(!session)
+  return <MainTitle title="Sign in required"/>
 
 
   return (

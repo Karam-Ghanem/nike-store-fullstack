@@ -4,19 +4,16 @@ import { Cart } from "./page";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { User } from "@prisma/client";
+import { getPriceAfterCoupon, USER } from "../puplicComponents/PriceComponent";
 
 const TotalBox = ({ productsCart }: { productsCart: Cart[] }) => {
 
-    const { data: currentUser } = useQuery<User>({
+    const { data: currentUser } = useQuery<USER>({
         queryKey: ['user'],
         queryFn: async () => await axios.get(`/api/users/currentUser`).then(res => res.data)
     })
 
-    const randomProduct = productsCart.map(pc => pc)[0]
-    const oldPrice = (randomProduct.productCart.price)
-    const newPrice = (randomProduct.productCart.priceAfterCoupon!)
-    const percentage = Math.ceil((100 * (oldPrice - newPrice)) / oldPrice)
+    const percentage = currentUser&&currentUser.isUsedCoupon&& currentUser.activeCoupon?.discountedPercentage
 
     return (
         <>
@@ -37,7 +34,7 @@ const TotalBox = ({ productsCart }: { productsCart: Cart[] }) => {
                                     className="animate-bounce">
                                     {/* total */}
                                     {productsCart.reduce((sum, thisProductCart) => {
-                                        return sum + thisProductCart.productQuantity * thisProductCart.productCart.priceAfterCoupon!
+                                        return sum + thisProductCart.productQuantity * getPriceAfterCoupon(currentUser,thisProductCart.productCart.price)
                                     }, 0)
                                     }
                                     {" "}$
@@ -89,7 +86,7 @@ const TotalBox = ({ productsCart }: { productsCart: Cart[] }) => {
                                             className="animate-bounce"
                                         >
                                             {productsCart.reduce((sum, thisProductCart) => {
-                                                return sum + thisProductCart.productQuantity * thisProductCart.productCart.priceAfterCoupon!
+                                                return sum + thisProductCart.productQuantity * getPriceAfterCoupon(currentUser, thisProductCart.productCart.price)
                                             }, 0)
                                             }
                                             $

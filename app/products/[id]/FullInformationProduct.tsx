@@ -2,17 +2,20 @@
 import { Alert, Box, Button, Flex, Input, SimpleGrid, Text, VStack } from "@chakra-ui/react"
 import Image from "next/image"
 import { useState } from "react"
-import { ProductWithStocks } from "./page"
-import { cart, User } from "@prisma/client"
+import { User } from "@prisma/client"
 import AddToCartBTN from "./AddToCartBTN"
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
+import { Product } from "../ProductsData"
+import { Cart } from "@/app/cart/page"
 
-const FullInformationProduct = ({ currentProduct, productsCart }: { currentProduct: ProductWithStocks, productsCart:cart[] }) => {
+const FullInformationProduct = ({ currentProduct, productsCart }: { currentProduct: Product, productsCart: Cart[] }) => {
     const [selectedProductStockId, setSelectedProductStockId] = useState(0)
     const [chosenQuantity, setChosenQuantity] = useState(0)
     const [isEnoughQuantity,setIsEnoughQuantity] = useState(true)
-    const currentProductCartQuantity = productsCart.find(productCart=>productCart.productStockId==selectedProductStockId)?.productQuantity ||0
+    // const currentProductCartQuantity = productsCart.find(productCart=>productCart.productStockId==selectedProductStockId)?.productQuantity ||0
+    const currentProductCartQuantity = productsCart.find(pr=>pr.productStock.id==selectedProductStockId)?.productQuantity||0
+
 
     const { data: currentUser } = useQuery<User>({
         queryKey: ['user'],
@@ -50,7 +53,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                              
                         <Text bg={'#7008e7'} color={'white'} padding={2} borderRadius={5} fontSize={14}>{currentProduct?.description}</Text>
                         <Box>
-                            {currentProduct?.stocks.map(stock =>
+                            {currentProduct.stocks!.map(stock =>
                                 <Button
                                     bg={selectedProductStockId == stock.id ? "#a800b7" : '#f3f1f1'}
                                     color={selectedProductStockId == stock.id ? "white" : 'black'}
@@ -72,8 +75,8 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                 <Input
                                     value={chosenQuantity}
                                     onChange={(chosenQ) =>{
-                                    if (currentProduct.stocks.find(stock => stock.id == selectedProductStockId)){
-                                        if (Number(chosenQ.target.value) +currentProductCartQuantity > (currentProduct.stocks.find(stock => stock.id == selectedProductStockId)?.quantity || 1) )
+                                    if (currentProduct.stocks!.find(stock => stock.id == selectedProductStockId)){
+                                        if (Number(chosenQ.target.value) +currentProductCartQuantity > (currentProduct.stocks!.find(stock => stock.id == selectedProductStockId)?.quantity || 1) )
                                             setIsEnoughQuantity(false)
                                         else{
                                             setIsEnoughQuantity(true)
@@ -87,7 +90,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                     min={0}
                                     // defaultValue={0}
                                     disabled={selectedProductStockId != 0 ? false : true}
-                                    max={currentProduct.stocks.find(stock => stock.id == selectedProductStockId)?.quantity}
+                                    max={currentProduct.stocks!.find(stock => stock.id == selectedProductStockId)?.quantity}
                                 />
                             </Box>
                         </Flex>

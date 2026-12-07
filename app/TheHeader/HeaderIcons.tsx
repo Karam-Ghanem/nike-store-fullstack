@@ -10,19 +10,16 @@ import { Favorite } from "../favorite/page"
 import { Cart } from "../cart/page"
 
 const HeaderIcons = () => {
-
-    const { data: favoriteProducts = [] } = useQuery<Favorite[]>({
-        queryKey: ['favorite'],
-        queryFn: async () =>await axios.get('/api/favorite').then(res => res.data),
-        staleTime: 1000 * 60,
+    const { data: favoritedProductsCount } = useQuery<number>({
+        queryKey: ['favorite','favNum'],
+        queryFn: async () => await axios.get('/api/favorite/favoritedProductsCount').then(res => res.data.favoritedProductsCount),
         retry: 3,
     })
 
 
-    const { data: productsCart = [], } = useQuery<Cart[]>({
-        queryKey: ['cart'],
-        queryFn: async () => await axios.get('/api/cart').then(res=>res.data),
-        staleTime: 1000 * 60,
+    const { data: productsCartCount } = useQuery<number>({
+        queryKey: ['cart','productCartNum'],
+        queryFn: async () => await axios.get('/api/cart/productsCartCount').then(res => res.data.productsCartCount),
         retry: 3,
     })
 
@@ -30,9 +27,11 @@ const HeaderIcons = () => {
 
     const { data: session } = useSession()
     const pathName = usePathname()
-    if(pathName.includes('/dashboard')) return null
+    const isDashBoard = pathName.includes('/dashboard')
+
+    if (isDashBoard) return null
   return (
-      <Flex alignItems={'center'}>
+      <Flex alignItems={'center'} display={isDashBoard ? 'none' : 'flex'}>
           {headerIcon.map(icon =>
               <Span fontSize={{ base: '17px', sm: '20px', md: '23px', lg: '26px' }} marginEnd={5} cursor={'pointer'} key={icon.value}>
                   {session?.user && icon.value == 'user' ?
@@ -66,7 +65,7 @@ const HeaderIcons = () => {
                       :
                       <Box marginTop={-2}>
                           <Text color={'red'} fontSize={10}>
-                              {icon.value == "heart" ? favoriteProducts!.length : productsCart.length}
+                              {icon.value == "heart" ? favoritedProductsCount : productsCartCount}
                             </Text>
                           <Link href={icon.href}>
                               {icon.icon}

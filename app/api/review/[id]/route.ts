@@ -1,3 +1,4 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -5,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
     
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
     const {id} = await params
 
     const reviewId = parseInt(id)
@@ -59,7 +60,6 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
             isShowed:isShowed ? false : true
         }
     })
-    console.log("********************************** :"+currentReview.isShowed ? "yes":"no")
 
     return NextResponse.json(updatedReview)
     

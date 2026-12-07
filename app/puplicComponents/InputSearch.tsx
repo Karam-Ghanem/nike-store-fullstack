@@ -1,10 +1,10 @@
 import { Box, Flex, Image, Input, ScrollArea, Separator, Spinner, Text } from "@chakra-ui/react"
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
-import { ProductWithFav } from "../products/page"
+import { Product } from "../products/ProductsData";
 import { useDebounce } from 'use-debounce';
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 const InputSearch = () => {
 
@@ -20,10 +20,12 @@ const InputSearch = () => {
 
     const [debouncedSearch] = useDebounce(searchWord, 400);
 
-    const { data: products, isLoading, error } = useQuery<ProductWithFav[]>({
+    const { data: products, isLoading, error } = useQuery<Product[]>({
         queryKey: ['products-search', debouncedSearch],
         queryFn: async () => {
             if (!debouncedSearch || debouncedSearch.trim() === '') return [];
+
+
             const res = await axios.get(`/api/products/?search=${debouncedSearch}`);
             return res.data.products;
         },

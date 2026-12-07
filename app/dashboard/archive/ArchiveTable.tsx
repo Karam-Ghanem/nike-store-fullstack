@@ -21,7 +21,7 @@ const ArchiveTable = ({ arcivedProducts }: { arcivedProducts :product[]}) => {
     const hasSelection = selection.length > 0
     const indeterminate = hasSelection && selection.length < arcivedProducts.length
 
-    const rows = arcivedProducts.map((item) => (
+    const rows = arcivedProducts!.map((item) => (
         <Table.Row
             key={item.name}
             data-selected={selection.includes(item.name) ? "" : undefined}
@@ -53,7 +53,11 @@ const ArchiveTable = ({ arcivedProducts }: { arcivedProducts :product[]}) => {
                 <Image src={item.image} width={70} height={70} alt="product img"/>
             </Table.Cell>
             <Table.Cell color={'#6c14d0'} display={{ base: 'none', lg: 'table-cell' }} >{item.price} $</Table.Cell>
-            <Table.Cell color={'#6c14d0'} display={{ base: 'none', sm: 'table-cell' }}>{item.archivedAt?.getDay() ? item.archivedAt?.getDate() + " / " + Number(item.archivedAt?.getMonth() + 1) + " / " + item.archivedAt?.getFullYear(): "Not Founded"}</Table.Cell>
+            <Table.Cell color={'#6c14d0'} display={{ base: 'none', sm: 'table-cell' }}>
+                {item.createdAt
+                    ? new Date(item.createdAt).toLocaleDateString('en-GB')
+                    : ""}
+            </Table.Cell>
             <Table.Cell>
                 <UnArchiveDialog item={item}/>
                 

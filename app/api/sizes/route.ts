@@ -1,6 +1,11 @@
+import { isAdmin } from "@/app/user/helperMethod";
 import prisma from "@/prisma/client";
+import { Role } from "@prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import z from 'zod'
+import { forbidden, notFound, unauthorized } from "../HelpedMethod/helpedMethod";
+import authOptions from "@/app/auth/authOptions";
 
 
 export const sizesSchema = z.object({
@@ -10,17 +15,22 @@ export const sizesSchema = z.object({
 
 
 export async function POST(request:NextRequest) {
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+    if(!isAdmin(session.user.role as Role))
+        return forbidden()
+
     const body = await request.json()
+    const { value } = body
     const validation = sizesSchema.safeParse(body)
     if(!validation.success)
         return NextResponse.json({error:validation.error.format()},{status:400})
     const newSize = await prisma.size.create({
         data:{
-            value:body.value
+            value
         }
     })
-    if(!newSize)
-        return NextResponse.json({error:"Not Found !"},{status:404})
 
     return NextResponse.json(newSize)
 }
@@ -28,8 +38,16 @@ export async function POST(request:NextRequest) {
 
 
 export async function GET() {
+    const session = await getServerSession(authOptions)
+
+    if(!session)
+        return unauthorized()
+
+    if(!isAdmin(session?.user.role as Role))
+        return forbidden()
+
     const sizes = await prisma.size.findMany()
     if(!sizes)
-        return NextResponse.json({error:"Not Found !"},{status:404})
+        return notFound()
     return NextResponse.json(sizes)
 }

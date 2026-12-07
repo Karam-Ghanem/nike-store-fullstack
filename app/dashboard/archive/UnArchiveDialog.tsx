@@ -3,7 +3,6 @@ import { Button, CloseButton, Dialog, Portal, Spinner, Text } from "@chakra-ui/r
 import { product } from "@prisma/client"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
@@ -11,7 +10,6 @@ const UnArchiveDialog = ({ item }: { item: product }) => {
 
     const [unArchivedProductId, setUnArchivedProductId] = useState(0)
 
-    const router = useRouter()
     const unarchiveProduct = async (productId:number) => await axios.patch('/api/products/' + productId + "/archive", {
         isArchived: false,
         archivedAt: new Date(),
@@ -22,7 +20,7 @@ const UnArchiveDialog = ({ item }: { item: product }) => {
         onSuccess:()=>{
             toast.success("UnArchived successfully")
             queryClient.invalidateQueries({queryKey:['products']})
-            router.refresh()
+            queryClient.invalidateQueries({ queryKey: ['archive']})
         },
         onError:()=>{
             toast.error("UnArchiving failed")

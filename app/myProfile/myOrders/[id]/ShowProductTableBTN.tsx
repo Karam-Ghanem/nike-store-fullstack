@@ -1,7 +1,8 @@
 'use client'
-import { Button } from "@chakra-ui/react"
+import { Button, Spinner } from "@chakra-ui/react"
 import NextLink from "next/link"
 import { usePathname } from "next/navigation"
+import { useState } from "react"
 
 const ShowProductTableBTN = ({ orderId, discountProcessId }: { orderId?: number, discountProcessId?: number }) => {
   const pathName = usePathname()
@@ -16,11 +17,14 @@ const ShowProductTableBTN = ({ orderId, discountProcessId }: { orderId?: number,
   else if (discountsPage) link = `/dashboard/discounts-log/${discountProcessId}`
   else if (myOrders) link = `/myProfile/myOrders/${orderId}`
   else if (myPurchases) link =`/my_purchases/${orderId}`
+  const [isLoading,setIsLoading] = useState(false)
   return (
     <>
       <NextLink
+      onLoad={()=>setIsLoading(true)}
         href={link||''}>
         <Button size={'xs'}
+          loading={isLoading ? true : false}
           bg={'#7008e7'}
           color={'white'}
           _hover={{ bg: '#a800b7', color: 'white' }}>

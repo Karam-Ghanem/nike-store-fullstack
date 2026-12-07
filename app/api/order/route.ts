@@ -1,174 +1,307 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { RequestStatus } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { badRequest, notFound, unauthorized } from "../HelpedMethod/helpedMethod";
+import { getPageSize } from "@/app/helperMethod";
+import { checkRateLimit, orderRateLimit } from "@/lib/ratelimit";
 
 
-export async function POST(request:NextRequest) {
-    const session = await getServerSession()
-    const emailUser = session?.user?.email;
-    const currentUser = await prisma.user.findUnique({
-        where:{
-            email: emailUser ||''
-        }
-    })
 
-    if(!currentUser){
-        return NextResponse.json({error:'User Not Found !'},{status:404})
+
+export async function POST(request: NextRequest) {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+        return unauthorized();
     }
-    const userId = currentUser?.id
-    const body = await request.json();
-    const { totalAmount, endNumberForm, latitude, longitude, textAddress } = body;
 
-    if (totalAmount<=0 || !endNumberForm || !latitude || !longitude || !textAddress) {
-        return new Response(JSON.stringify({message: "Missing required fields"}), {status: 400});
+//rate limiting
+    const rateLimitResponse = await checkRateLimit(
+        orderRateLimit,
+        `order:${session.user.id}`
+    );
+    if (rateLimitResponse) {
+        return rateLimitResponse;
     }
-    const productsCart = await prisma.cart.findMany({
-        where:{
-            userId: userId
-        },
-        include:{
-            productCart:true,
-            productStock:true
+//rate limiting
+
+    let body: unknown;
+    try {
+        body = await request.json();
+    } catch {
+        return badRequest();
+    }
+
+    const idempotencyKey =
+        request.headers.get('idempotency-key')?.trim() || undefined;
+
+    if (idempotencyKey) {
+        const existingOrder = await prisma.order.findFirst({
+            where: {
+                userId: session.user.id,
+                idempotencyKey,
+            },
+        });
+
+        if (existingOrder) {
+            return NextResponse.json({ result: existingOrder }, { status: 200 });
         }
-    })
+    }
 
+    const { endNumberForm, latitude, longitude, textAddress } = (body ?? {}) as {
+        endNumberForm?: unknown;
+        latitude?: unknown;
+        longitude?: unknown;
+        textAddress?: unknown;
+    };
 
+    if (
+        !endNumberForm ||
+        typeof latitude !== 'number' ||
+        !Number.isFinite(latitude) ||
+        typeof longitude !== 'number' ||
+        !Number.isFinite(longitude) ||
+        typeof textAddress !== 'string' ||
+        textAddress.trim().length === 0
+    ) {
+        return badRequest();
+    }
 
+    try {
+        const order = await prisma.$transaction(async (tx) => {
+            const currentUser = await tx.user.findUnique({
+                where: { id: session.user.id },
+                include: { activeCoupon: true },
+            });
 
-    const result = await prisma.$transaction(async(prisma)=>{
-
-// انشاء جدول ال order 
-        const newOrder = await prisma.order.create({
-            data: {
-                latitude,
-                longitude,
-                textAddress,
-                totalAmount,
-                status:'PENDING',
-                userPhoneNumber: endNumberForm,
-                userId,
-                
+            if (!currentUser) {
+                throw new Error('USER_NOT_FOUND');
             }
-        })
-// من اجل كل عنصر موجود بالسله بدي مر عليه مشان اعرف العنوان تبع المخزن الخاص فيه 
-        for (const productCart of productsCart){
-// المخزن الخاص بالمنتج الحالي بالسله
-            const currentProductStock = await prisma.productstock.findUnique({
-                where:{
-                    id: productCart.productStockId
-                }
-            })
- // انشاء جدول orderItem يخزن كل عنصر موجود بالطلب
-            const {price,id} = productCart.productCart
-            await prisma.orderItem.create({
-                data:{
-                    priceAtPurchase: price,
-                    orderId: newOrder.id,
-                    productId:id,
-                    productStockId: currentProductStock?.id ||0,
-                    quantity: productCart.productQuantity,
-                }
-            })
 
-// هلا بدي عدل المخزن بانقاص الكميه المراد شراؤها 
-
-            await prisma.productstock.update({
-                where:{
-                    id:currentProductStock?.id
+            const cartItems = await tx.cart.findMany({
+                where: { userId: session.user.id },
+                include: {
+                    productCart: true,
+                    productStock: true,
                 },
-                data:{
-                    quantity:{
-                        decrement: productCart.productQuantity
-                    }
+            });
+
+            if (cartItems.length === 0) {
+                throw new Error('EMPTY_CART');
+            }
+
+            const discountPercentage = currentUser.activeCoupon?.discountedPercentage ?? 0;
+
+            let computedTotalAmount = 0;
+            const preparedItems: Array<{
+                item: (typeof cartItems)[number];
+                unitFinalPrice: number;
+            }> = [];
+
+            for (const item of cartItems) {
+                if (
+                    !item.productStock ||
+                    !item.productCart ||
+                    !Number.isInteger(item.productQuantity) ||
+                    item.productQuantity <= 0
+                ) {
+                    throw new Error('INVALID_CART_ITEM');
                 }
-            })
 
-        }
-// انتهت حلقة for
+                if (item.productStock.quantity < item.productQuantity) {
+                    throw new Error('INSUFFICIENT_STOCK');
+                }
 
+                const basePrice = Number(item.productCart.price);
+                const canApplyCoupon =
+                    discountPercentage > 0 && !item.productCart.isDiscounted;
 
-// تفريغ السله من المنتجات 
-        await prisma.cart.deleteMany({
-            where:{
-                userId: userId
+                const unitFinalPrice = canApplyCoupon
+                    ? Number((basePrice - basePrice * (discountPercentage / 100)).toFixed(2))
+                    : basePrice;
+
+                computedTotalAmount = Number(
+                    (computedTotalAmount + unitFinalPrice * item.productQuantity).toFixed(2)
+                );
+
+                preparedItems.push({ item, unitFinalPrice });
             }
-        })
 
-        //انهاء عملية الكوبون ان وجدت
-        //المستخدم الحالي 
-        const currentuser = await prisma.user.findUnique({
-            where:{
-                email:session?.user?.email||''
+            if (!Number.isFinite(computedTotalAmount) || computedTotalAmount < 1) {
+                throw new Error('INVALID_TOTAL');
             }
-        })
-        if(!currentUser)
-            return NextResponse.json({error:"Not Found"},{status:404})
-        
-        if (currentuser!.isUsedCoupon){
-            await prisma.user.update({
-                where:{
-                    id:currentUser.id
+
+            const newOrder = await tx.order.create({
+                data: {
+                    latitude,
+                    longitude,
+                    textAddress: textAddress.trim(),
+                    totalAmount: computedTotalAmount,
+                    status: 'PENDING',
+                    userPhoneNumber: String(endNumberForm),
+                    userId: session.user.id,
+                    idempotencyKey,
                 },
-                data:{
-                    isUsedCoupon:false,
+            });
 
+            for (const { item, unitFinalPrice } of preparedItems) {
+                const updatedStock = await tx.productstock.updateMany({
+                    where: {
+                        id: item.productStockId,
+                        quantity: {
+                            gte: item.productQuantity,
+                        },
+                    },
+                    data: {
+                        quantity: {
+                            decrement: item.productQuantity,
+                        },
+                    },
+                });
+
+                if (updatedStock.count === 0) {
+                    throw new Error('INSUFFICIENT_STOCK');
                 }
-            })
-            await prisma.product.updateMany({
-                data:{
-                    priceAfterCoupon:0
-                }
-            })
+
+                await tx.orderItem.create({
+                    data: {
+                        priceAtPurchase: unitFinalPrice,
+                        orderId: newOrder.id,
+                        productId: item.productId,
+                        productStockId: item.productStockId,
+                        quantity: item.productQuantity,
+                    },
+                });
+            }
+
+            await tx.cart.deleteMany({
+                where: { userId: session.user.id },
+            });
+
+            if (currentUser.activeCouponId) {
+                await tx.user.update({
+                    where: { id: currentUser.id },
+                    data: {
+                        isUsedCoupon: false,
+                        activeCouponId: null,
+                        ownedCoupons: {
+                            connect: { id: currentUser.activeCouponId },
+                        },
+                    },
+                });
+            } else if (currentUser.isUsedCoupon) {
+                await tx.user.update({
+                    where: { id: currentUser.id },
+                    data: { isUsedCoupon: false },
+                });
+            }
+
+            return newOrder;
+        });
+
+        return NextResponse.json({ result: order }, { status: 201 });
+    } catch (error) {
+        const isUniqueViolation =
+            typeof error === 'object' &&
+            error !== null &&
+            'code' in error &&
+            (error as { code?: string }).code === 'P2002';
+
+        if (isUniqueViolation && idempotencyKey) {
+            const existingOrder = await prisma.order.findFirst({
+                where: {
+                    userId: session.user.id,
+                    idempotencyKey,
+                },
+            });
+
+            if (existingOrder) {
+                return NextResponse.json({ result: existingOrder }, { status: 200 });
+            }
         }
-        
 
+        if (error instanceof Error) {
+            if (
+                error.message === 'EMPTY_CART' ||
+                error.message === 'INVALID_CART_ITEM' ||
+                error.message === 'INVALID_TOTAL'
+            ) {
+                return badRequest();
+            }
+            if (error.message === 'INSUFFICIENT_STOCK') {
+                return NextResponse.json(
+                    { error: 'Quantity Not Exist' },
+                    { status: 409 }
+                );
+            }
+            if (error.message === 'USER_NOT_FOUND') {
+                return notFound();
+            }
+        }
 
-        return newOrder
-
-
-    })
-    // انتهت المناقله 
-
-    return NextResponse.json({result},{status:200})
+        return NextResponse.json(
+            { error: 'Error 500' },
+            { status: 500 }
+        );
+    }
 }
-
 
 export async function GET(request:NextRequest) {
 
+    const session = await getServerSession(authOptions)
+
+    if(!session)
+        return unauthorized()
+
+        
     const searchParams = request.nextUrl.searchParams
+
     const status = searchParams.get('status')
     const validationStatus = (status=="PAID" || status=="PENDING") ? status : undefined
     const user = searchParams.get('user')
-    const orderByWord = searchParams.get('orderBy') ? searchParams.get('orderBy') : undefined
+    const orderByWord = searchParams.get('orderBy') || undefined
     const asc = orderByWord?.includes('ASC') 
     const myPurchases = searchParams.get('myPurchases')
+    const myOrders = searchParams.get('myOrders')
     const returnStatus = searchParams.get('return-status')
-    const validationreturnStatus = (returnStatus == "APPROVED" || returnStatus == "PENDING" || returnStatus == "REJECTED" || returnStatus == "NOTREQUESTED") ? returnStatus : undefined
+    const pageParam = searchParams.get('page')||'1'
+    const validationreturnStatus = Object.values(RequestStatus).includes(returnStatus as RequestStatus) ||undefined
 
-    const session = await getServerSession()
 
-    const currentuser  = await prisma.user.findUnique({
-        where:{
-            email:session?.user?.email||""
-        }
-    })
+    const orderPageSize = await getPageSize('Dashboard Orders')
+    const myPurchasesPageSize = await getPageSize('My Purchases')
+    const myOrdersPageSize = await getPageSize('My Orders')
+    let take,skip
 
-    let Orders;
+    if (myPurchases){
+        take = myPurchasesPageSize;
+        skip = (parseInt(pageParam) - 1) * myPurchasesPageSize;
+    }
+    else if (myOrders){
+        take = myOrdersPageSize;
+        skip = (parseInt(pageParam) - 1) * myOrdersPageSize;
+    }
 
-    if(currentuser?.role!="USER"){
-        Orders = await prisma.order.findMany({
+    else{
+        take = orderPageSize;
+        skip = (parseInt(pageParam) - 1) * orderPageSize;
+    }
+       const Orders = await prisma.order.findMany({
             where:{
-                
+               ...(myOrders && {userId:session.user.id}),
                 ...(validationStatus && { status: validationStatus }),
                 ...(user && { user:{name:user} }),
-                ...(myPurchases&&{userId:currentuser?.id}),
+                ...(myPurchases&&{userId:session.user?.id}),
                 ...(validationreturnStatus && { returnRequestStatus: returnStatus as RequestStatus})
-                
             },
             orderBy: {
-                totalAmount: asc ?'asc' : 'desc'
+                ...(asc&&{totalAmount:'asc'}),
+                ...(!asc && { createdAt:'desc'}),
+
             },
+           take,
+           skip,
             include: {
                 returnRequests:true,
                 user:true,
@@ -184,71 +317,10 @@ export async function GET(request:NextRequest) {
                 }
             }
         })
-    }
-    else{
-        Orders = await prisma.order.findMany({
-            where: {
-                userId: currentuser?.id,
-                ...(validationStatus && { status: validationStatus }),
-                ...(myPurchases && { userId: currentuser?.id }),
-                ...(validationreturnStatus && { returnRequestStatus: returnStatus as RequestStatus })
-            },
-            orderBy: {
-                totalAmount: asc ? 'asc' : 'desc'
-            },
-            include: {
-                returnRequests: true,
-                orderItems: {
-                    include: {
-                        product: true,
-                        productStock: {
-                            include: {
-                                size: true
-                            }
-                        }
-                    }
-                }
-            }
-        })
-    }
-
-
-
-    if(!Orders)
-        return NextResponse.json({error:"Not Found !"},{status:404})
-
-    // const returnRequest = Orders.map(order=>order.returnRequests.filter(retReq=>retReq.userId==currentuser?.id))||[]
 
     
     return NextResponse.json(Orders)
 }
 
-// export async function PATCH(request:NextRequest) {
-//     const body = await request.json()
-//     const {newReturnDeadLine} = body
-    
-//     const session = await getServerSession()
-//     const currentUser = await prisma.user.findUnique({
-//         where:{
-//             email:session?.user?.email||''
-//         }
-//     })
-//     const ADMIN = currentUser?.role=="ADMIN"
-//     const SUPERUSER = currentUser?.role=='SUPERUSER'
-//     if(ADMIN||SUPERUSER){
-//         const newOrder = await prisma.order.updateMany({
-//             where:{
-//                 editedReturnDeadLine:0
-//             },
-//             data:{
-//                 editedReturnDeadLine: newReturnDeadLine
-//             }
-//         })
-//         return NextResponse.json(newOrder)
-//     }
-//     else{
-//         return NextResponse.json({error: "Unauthorized" },{ status: 401 })
-//     }
-// }
 
 

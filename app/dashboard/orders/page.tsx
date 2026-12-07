@@ -1,52 +1,35 @@
-'use client'
-import OrderTable from "@/app/myProfile/myOrders/OrderTable"
 import { OrderInterface } from "@/app/myProfile/myOrders/page"
+import DashboardOrdersPageComponent from "./DashboardOrdersPageComponent"
+import { getInitialDashboardOrders } from "./HelperMethod/helperMethod"
+import { getServerSession } from "next-auth"
+import authOptions from "@/app/auth/authOptions"
+import { isAdmin } from "@/app/user/helperMethod"
+import { Role } from "@prisma/client"
 import MainTitle from "@/app/puplicComponents/MainTitle"
-import TableSkeleton from "@/app/puplicComponents/TableSkeleton"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import { useSearchParams } from "next/navigation"
-import PublicController from "@/app/puplicComponents/PuplicController"
-import OrderTableOnSmallDevices from "@/app/myProfile/myOrders/OrderTableOnSmallDevices"
-import { Box } from "@chakra-ui/react"
+import { getPageSize } from "@/app/helperMethod"
 
 
-const OrdersDashboardPage = () => {
 
-  const searchparams = useSearchParams()
-  const statusFilter = searchparams.get('status')
-  const userFilter = searchparams.get('user')
-  const orderBy = searchparams.get('orderBy')
+const OrdersDashboardPage = async() => {
+  const session = await getServerSession(authOptions)
 
-  const { data: orders, isLoading } = useQuery<OrderInterface[]>({
+  if(!session)
+    return <MainTitle title="Sign in required"/>
 
-    queryKey: ['order', statusFilter, userFilter, orderBy],
-    queryFn: async () => {
-      const params = new URLSearchParams()
-      if (statusFilter) params.append("status", statusFilter)
-      if (userFilter) params.append('user', userFilter)
-      if (orderBy) params.append('orderBy', orderBy)
-      const url = params.toString() ? `/api/order/?${params?.toString()}` : '/api/order'
-      const res = await axios.get(url)
-      return res.data
-    },
-  })
+  if(!isAdmin(session.user.role as Role)) 
+    return <MainTitle title="un authorized"/>
+
+  const dashboardOrders = await getInitialDashboardOrders()
+
+  const pageSize = await getPageSize('Dashboard Orders')
 
 
-  if (isLoading) return <TableSkeleton title="Users's Orders" />
-  if (orders!.length < 1) return <MainTitle title="no orders to show" />
+  if(!dashboardOrders || dashboardOrders.length<1)
+    return <MainTitle title="no orders to show"/>
+
   return (
     <>
-      <MainTitle title="Users's Orders" />
-      <PublicController firstFilterationBy="status" secondFilterationBy="user"/>
-      <Box display={{base:'none',md:'block'}}>
-      <OrderTable orders={orders!} isDashboard={true} />
-
-      </Box>
-      <Box display={{base:'block',md:'none'}}>
-      <OrderTableOnSmallDevices orders={orders!} />
-
-      </Box>
+      <DashboardOrdersPageComponent pageSize={pageSize}  initialDasboardOrders={dashboardOrders as OrderInterface[]}/>
     </>
   )
 }

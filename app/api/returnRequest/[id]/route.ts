@@ -1,25 +1,48 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { badRequest, forbidden, notFound, unauthorized } from "../../HelpedMethod/helpedMethod";
+import { isAdmin } from "@/app/user/helperMethod";
+import { Role } from "@prisma/client";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+    
+    if(!isAdmin(session.user.role as Role))
+        return forbidden()
+
     const { id } = await params
-    const currentReturnRequestId = parseInt(id)
+    const currentReturnRequestId = Number(id)
+
+    if (!currentReturnRequestId || !Number.isInteger(currentReturnRequestId) ||currentReturnRequestId<1 )
+        return badRequest()
+
     const body = await request.json()
     const { requestStatus } = body
+    if (requestStatus != 'REJECTED' && requestStatus !='APPROVED')
+        return badRequest()
 
     const currentReturnRequest = await prisma.returnRequest.findUnique({
         where: {
-            id: currentReturnRequestId
+            id: currentReturnRequestId,
+            requestStatus:{
+                not:'REJECTED'
+            }
         }
     })
 
     if (!currentReturnRequest)
-        return NextResponse.json({ error: 'Not Found' }, { status: 400 })
+        return notFound()
 
 
     const currentOrder = await prisma.order.findUnique({
         where: {
-            id: currentReturnRequest?.orderId
+            id: currentReturnRequest.orderId,
+            status:'PAID',
         },
         include: {
             orderItems: true
@@ -27,13 +50,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     })
 
     if (!currentOrder)
-        return NextResponse.json({ error: 'Not Found' }, { status: 400 })
+        return notFound()
 
-    if (currentOrder.status !== 'PAID')
-        return NextResponse.json({ error: 'Can Not Do' }, { status: 400 })
 
-    if (currentReturnRequest.requestStatus == 'REJECTED')
-        return NextResponse.json({ error: 'Can Not Do' }, { status: 400 })
+
 
 
 
@@ -111,10 +131,5 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         return NextResponse.json({result})
 
     }
-
-
-
-
-
 
 }

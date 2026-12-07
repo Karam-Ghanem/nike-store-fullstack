@@ -13,6 +13,7 @@ export const headerLinks = [
 ];
 
 export const headerDashBoardLinks = [
+    { label: "Pagination Rules", value: "/dashboard/pagination-rules" },
     { label: "Return Requests", value: "/dashboard/return-requests" },
     { label: "Discount Log", value: "/dashboard/discounts-log" },
     { label: "Discounts", value: "/dashboard/discounts" },

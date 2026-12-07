@@ -1,6 +1,5 @@
 'use client'
 import { Box, Flex, SimpleGrid } from "@chakra-ui/react"
-import { $Enums, Category, Gender, size } from "@prisma/client";
 import { FormProvider, useForm } from "react-hook-form";
 import axios from "axios";
 import NameAndPriceField from "./NameAndPriceField";
@@ -12,47 +11,30 @@ import DescriptionTextArea from "./DescriptionTextArea";
 import SizesAndQuantities from "./SizesAndQuantities";
 import { zodResolver } from '@hookform/resolvers/zod';
 import z from 'zod'
-import { createProductSchema } from "../api/products/route";
+import { createProductSchema, editProductSchema } from "../api/products/route";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-interface ProductStocks {
-    sizeId: number;
-    quantity: number;
-}
+import { Product } from "./ProductsData";
 
-interface ProductForm {
-    name: string;
-    description: string;
-    price: number;
-    category: Category;
-    gender: Gender;
-    image: string;
-    stocks: ProductStocks[];
-}
-export interface CustomProduct {
-    name: string;
-    id: number;
-    description: string | null;
-    price: number;
-    createdAt: Date;
-    updatedAt: Date;
-    category: $Enums.Category;
-    gender: $Enums.Gender;
-    image: string | null;
-    stocks: { sizeId: number, quantity: number, productId: number, size: size }[]
-}
+
+// 
+
 interface Props {
-    selectedProduct?: CustomProduct;
+    selectedProduct?: Product;
 }
 
-type productForm = z.infer<typeof createProductSchema>
+type AddProductForm = z.infer<typeof createProductSchema>
+type EditProductForm = z.infer<typeof editProductSchema>
+type productForm = AddProductForm | EditProductForm
+
 
 const ProductForm = ({ selectedProduct }: Props) => {
 
 
-    const addProduct = (async (data: productForm) => await axios.post('/api/products', data))
+    const activeSchema = selectedProduct?.id ? editProductSchema : createProductSchema
+    const addProduct = (async (data: AddProductForm) => await axios.post('/api/products', data))
 
-    const editProduct = (async (data: {data:productForm,selectedProductId:number}) => {
+    const editProduct = (async (data: { data: EditProductForm, selectedProductId: number }) => {
         const {selectedProductId}=data
         await axios.patch('/api/products/' + selectedProductId, data.data)
     })
@@ -94,7 +76,7 @@ const ProductForm = ({ selectedProduct }: Props) => {
     }
 
     const methods = useForm<productForm>({
-        resolver: zodResolver(createProductSchema),
+        resolver: zodResolver(activeSchema),
         defaultValues: {
             description: selectedProduct ? selectedProduct?.description ?? undefined : "",
             gender: selectedProduct && selectedProduct?.gender || undefined,
@@ -111,13 +93,18 @@ const ProductForm = ({ selectedProduct }: Props) => {
 
     return (
         <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit( (data) => {
-                if (selectedProduct?.id) {
-                    EditProduct({ selectedProductId: selectedProduct.id ,data})
-                } else {
-                    AddProduct(data)
-                }
-            })}>
+            <form
+                onSubmit={methods.handleSubmit((data) => {
+                    if (selectedProduct?.id) {
+                        EditProduct({
+                            selectedProductId: selectedProduct.id,
+                            data: data as EditProductForm,
+                        })
+                    } else {
+                        AddProduct(data as AddProductForm)
+                    }
+                })}
+            >
                 <SimpleGrid columns={{ base: 1, md: 2 }} gap={'40px'}>
                     <Box className="Section 1">
                         <NameAndPriceField selectedProduct={selectedProduct} />
@@ -141,7 +128,6 @@ const ProductForm = ({ selectedProduct }: Props) => {
                     </Box>
                 </SimpleGrid>
                 <FormSubmitionButton selectedProduct={selectedProduct} addingProdctIsPending={addingProdctIsPending} editingProdctIsPending={editingProdctIsPending} />
-                {/* <FormSubmitionButton selectedProduct={selectedProduct} addingProdctIsPending={true} editingProdctIsPending={true} /> */}
             </form>
         </FormProvider>
     );

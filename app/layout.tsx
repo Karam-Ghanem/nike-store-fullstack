@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Box, Container } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import Footer from "./TheFooter/Footer";
 import { Provider } from "@/components/ui/provider";
 import ReactQueryClientProvider from '@/app/QueryClientProvider'
@@ -12,6 +12,7 @@ import Header from "./TheHeader/Header";
 
 
 import { Toaster } from "react-hot-toast";
+import PublicContainer from "./puplicComponents/PublicContainer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,13 +46,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SessionProvider>
             <ReactQueryClientProvider>
               <Provider>
-                <Container minHeight={'100vh'} display={'flex'} flexDirection={'column'}>
-                  <Header />
-                  <Box flexGrow={1}>
-                    {children}
-                  </Box>
-                  <Footer />
-                </Container>
+                  <PublicContainer>
+                    <Header />
+                    <Box flexGrow={1}>
+                      {children}
+                    </Box>
+                    <Footer />
+                  </PublicContainer>
               </Provider>
             </ReactQueryClientProvider>
           </SessionProvider>

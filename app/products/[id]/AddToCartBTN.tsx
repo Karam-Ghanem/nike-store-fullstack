@@ -1,12 +1,10 @@
 import { Button, Spinner } from "@chakra-ui/react"
 import axios from "axios"
-import { useRouter } from "next/navigation"
-import { ProductWithStocks } from "./page"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
+import { Product } from "../ProductsData"
 
-const AddToCartBTN = ({ isEnoughQuantity, selectedProductStockId, chosenQuantity, currentProduct, setChosenQuantity }: { isEnoughQuantity: boolean, selectedProductStockId: number, chosenQuantity: number, currentProduct: ProductWithStocks, setChosenQuantity: (newQuantity: number) => void }) => {
-    const router = useRouter()
+const AddToCartBTN = ({ isEnoughQuantity, selectedProductStockId, chosenQuantity, currentProduct, setChosenQuantity }: { isEnoughQuantity: boolean, selectedProductStockId: number, chosenQuantity: number, currentProduct: Product, setChosenQuantity: (newQuantity: number) => void }) => {
     const addToCart = (async (data: { productId: number, chosenQuantity: number, selectedProductStockId: number }) => {
          const {productId,chosenQuantity,selectedProductStockId} = data
           await axios.post('/api/cart', { productId, chosenQuantity, selectedProductStockId }
@@ -18,9 +16,9 @@ const AddToCartBTN = ({ isEnoughQuantity, selectedProductStockId, chosenQuantity
         mutationFn: addToCart,
         onSuccess: () => {
             toast.success("Added To Cart Successfully !")
+            queryClient.invalidateQueries({ queryKey: ['productCartNum'] })
             queryClient.invalidateQueries({queryKey:['products']})
             queryClient.invalidateQueries({queryKey:['cart']})
-            router.refresh()
         },
         onError: () => {
             toast.error("Failed To Add To Cart")
@@ -33,12 +31,11 @@ const AddToCartBTN = ({ isEnoughQuantity, selectedProductStockId, chosenQuantity
                 bg={'#7008e7'}
                 color={'white'}
                 _hover={{ bg: '#a800b7', color: 'white' }}
-                disabled={!isEnoughQuantity || selectedProductStockId == 0 || chosenQuantity == 0}
+                disabled={!isEnoughQuantity || selectedProductStockId == 0 || chosenQuantity == 0 || addingToCartInPending}
                 onClick={async () => {
                     const productId = currentProduct.id
                     AddToCart({ productId, chosenQuantity, selectedProductStockId })
                     setChosenQuantity(0)
-                    router.refresh()
 
                 }} >
                 {addingToCartInPending ? "Adding...":"Add To Cart" }

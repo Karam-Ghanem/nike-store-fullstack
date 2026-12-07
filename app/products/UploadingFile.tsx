@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useFormContext } from "react-hook-form";
 import TextError from "../puplicComponents/TextError";
 import ProductForm from "./ProductForm";
+import toast from "react-hot-toast";
 
 const UploadingFile = () => {
 
@@ -22,11 +23,11 @@ const UploadingFile = () => {
                           if (res && res[0]) {
                               const url = res[0].ufsUrl;
                               setValue("image", url);
-                              alert("Successfully!");
+                              toast.success('Successfully!')
                           }
                       }}
                       onUploadError={(error: Error) => {
-                          alert(`Error: ${error.message}`);
+                          toast.error(error.message)
                       }}
                   />
               </Flex>

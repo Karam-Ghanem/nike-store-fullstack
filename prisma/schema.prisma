@@ -34,7 +34,11 @@ model product {
   discountProcessId Int?
   discountProcess discountProcess? @relation(fields: [discountProcessId],references: [id])
 
-  priceAfterCoupon Float? @default(0)
+
+  @@index([isArchived, createdAt]) // INDEX: يسرّع عرض المنتجات غير المؤرشفة مرتبة حسب الأحدث
+  @@index([category, gender]) // INDEX: يسرّع الفلترة المتكررة حسب التصنيف والجنس
+  @@index([discountProcessId]) // INDEX: يسرّع جلب المنتجات المرتبطة بحملة خصم معينة
+  
 }
 
 model favorite {
@@ -50,6 +54,7 @@ model favorite {
 
   // يمنع المستخدم من اضافة نفس المنتج للمفضلة أكثر من مرة
   @@unique([userId, productId])
+  @@index([productId]) // INDEX: يسرّع البحث عن المفضلات حسب المنتج لأن productId ليس العمود الأول في الفهرس المركب الفريد
 }
 
 model cart {
@@ -71,6 +76,8 @@ model cart {
 
   // 👈 القاعدة الصحيحة: تمنع نفس المستخدم من تكرار نفس المنتج ونفس القياس، وتسمح لبقية المستخدمين باختياره عادي
   @@unique([userId, productStockId])
+  @@index([productId]) // INDEX: يسرّع الوصول لعناصر السلة المرتبطة بمنتج معين عند التعديل أو الحذف
+  @@index([productStockId]) // INDEX: يسرّع البحث والربط حسب سجل مخزون القياس
 }
 
 model productstock {
@@ -114,17 +121,21 @@ enum Gender {
   Women
   Men
 }
+
 model coupon {
-  id          Int      @id @default(autoincrement())
-  couponValue String? @unique
+  id                   Int      @id @default(autoincrement())
+  couponValue          String?  @unique
+  discountedPercentage Int      @default(1)
 
-  discountedPercentage Int @default(1)
-  userId String?
-  user User? @relation(fields: [userId],references: [id])
+  userId               String?
+  user                 User?    @relation("CouponOwner", fields: [userId], references: [id])
 
+  activeForUsers       User[]   @relation("ActiveUserCoupon")
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @default(now())
+
+  @@index([userId]) // INDEX: يسرّع جلب الكوبونات المرتبطة بمالك معين (CouponOwner)
 }
 
 model Order {
@@ -135,7 +146,7 @@ model Order {
   totalAmount     Decimal
   status          String      @default("pending") // مثال: pending, paid, shipped, delivered
   
-  // 👈 الصح: استخدام جدول OrderItem لتثبيت المنتجات المشتراة وتفاصيلها وقت الدفع
+  //  الصح: استخدام جدول OrderItem لتثبيت المنتجات المشتراة وتفاصيلها وقت الدفع
   orderItems      OrderItem[] 
 
   userPhoneNumber String?
@@ -146,9 +157,14 @@ model Order {
   returnRequests returnRequest[]
   returnRequestStatus RequestStatus @default(NOTREQUESTED)
   returnDeadline Float @default(2)
+
+  idempotencyKey String? @unique
   
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @default(now())
+
+  @@index([userId, createdAt]) // INDEX: يسرّع جلب طلبات مستخدم معين مرتبة حسب الأحدث
+  @@index([status, createdAt]) // INDEX: يسرّع فلترة الطلبات حسب الحالة وترتيبها زمنياً
 }
 
 // 📌 جدول جديد خاص بالمنتجات داخل الطلب المؤكد
@@ -168,6 +184,10 @@ model OrderItem {
   priceAtPurchase Float        // 👈 مهم جداً: تثبيت سعر المنتج وقت الشراء (لأن أسعار المنتجات قد تتغير لاحقاً)
   
   createdAt       DateTime     @default(now())
+
+  @@index([orderId]) // INDEX: يسرّع جلب جميع عناصر طلب معين أو حذفها عند حذف الطلب
+  @@index([productId]) // INDEX: يسرّع تتبع مبيعات واستعلامات منتج محدد
+  @@index([productStockId]) // INDEX: يسرّع الربط والبحث حسب مخزون القياس المحدد
 }
 
 
@@ -180,7 +200,10 @@ model returnRequest{
   requestStatus RequestStatus
   returnReason String
   createdAt       DateTime     @default(now())
-  updatedAt       DateTime    @default(now())
+  updatedAt       DateTime     @default(now())
+
+  @@index([orderId]) // INDEX: يسرّع جلب طلبات الإرجاع المرتبطة بطلب محدد
+  @@index([userId, requestStatus]) // INDEX: يسرّع جلب طلبات إرجاع مستخدم معين حسب حالتها
 }
 enum RequestStatus{
   NOTREQUESTED
@@ -199,6 +222,7 @@ model review{
   isShowed Boolean @default(true)
   createdAt  DateTime @default(now())
 
+  @@index([isShowed, createdAt]) // INDEX: يسرّع عرض التقييمات الظاهرة مرتبة حسب التاريخ
 }
 
 
@@ -209,8 +233,16 @@ model discountProcess{
   category String?
   discountPercentage Float? @db.Float() @default(0)
   createdAt DateTime @default(now())
+
+  @@unique([discountType, category])
 }
 
+
+model pagination{
+  id Int @id @default(autoincrement())
+  paginationOn String @unique
+  pageSize Int @default(0)
+}
 
 // --- Auth & User Models ---
 
@@ -231,6 +263,7 @@ model Account {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId]) // INDEX: يسرّع البحث عن حسابات الربط الخاصة بمستخدم معين
 }
 
 model Session {
@@ -239,36 +272,42 @@ model Session {
   userId       String
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId]) // INDEX: يسرّع جلب أو حذف جلسات مستخدم معين
 }
+
+
+
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  
-  accounts      Account[]
-  sessions      Session[]
+  id             String          @id @default(cuid())
+  name           String?
+  email          String?         @unique
+  emailVerified  DateTime?
+  image          String?
 
-  role Role @default(USER)
-  
-  // علاقة المستخدم بسلة التسوق (عدة عناصر سلة)
-  carts         cart[]
-  
-  // علاقة المستخدم بالمنتجات المفضلة
-  favorites     favorite[]
+  accounts       Account[]
+  sessions       Session[]
 
-  // 👈 الإضافة الجديدة والضرورية: المستخدم الواحد يمكنه إجراء عدة طلبات شراء عبر الزمن
-  orders        Order[] // أو order[] حسب التسمية التي استخدمتها لجدول الطلبات لديك
+  role           Role            @default(USER)
 
-  review review? 
-  
-  isUsedCoupon Boolean? @default(false)
-  usedCoupons coupon[]
+  carts          cart[]
+  favorites      favorite[]
+  orders         Order[]
+  review         review?
+
+  ownedCoupons   coupon[]        @relation("CouponOwner")
+  activeCouponId Int?
+  activeCoupon   coupon?         @relation("ActiveUserCoupon", fields: [activeCouponId], references: [id], onDelete: SetNull)
+  isUsedCoupon   Boolean?        @default(false)
 
   returnRequests returnRequest[]
+
+  @@index([activeCouponId]) // INDEX: يسرّع الربط والبحث المرتبط بالكوبون النشط للمستخدم
 }
+
+
+
 
 enum Role{
   ADMIN

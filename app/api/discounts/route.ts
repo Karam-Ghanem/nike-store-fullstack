@@ -1,50 +1,86 @@
+import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { badRequest, conflict, forbidden, notFound, unauthorized } from "../HelpedMethod/helpedMethod";
+import { isAdmin } from "@/app/user/helperMethod";
+import { Role } from "@prisma/client";
+import { getPageSize } from "@/app/helperMethod";
+import { invalidateProductsCache } from "@/lib/cache";
 
 export async function POST(request:NextRequest) {
-    const body = await request.json()
-    const { discountType, discountPercentage,productId,category } = body
+    const session = await getServerSession(authOptions)
+    if (!session)
+        return unauthorized()
 
+    if (!isAdmin(session.user.role as Role))
+        return forbidden()
+
+    const discountTypeParam = request.nextUrl.searchParams
+    const discountType = discountTypeParam.get('discountType')
+
+    if(!discountType)
+        return badRequest()
+
+    const body = await request.json()
+    const { discountPercentage, productId, category } = body
 
 
     if(category){
-        const currentProducts = await prisma.product.findMany({
+
+        const discountProcess = await prisma.discountProcess.findUnique({
             where: {
-                category
+                discountType_category: {
+                    discountType,
+                    category,
+                }
             }
         })
-        if (category && !currentProducts || currentProducts.length < 1)
-            return NextResponse.json({ error: 'Can Not Do' }, { status: 400 })
 
+        if (discountProcess)
+            return conflict()
+
+        const currentProducts = await prisma.product.findMany({
+            where:{
+                category
+            },
+ 
+        })
+
+
+        if (!currentProducts || currentProducts.length < 1)
+            return notFound()
     }
 
-    if(productId){
+    if (productId ){
+
+        if (!Number.isInteger(productId) || productId < 1)
+            return badRequest()
+
         const currentProduct = await prisma.product.findUnique({
             where: {
-                id: productId
+                id: productId,
             }
         })
-        if (currentProduct?.isDiscounted)
-            return NextResponse.json({ error: 'Can Not Do' }, { status: 400 })
 
+        if (!currentProduct)
+            return notFound()
+
+        if (currentProduct.isDiscounted)
+            return conflict()
     }
 
 
     const result = await prisma.$transaction(async (prisma) => {
 
         let newDiscountProcess;
-        if (discountType == 'singleDiscount') {
 
+        if (discountType == 'singleDiscount') {
             const currentProduct = await prisma.product.findUnique({
                 where: {
                     id: productId,
-                    isDiscounted:false,
                 }
             })
-
-            if (!currentProduct)
-                return NextResponse.json({ error: "Not Found" }, { status: 404 })
-
 
             newDiscountProcess = await prisma.discountProcess.create({
                 data: {
@@ -53,15 +89,13 @@ export async function POST(request:NextRequest) {
                     category:category ??null,
                     discountedProducts: {
                         connect: {
-                            id: currentProduct.id
+                            id: currentProduct!.id
                         }
                     },
                 },
             })
 
-
-
-            const { price } = currentProduct
+            const {price } = currentProduct!
 
              await prisma.product.update({
                 where: {
@@ -85,9 +119,6 @@ export async function POST(request:NextRequest) {
                     isDiscounted:false
                 }
             })
-            if (!currentProducts || currentProducts.length<1)
-                return NextResponse.json({ error: "Not Found" }, { status: 404 })
-
 
 
             newDiscountProcess = await prisma.discountProcess.create({
@@ -109,7 +140,6 @@ export async function POST(request:NextRequest) {
                     where: {
                         id,
                         category,
-                        // isDiscounted:false
                     },
                     data: {
                         isDiscounted: true,
@@ -119,21 +149,36 @@ export async function POST(request:NextRequest) {
                 })
             }
 
-
         }
         return newDiscountProcess
     }
 )
+    await invalidateProductsCache();
     return NextResponse.json({ result }, { status: 200 })
 
 }
 
+
+
+
 export async function GET(request:NextRequest) {
  
+    const session = await getServerSession(authOptions)
+    if(!session)
+        return unauthorized()
+    if(!isAdmin(session.user.role as Role))
+        return forbidden()
+
+    const searchParams = request.nextUrl.searchParams
+    const pageParam = searchParams.get('page') || "1"
+    const pageSize = await getPageSize('Return Requests')
+
     const discountProcesses = await prisma.discountProcess.findMany({
         include:{
             discountedProducts:true
-        }
+        },
+        take: pageSize,
+        skip: (parseInt(pageParam) - 1) * pageSize
     })
 
     return NextResponse.json(discountProcesses)

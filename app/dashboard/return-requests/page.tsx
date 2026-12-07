@@ -1,14 +1,12 @@
-'use client'
+import { RequestStatus, Role, User } from "@prisma/client"
 
-import MainTitle from "@/app/puplicComponents/MainTitle"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import { RequestStatus, User } from "@prisma/client"
-import TableSkeleton from "@/app/puplicComponents/TableSkeleton"
-import ReturnRequestTableOnLargeDevices from "./ReturnRequestTableOnLargeDevices"
-import { Box, Center, Flex } from "@chakra-ui/react"
-import ReturnRequestTableOnSmallDevices from "./ReturnRequestTableOnSmallDevices"
-import EditReturnDeadLineDialog from "@/app/myProfile/myOrders/EditReturnDeadLineDialog"
+import ReturnRequestsPageComponent from "./ReturnRequestsPageComponent"
+import { getInitialReturnRequest } from "./HelperMethod/helperMethod";
+import { getServerSession } from "next-auth";
+import authOptions from "@/app/auth/authOptions";
+import MainTitle from "@/app/puplicComponents/MainTitle";
+import { isAdmin } from "@/app/user/helperMethod";
+import { getPageSize } from "@/app/helperMethod";
 
 
 export interface ReturnRequest {
@@ -21,24 +19,28 @@ export interface ReturnRequest {
     updatedAt: Date;
     user: User
 }
-const ReturnRequestsPage = () => {
-    const { data: returnRequests, isLoading } = useQuery<ReturnRequest[]>({
-        queryKey: ['return-request'],
-        queryFn: async () => await axios.get('/api/returnRequest/').then(res => res.data)
-    })
+const ReturnRequestsPage = async() => {
 
-    if (isLoading) return <TableSkeleton title="eturn Request" />
+    const session = await getServerSession(authOptions)
+    
+    if(!session)
+        return <MainTitle title="Sign in required"/>
+
+    if(session&& !isAdmin(session.user.role as Role))
+        return <MainTitle title="un authorized" />
+
+        
+    const returnRequest = await getInitialReturnRequest()
+
+    const pageSize = await getPageSize('Return Requests')
+
+    if(!returnRequest|| returnRequest&&returnRequest.length<1)
+        return <MainTitle title="no return request to show"/>
 
 
     return (
         <>
-            <MainTitle title="Return Request" />
-            <Box display={{ base: 'none', md: 'block' }}>
-                <ReturnRequestTableOnLargeDevices returnRequests={returnRequests!} />
-            </Box>
-            <Box display={{ base: 'block', md: 'none' }}>
-                <ReturnRequestTableOnSmallDevices returnRequests={returnRequests!} />
-            </Box>
+            <ReturnRequestsPageComponent pageSize={pageSize} initialReturnRequest={returnRequest as ReturnRequest[]}/>
         </>
     )
 }

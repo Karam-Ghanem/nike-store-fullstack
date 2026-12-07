@@ -1,25 +1,31 @@
-'use client'
-import MainTitle from "@/app/puplicComponents/MainTitle"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import SmallTableSkeleton from "@/app/puplicComponents/SmallTableSkeleton"
-import { coupon } from "@prisma/client"
-import Coupon_Size_Table from "@/app/puplicComponents/Coupon_Size_Table"
 import Coupon_Size_Form from "@/app/puplicComponents/Coupon_Size_Form"
+import CouponsPageComponent from "./CouponsPageComponent"
+import { getServerSession } from "next-auth"
+import authOptions from "@/app/auth/authOptions"
+import { coupon, Role } from "@prisma/client"
+import { isAdmin } from "@/app/user/helperMethod"
+import MainTitle from "@/app/puplicComponents/MainTitle"
+import { getInitialCoupon } from "./HelperMethod/helperMethod"
 
-const CouponsPage = () => {
-  const { data: coupons = [], isLoading } = useQuery<coupon[]>({
-    queryKey: ['coupons'],
-    queryFn: () => axios.get('/api/coupon').then(res => res.data),
-    staleTime: 0
-  })
 
-  if (isLoading) return <SmallTableSkeleton title="coupons"/>
+const CouponsPage =async () => {
+
+  const session = await getServerSession(authOptions)
+  if(!session)
+    return <MainTitle title="Sign in required"/>
+
+  if (session && !isAdmin(session.user.role as Role))
+    return <MainTitle title="Un Authorized" />
+
+  const coupons = await getInitialCoupon() 
+
+
+  if (!coupons || coupons.length < 1) return <MainTitle title="no coupons to show" />
+
   return (
     <>
-    {coupons.length > 1 && <MainTitle title="coupons" />}
-    <Coupon_Size_Table type="coupon" items={coupons}/>
-    <Coupon_Size_Form type="coupon"/>
+      <CouponsPageComponent initialCoupons={coupons as coupon[]}/>
+    <Coupon_Size_Form type="coupon" />
     </>
   )
 }

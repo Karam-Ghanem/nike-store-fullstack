@@ -1,48 +1,28 @@
-'use client'
-import MainTitle from "../puplicComponents/MainTitle"
-import MyPurchasesOrderTable from "./MyPurchasesOrderTable"
+import { getServerSession } from "next-auth"
 import { OrderInterface } from "../myProfile/myOrders/page"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import TableSkeleton from "../puplicComponents/TableSkeleton"
-import PublicController from "../puplicComponents/PuplicController"
-import { useSearchParams } from "next/navigation"
-import { Box } from "@chakra-ui/react"
-import { useState } from "react"
-import { RequestStatus } from "@prisma/client"
+import MainTitle from "../puplicComponents/MainTitle"
+import { getInitialPurchases } from "./HelperMethod/helperMethod"
+import MyPurchasesPageComponent from "./MyPurchasesPageComponent"
+import authOptions from "../auth/authOptions"
+import { getPageSize } from "../helperMethod"
 
 
-const MyPurchasesPage = () => {
-    const searchParams = useSearchParams()
 
-    const returnRequestStatus = searchParams.get('return-status')
-    const [returnStatus,setReturnStatus]=useState<RequestStatus>()
+const MyPurchasesPage = async() => {
+    const session = await getServerSession(authOptions)
 
-    const { data: myPurchases, isLoading } = useQuery<OrderInterface[]>({
-        queryKey: ['my-purchases', returnRequestStatus, returnStatus],
-        queryFn: async () =>{
+    if(!session)
+        return <MainTitle title="un authorized"/>
 
-            const url = returnRequestStatus ? `/api/order/?status=PAID&myPurchases=true&return-status=${returnRequestStatus}` : `/api/order/?status=PAID&myPurchases=true`
+    const myPurchases = await getInitialPurchases()
 
-            const res = await axios.get(url)
-            
-            return res.data
-        } 
-    })
-    if(isLoading) return <TableSkeleton title="my purchases"/>
-    if (myPurchases!.length < 1) return (
-        <Box>
-            <MainTitle title="no orders to show" />
-            <PublicController firstFilterationBy="return-status" />
-        </Box>
-    )
+    const pageSize = await getPageSize('My Purchases')
 
 
     return (
         <>
-        <MainTitle title="my purchases"/>
-        <PublicController firstFilterationBy="return-status"/>
-        <MyPurchasesOrderTable myPurchases={myPurchases!} setReturnStatus={(returnStatus) => setReturnStatus(returnStatus)}/>
+            <MainTitle title="my purchases" />
+            <MyPurchasesPageComponent pageSize={pageSize}  initialPurchases={myPurchases as OrderInterface[]}/>
         </>
     )
 }

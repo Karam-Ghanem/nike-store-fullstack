@@ -1,11 +1,7 @@
-'use client'
-import { Avatar, Card, SimpleGrid, Text} from "@chakra-ui/react"
+import { Avatar, Card, SimpleGrid} from "@chakra-ui/react"
 import { User } from "@prisma/client"
-import SeletNewUserRole from "./SeletNewUserRole"
-import { useState } from "react"
-const UsersTableOnSmallDevices = ({ users, isSuperUser }: { users: User[], isSuperUser: boolean }) => {
-
-    const [isSUser, ] = useState(isSuperUser || true)
+import UserRole from "./UserRole"
+const UsersTableOnSmallDevices = ({ users }: { users: User[] }) => {
 
   return (
     <>
@@ -23,7 +19,7 @@ const UsersTableOnSmallDevices = ({ users, isSuperUser }: { users: User[], isSup
                           </Card.Description>
                       </Card.Body>
                       <Card.Footer justifyContent="flex-end">
-                          {isSUser ? <SeletNewUserRole user={user} /> : <Text color='red'> Just Super User Can Do It</Text>}
+                        <UserRole user={user}/>
                       </Card.Footer>
                   </Card.Root>
               )}

@@ -1,32 +1,25 @@
-'use client'
 import { Table } from "@chakra-ui/react"
 import { OrderInterface } from "./myOrders/page"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import { Favorite } from "../favorite/page"
-import { Cart } from "../cart/page"
 import Image from "next/image"
-import { useSession } from "next-auth/react"
+import { getServerSession } from "next-auth"
+import authOptions from "../auth/authOptions"
+import { getInitialProductsCart } from "../cart/HelperMethod/helperMethod"
+import { getInitialFavoritedProduct } from "../favorite/HelperMethod/helperMethod"
+import { getInitialDashboardOrders } from "../dashboard/orders/HelperMethod/helperMethod"
 
-const MyProfilePublicTable = ({ tableName }: { tableName: string}) => {
+const MyProfilePublicTable = async({ tableName }: { tableName: string}) => {
 
-    const {data:session} = useSession()
-    const { data: orders } = useQuery<OrderInterface[]>({
-        queryKey: ['order'],
-        queryFn: async () => await axios.get('/api/order').then(res => res.data)
-    })
-    const currentOrders: OrderInterface[] = orders?.filter(order=>order.user.email==session?.user?.email)||[]
-    const { data: favoriteProducts } = useQuery<Favorite[]>({
-        queryKey: ['favorite'],
-        queryFn: () => axios.get('/api/favorite').then(res => res.data),
-        staleTime: 1000 * 60,
-        retry: 3,
-    })
-    const { data: productsCart  } = useQuery<Cart[]>({
-        queryKey: ['cart'],
-        queryFn: () => axios.get('/api/cart').then(res => res.data),
-        staleTime: 0
-    })
+    const session = await getServerSession(authOptions)
+
+  
+
+
+    const currentOrders = (await getInitialDashboardOrders()).filter(order => order.userId == session?.user.id)
+
+    const productsCart = await getInitialProductsCart()
+
+    const favoriteProducts = await getInitialFavoritedProduct()
+
 
     const orderColumnHeader = ['Added At', 'Total Amount','Status']
     const favoritesColumnHeader = ['Img', 'Product', 'Price']
@@ -57,7 +50,7 @@ const MyProfilePublicTable = ({ tableName }: { tableName: string}) => {
                           </Table.Row>)
                   }
                 )}
-                  {tableName == 'favorites' && favoriteProducts?.map((favorite: Favorite) =>{
+                  {tableName == 'favorites' && favoriteProducts?.map((favorite) =>{
                     return(
                         <Table.Row key={favorite.id}>
                             <Table.Cell><Image src={favorite.favoriteProduct.image} width={40} height={40} alt="product img" /></Table.Cell>
@@ -67,7 +60,7 @@ const MyProfilePublicTable = ({ tableName }: { tableName: string}) => {
                     )
                   }
                   )}
-                  {tableName == 'carts' && productsCart?.map((productCart: Cart) =>{
+                  {tableName == 'carts' && productsCart?.map((productCart) =>{
                     return(
                         <Table.Row key={productCart.id} fontSize={{base:11,lg:14}}>
                             <Table.Cell>{productCart.productCart.name}</Table.Cell>

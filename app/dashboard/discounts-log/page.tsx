@@ -1,44 +1,37 @@
-'use client'
+import { getServerSession } from "next-auth"
+import DiscountsLogPageComponent, { Discount } from "./DiscountsLogPageComponent"
+import { getInitialDiscounts } from "./HelperMethod/helperMethod"
+import authOptions from "@/app/auth/authOptions"
+import { isAdmin } from "@/app/user/helperMethod"
+import { Role } from "@prisma/client"
 import MainTitle from "@/app/puplicComponents/MainTitle"
-import DiscountsLogTable from "./DiscountsLogTable"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import { product } from "@prisma/client"
-import TableSkeleton from "@/app/puplicComponents/TableSkeleton"
-import { Box } from "@chakra-ui/react"
-import DiscountsLogTableOnSmallDevices from "./DiscountsLogTableOnSmallDevices"
-
-export interface Discount {
-  id: number;
-  discountType: string;
-  discountPercentage: number | null;
-  createdAt: Date;
-  discountedProducts: product[]
-  category: string | null
-}
-const DiscountsLogpage = () => {
-
-  const { data: discounts, isLoading } = useQuery<Discount[]>({
-    queryKey: ['discounts'],
-    queryFn: async () => await axios.get('/api/discounts').then(res => res.data)
-  })
+import { getPageSize } from "@/app/helperMethod"
 
 
-  if (isLoading) return <TableSkeleton title="Discounts Log" />
 
-  if (discounts!.length < 1) return <MainTitle title="no discounts process to show" />
+const DiscountsLogpage = async() => {
+
+  const session = await getServerSession(authOptions)
+
+  if(!session)
+    return <MainTitle title="Sign in required"/>
+
+
+  if(!isAdmin(session.user.role as Role))
+    return <MainTitle title="un authorized"/>
+
+
+  const discounts = await getInitialDiscounts()
+  const pageSize = await getPageSize('Return Requests')
+
+
+  if(!discounts|| (discounts&&discounts.length<1)) 
+    return <MainTitle title="no discounts to show"/>
 
 
   return (
     <>
-      <MainTitle title="Discounts Log" />
-      <Box display={{base:'none',md:'block'}}>
-        <DiscountsLogTable discounts={discounts!} />
-      </Box>
-
-      <Box display={{base:'block',md:'none'}}>
-        <DiscountsLogTableOnSmallDevices discounts={discounts!} />
-      </Box>
+      <DiscountsLogPageComponent pageSize={pageSize} initialDiscounts={discounts as Discount[]}/>
     </>
   )
 }

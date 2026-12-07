@@ -1,23 +1,32 @@
-'use client'
-import MainTitle from "@/app/puplicComponents/MainTitle"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-import SmallTableSkeleton from "@/app/puplicComponents/SmallTableSkeleton"
-import Coupon_Size_Table from "@/app/puplicComponents/Coupon_Size_Table"
 import Coupon_Size_Form from "@/app/puplicComponents/Coupon_Size_Form"
+import SizespageComponent from "./SizespageComponent"
+import { getInitialSizes } from "./HelperMethod"
+import { Role, size } from "@prisma/client"
+import { getServerSession } from "next-auth"
+import authOptions from "@/app/auth/authOptions"
+import { isAdmin } from "@/app/user/helperMethod"
+import MainTitle from "@/app/puplicComponents/MainTitle"
 
-const SizesPage =  () => {
-  const { data: sizes = [], isLoading } = useQuery({
-    queryKey: ['sizes'],
-    queryFn: () => axios.get('/api/sizes').then(res => res.data),
-    staleTime: 0
-  })
-  if (isLoading) return <SmallTableSkeleton title="sizes"/>
+
+const SizesPage = async () => {
+
+  const session = await getServerSession(authOptions)
+  if(!session)
+    return <MainTitle title="Sign in required"/>
+
+  if(session&&!isAdmin(session.user.role as Role))
+    return <MainTitle title="Un Authorized"/>
+
+  const sizes = await getInitialSizes()
+
+
+  if (!sizes || sizes.length<1)
+     return <MainTitle title="no sizes to show"/>
+
   return (
     <>
-      {sizes.length > 1 && <MainTitle title="Sizes" />}
-      <Coupon_Size_Table type="size" items={sizes} />
-      <Coupon_Size_Form type="size"/>
+      <SizespageComponent initialSizes={sizes as size[]} />
+      <Coupon_Size_Form type="size" />
     </>
   )
 }

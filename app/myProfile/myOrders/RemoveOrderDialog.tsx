@@ -28,10 +28,9 @@ const RemoveOrderDialog = ({ orderId }: { orderId: number }) => {
   return (
     <>
 
-
       <Dialog.Root>
         <Dialog.Trigger asChild>
-          <Button bg={'white'} color={'red'} _hover={{ bg: 'red', color: '#f3f1f1' }}>
+          <Button disabled={removingOrderIsPending} bg={'white'} color={'red'} _hover={{ bg: 'red', color: '#f3f1f1' }}>
             {removingOrderIsPending ? 'Deleting...' : <FaTrash />}
             {removingOrderIsPending&&<Spinner size={'md'}/>}
           </Button>
