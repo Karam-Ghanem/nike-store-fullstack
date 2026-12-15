@@ -67,8 +67,8 @@ const ProductForm = ({ selectedProduct }: Props) => {
 
 
     const selectedQuantities: { sizeId: number, quantity: number }[] = []
-    if (selectedProduct) {
-        for (let i = 0; i < selectedProduct?.stocks.length; i++) {
+    if (selectedProduct?.stocks) {
+        for (let i = 0; i < selectedProduct.stocks.length; i++) {
             const sizeId = selectedProduct.stocks.map(stock => stock.sizeId)[i]
             const quantity = selectedProduct.stocks.map(stock => stock.quantity)[i]
             selectedQuantities[i] = { sizeId, quantity }

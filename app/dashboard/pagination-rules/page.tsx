@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import authOptions from "@/app/auth/authOptions"
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import { isAdmin } from "@/app/user/helperMethod"
@@ -6,23 +7,27 @@ import { getServerSession } from "next-auth"
 import { getInitialPaginations } from "./HelperMethod/helperMethod"
 import PaginationRulesPageComponent from "./PaginationRulesPageComponent"
 
-const PaginationRulesPage = async() => {
-    const session = await getServerSession(authOptions)
-    if(!session)
-        return <MainTitle title="sign in required"/>
+export const metadata: Metadata = {
+  title: "Pagination Rules",
+}
 
-    if(!isAdmin(session.user.role as Role))
-        return <MainTitle title="un authorized"/>
+const PaginationRulesPage = async () => {
+  const session = await getServerSession(authOptions)
+  if (!session)
+    return <MainTitle title="sign in required" />
 
-    const Paginations = await getInitialPaginations()
+  if (!isAdmin(session.user.role as Role))
+    return <MainTitle title="un authorized" />
 
-    if(!Paginations || Paginations.length<1)
-        return <MainTitle title="np pagination rules to show "/>
+  const Paginations = await getInitialPaginations()
+
+  if (!Paginations || Paginations.length < 1)
+    return <MainTitle title="np pagination rules to show " />
 
   return (
     <>
-    <MainTitle title="Pagination Rules"/>
-      <PaginationRulesPageComponent initialPaginationsRules={Paginations}/>
+      <MainTitle title="Pagination Rules" />
+      <PaginationRulesPageComponent initialPaginationsRules={Paginations} />
     </>
   )
 }

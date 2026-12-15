@@ -1,7 +1,13 @@
+import type { Metadata } from "next"
 import MainTitle from "@/app/puplicComponents/MainTitle"
 import { Box, Button, Card, Image, Flex } from "@chakra-ui/react"
 import Link from "next/link"
-const PaymentPage = async({params}:{params:Promise<{id:string}>}) => {
+
+export const metadata: Metadata = {
+    title: "Payment",
+}
+
+const PaymentPage = async ({ params }: { params: Promise<{ id: string }> }) => {
 
     const { id } = await params
     const orderId = parseInt(id)
