@@ -5,6 +5,9 @@ import ProductsGrid from "./puplicComponents/ProductsGrid";
 import ReviewsGrid from "./puplicComponents/ReviewsGrid";
 import ServicesSection from "./puplicComponents/ServicesSection";
 import TextSectionAbout from "./puplicComponents/TextSectionAbout";
+import { Suspense } from "react";
+import ProductGridSkeleton from "./products/ProductGridSkeleton";
+import TableSkeleton from "./puplicComponents/TableSkeleton";
 export default function Home() {
 
   return (
@@ -12,7 +15,10 @@ export default function Home() {
       <IntroductionSection />
       <Box className="Product Section">
         <MainTitle title="products" homePage={true} />
-        <ProductsGrid isInLandingPage ={true}/>
+        <Suspense fallback={<ProductGridSkeleton skeletonCount={4} />}>
+          <ProductsGrid  isInLandingPage={true} />
+
+        </Suspense>
       </Box>
       <Box className="About Us Section">
         <MainTitle title="About Us" homePage={true} />
@@ -21,7 +27,10 @@ export default function Home() {
       <Box className="Reviews Section">
         <MainTitle title="Reviews" homePage={true} />
         <Box>
-          <ReviewsGrid />
+          <Suspense fallback={<TableSkeleton title="reviews"/>}>
+            <ReviewsGrid />
+          </Suspense>
+
         </Box>
       </Box>
       <Box className="Our Services Section ">

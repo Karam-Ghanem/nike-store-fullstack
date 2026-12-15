@@ -1,13 +1,14 @@
 import { Button, Menu, Portal } from "@chakra-ui/react"
 import { Controller, useFormContext } from "react-hook-form"
-import ProductForm, { CustomProduct } from "./ProductForm"
+import  {  ProductFormValues } from "./ProductForm"
 import { Category } from "@prisma/client";
 import TextError from "../puplicComponents/TextError";
+import { Product } from "./ProductsData";
 
-const CategoryMenue = ({selectedProduct}:{selectedProduct?:CustomProduct|null}) => {
+const CategoryMenue = ({selectedProduct}:{selectedProduct?:Product|null}) => {
 
 
-    const {control,formState:{errors}} = useFormContext<ProductForm>();
+    const {control,formState:{errors}} = useFormContext<ProductFormValues>();
 
     const CategoryList = Object.values(Category);
 

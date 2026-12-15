@@ -1,12 +1,13 @@
 import { Button, Menu, Portal } from "@chakra-ui/react"
 import { Controller, useFormContext } from "react-hook-form"
-import ProductForm, { CustomProduct } from "./ProductForm"
+import  { ProductFormValues } from "./ProductForm"
 import { Gender } from "@prisma/client";
 import TextError from "../puplicComponents/TextError";
+import { Product } from "./ProductsData";
 
-const GenderMenue = ({ selectedProduct }: { selectedProduct?: CustomProduct |null}) => {
+const GenderMenue = ({ selectedProduct }: { selectedProduct?: Product |null}) => {
 
-    const {control,formState:{errors}} = useFormContext<ProductForm>()
+    const {control,formState:{errors}} = useFormContext<ProductFormValues>()
     const GenderList = Object.values(Gender);
 
     return (

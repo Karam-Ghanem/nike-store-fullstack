@@ -17,7 +17,6 @@ import toast from "react-hot-toast";
 import { Product } from "./ProductsData";
 
 
-// 
 
 interface Props {
     selectedProduct?: Product;
@@ -25,8 +24,7 @@ interface Props {
 
 type AddProductForm = z.infer<typeof createProductSchema>
 type EditProductForm = z.infer<typeof editProductSchema>
-type productForm = AddProductForm | EditProductForm
-
+export type ProductFormValues = AddProductForm | EditProductForm;
 
 const ProductForm = ({ selectedProduct }: Props) => {
 
@@ -66,16 +64,13 @@ const ProductForm = ({ selectedProduct }: Props) => {
     })
 
 
-    const selectedQuantities: { sizeId: number, quantity: number }[] = []
-    if (selectedProduct?.stocks) {
-        for (let i = 0; i < selectedProduct.stocks.length; i++) {
-            const sizeId = selectedProduct.stocks.map(stock => stock.sizeId)[i]
-            const quantity = selectedProduct.stocks.map(stock => stock.quantity)[i]
-            selectedQuantities[i] = { sizeId, quantity }
-        }
-    }
+    const selectedQuantities =
+        selectedProduct?.stocks?.map((stock) => ({
+            sizeId: stock.sizeId,
+            quantity: stock.quantity,
+        })) ?? [];
 
-    const methods = useForm<productForm>({
+    const methods = useForm<ProductFormValues>({
         resolver: zodResolver(activeSchema),
         defaultValues: {
             description: selectedProduct ? selectedProduct?.description ?? undefined : "",

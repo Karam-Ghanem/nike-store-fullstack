@@ -1,7 +1,7 @@
-import { CustomProduct } from "@/app/products/ProductForm"
 import { Button, Spinner } from "@chakra-ui/react"
+import { Product } from "./ProductsData"
 
-const FormSubmitionButton = ({ selectedProduct, addingProdctIsPending, editingProdctIsPending }: { selectedProduct?: CustomProduct, addingProdctIsPending:boolean, editingProdctIsPending:boolean }) => {
+const FormSubmitionButton = ({ selectedProduct, addingProdctIsPending, editingProdctIsPending }: { selectedProduct?: Product, addingProdctIsPending:boolean, editingProdctIsPending:boolean }) => {
 
     const AddingInPending = addingProdctIsPending || editingProdctIsPending
     return (

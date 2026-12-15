@@ -9,8 +9,9 @@ const OrderItemsTableOnSmallDevices = ({ orderItems }: { orderItems: OrderItemIn
     <>
           <SimpleGrid columns={1} gap={5}>
               {orderItems.map(orderItem =>{
-                const {image,name,category,gender} = orderItem.product
-                const {quantity,productStock:{size:{value}},priceAtPurchase} = orderItem
+                const {image,name,category,gender} = orderItem.product!
+                const {quantity,priceAtPurchase} = orderItem
+                  const { size: { value } } = orderItem.productStock!
                 return(
                     <Card.Root key={orderItem.id} flexDirection="row" overflow="hidden" maxW="xl">
                         <Image src={image} width={100} height={25} alt='product img' />

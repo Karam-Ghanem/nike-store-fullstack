@@ -3,14 +3,14 @@ import { UploadButton } from "../utils/uploadthing";
 import Image from "next/image";
 import { useFormContext } from "react-hook-form";
 import TextError from "../puplicComponents/TextError";
-import ProductForm from "./ProductForm";
+import { ProductFormValues } from "./ProductForm";
 import toast from "react-hot-toast";
 
 const UploadingFile = () => {
 
 
 
-    const { setValue,watch,formState:{errors} } = useFormContext<ProductForm>() // retrieve all hook methods
+    const { setValue,watch,formState:{errors} } = useFormContext<ProductFormValues>() // retrieve all hook methods
     const image = watch("image");
 
   return (

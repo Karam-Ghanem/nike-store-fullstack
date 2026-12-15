@@ -1,8 +1,8 @@
 import { Badge, Box, Card, HStack, SimpleGrid, Span } from "@chakra-ui/react"
-import { Discount } from "./page"
 import { useSession } from "next-auth/react"
 import ShowProductTableBTN from "@/app/myProfile/myOrders/[id]/ShowProductTableBTN"
 import DeleteDiscountDialogBTN from "../discounts/DeleteDiscountDialogBTN"
+import { Discount } from "./DiscountsLogPageComponent"
 
 const DiscountsLogTableOnSmallDevices = ({ discounts }: { discounts: Discount[] }) => {
     const { data: session } = useSession()

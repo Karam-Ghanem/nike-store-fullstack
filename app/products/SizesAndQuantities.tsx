@@ -1,76 +1,68 @@
 import { Box, Checkbox, Input, SimpleGrid, Text } from "@chakra-ui/react";
-import  ProductForm, { CustomProduct } from "./ProductForm";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { size } from "@prisma/client";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import TextError from "../puplicComponents/TextError";
+import { Product } from "./ProductsData";
+import { ProductFormValues } from "./ProductForm";
 
-const SizesAndQuantities = ({ selectedProduct}: { selectedProduct?: CustomProduct |null}) => {
-
-
+const SizesAndQuantities = ({ selectedProduct }: { selectedProduct?: Product | null }) => {
     const { data: Sizes } = useQuery<size[]>({
         queryKey: ['sizes'],
         queryFn: async () => await axios.get('/api/sizes').then(res => res.data),
         staleTime: 0,
         retry: 3,
-    })
+    });
 
-
-
-
-
-    const {control,register,formState:{errors}} = useFormContext<ProductForm>()
+    const { control, register, formState: { errors } } = useFormContext<ProductFormValues>();
 
     const { fields, append, remove } = useFieldArray({
         control,
         name: "stocks",
     });
 
-  return (
-    <>
-          <Box>
-              <Box marginBottom={5} className="Sizes">
-                  <Text>Sizes : </Text>
-                  <Box padding={2} border={'2px solid #a800b7'}>
-                      {Sizes?.map((s) => (
-                          <Checkbox.Root
-                              defaultChecked={selectedProduct?.stocks.map(stock => stock.size.value).includes(s.value) ? true : false}
-                              key={s.id}
-                              marginEnd={4}
-                              onCheckedChange={(e) => {
-                                  if(e.checked){
-                                      append({ sizeId: s.id, quantity: 1 });
-                                  } else {
-                                      const currentIndex = fields.findIndex(f =>f.sizeId === s.id);
-                                      if (currentIndex !== -1) remove(currentIndex);
-                                  }
-                              }}
-                          >
-                              <Checkbox.HiddenInput />
-                              <Checkbox.Control />
-                              <Checkbox.Label>{s.value}</Checkbox.Label>
-                          </Checkbox.Root>
-                      ))}
-                  </Box>
-              </Box>
-              <TextError>{errors.stocks?.message}</TextError>
-              <SimpleGrid columns={{ base: 2 }} gap={10} marginBottom={4}>
-                  {fields.map((selectedSize, index) => {
-                      const sizeObj = Sizes?.find(s => s.id === selectedSize.sizeId);
-                      return (
-                          <Box key={selectedSize.id} marginBottom={2} className="Quantities">
-                              <Text fontSize={{ base: 14 }}>quantity for size {sizeObj?.value || selectedSize.sizeId}</Text>
-                              <Input {...register(`stocks.${index}.quantity` as const, { valueAsNumber: true })} type="number" border={'2px solid #a800b7'} />
-                              <Input type="hidden" {...register(`stocks.${index}.sizeId` as const, { valueAsNumber: true })} />
-                          </Box>
-                      );
-                  })}
-              </SimpleGrid>
-          </Box>
-          
-    </>
-  )
-}
+    return (
+        <Box>
+            <Box marginBottom={5} className="Sizes">
+                <Text>Sizes : </Text>
+                <Box padding={2} border={'2px solid #a800b7'}>
+                    {Sizes?.map((s) => (
+                        <Checkbox.Root
+                            defaultChecked={selectedProduct?.stocks?.some(stock => stock.size.value === s.value) ?? false}
+                            key={s.id}
+                            marginEnd={4}
+                            onCheckedChange={(e) => {
+                                if (e.checked) {
+                                    append({ sizeId: s.id, quantity: 1 });
+                                } else {
+                                    const currentIndex = fields.findIndex(f => f.sizeId === s.id);
+                                    if (currentIndex !== -1) remove(currentIndex);
+                                }
+                            }}
+                        >
+                            <Checkbox.HiddenInput />
+                            <Checkbox.Control />
+                            <Checkbox.Label>{s.value}</Checkbox.Label>
+                        </Checkbox.Root>
+                    ))}
+                </Box>
+            </Box>
+            <TextError>{errors.stocks?.message}</TextError>
+            <SimpleGrid columns={{ base: 2 }} gap={10} marginBottom={4}>
+                {fields.map((selectedSize, index) => {
+                    const sizeObj = Sizes?.find(s => s.id === selectedSize.sizeId);
+                    return (
+                        <Box key={selectedSize.id} marginBottom={2} className="Quantities">
+                            <Text fontSize={{ base: 14 }}>quantity for size {sizeObj?.value ?? selectedSize.sizeId}</Text>
+                            <Input {...register(`stocks.${index}.quantity` as const, { valueAsNumber: true })} type="number" border={'2px solid #a800b7'} />
+                            <Input type="hidden" {...register(`stocks.${index}.sizeId` as const, { valueAsNumber: true })} />
+                        </Box>
+                    );
+                })}
+            </SimpleGrid>
+        </Box>
+    );
+};
 
-export default SizesAndQuantities
+export default SizesAndQuantities;

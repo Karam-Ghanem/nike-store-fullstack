@@ -20,7 +20,7 @@ interface Props{
     isRelatedProducts?: boolean
     productCategory?: Category,
     isInLandingPage?: boolean,
-    pageSize: number
+    pageSize?: number
 }
 
 const ProductsGrid = ({ ActualProducts, isRelatedProducts, productCategory, isInLandingPage, pageSize }: Props) => {
@@ -74,7 +74,7 @@ const ProductsGrid = ({ ActualProducts, isRelatedProducts, productCategory, isIn
                 </Link>
                 <Pagination
                     itemCount={itemCount!}
-                    pageSize={pageSize}
+                    pageSize={pageSize!}
                 />
                 <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={{ sm: 2, md: 10 }} >
                     {showedProducts?.map((product, index) => {

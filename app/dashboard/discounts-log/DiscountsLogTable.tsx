@@ -1,7 +1,7 @@
 import { Center, Table } from "@chakra-ui/react"
-import { Discount } from "./page"
 import ShowProductTableBTN from "@/app/myProfile/myOrders/[id]/ShowProductTableBTN"
 import DeleteDiscountDialogBTN from "../discounts/DeleteDiscountDialogBTN"
+import { Discount } from "./DiscountsLogPageComponent"
 const DiscountsLogTable = ({ discounts }: { discounts: Discount[] }) => {
     return (
         <>

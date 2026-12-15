@@ -22,8 +22,8 @@ const OrderItemsTable = ({ orderItems }: { orderItems :OrderItemInterface[]}) =>
               </Table.Header>
               <Table.Body>
                   {orderItems?.map((orderItem) => {
-                      const { category,gender,image,name} = orderItem.product
-                      const {size:{value}} = orderItem.productStock
+                      const { category,gender,image,name} = orderItem.product!
+                      const {size:{value}} = orderItem.productStock!
                       const {quantity,priceAtPurchase} = orderItem
                     return(
                         (

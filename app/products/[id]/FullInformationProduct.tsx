@@ -8,6 +8,8 @@ import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { Product } from "../ProductsData"
 import { Cart } from "@/app/cart/page"
+import PriceAfterCoupon from "@/app/puplicComponents/PriceAfterCoupon"
+import { getPriceAfterCoupon, USER } from "@/app/puplicComponents/PriceComponent"
 
 const FullInformationProduct = ({ currentProduct, productsCart }: { currentProduct: Product, productsCart: Cart[] }) => {
     const [selectedProductStockId, setSelectedProductStockId] = useState(0)
@@ -17,7 +19,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
     const currentProductCartQuantity = productsCart.find(pr=>pr.productStock.id==selectedProductStockId)?.productQuantity||0
 
 
-    const { data: currentUser } = useQuery<User>({
+    const { data: currentUser } = useQuery<USER>({
         queryKey: ['user'],
         queryFn: async () => await axios.get(`/api/users/currentUser`).then(res => res.data)
     })
@@ -42,7 +44,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                     mt="2"
                                     className="animate-bounce"
                                 >
-                                    {currentProduct.priceAfterCoupon} $ 
+                                    <PriceAfterCoupon priceAfterCoupon={getPriceAfterCoupon(currentUser,currentProduct.price)} />
                                 </Text>
                              :
                              <Text bg={'#7008e7'} color={'white'} padding={2} borderRadius={5} fontSize={18}>

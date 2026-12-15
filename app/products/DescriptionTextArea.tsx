@@ -1,11 +1,11 @@
 import { Textarea } from "@chakra-ui/react"
 import { Controller, useFormContext } from "react-hook-form"
-import ProductForm from "./ProductForm";
+import  { ProductFormValues } from "./ProductForm";
 import TextError from "../puplicComponents/TextError";
 
 const DescriptionTextArea = () => {
 
-    const {control,formState:{errors}} = useFormContext<ProductForm>()
+    const {control,formState:{errors}} = useFormContext<ProductFormValues>()
     return (
         <>
             <Controller
