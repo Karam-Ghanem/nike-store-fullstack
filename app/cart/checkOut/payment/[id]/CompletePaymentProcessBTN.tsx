@@ -13,13 +13,14 @@ const CompletePaymentProcessBTN = ({orderId}:{orderId:number}) => {
   const completePaymentProcess = (async(data:{orderId:number,status:string})=>{
     const {orderId,status} = data
     axios.patch(`/api/order/${orderId}`, {status})
-    router.push('/myProfile/myOrders')
   })
   const { mutate: CompletePaymentProcess } = useMutation({
     mutationFn:completePaymentProcess,
     onSuccess:()=>{
       toast.success('🎉 Payment Successful!')
       queryClient.invalidateQueries({queryKey:['order']})
+      router.push('/myProfile/myOrders')
+
     },
     onError:()=>{
       toast.error('❌ Payment Failed!')
