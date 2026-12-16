@@ -1,5 +1,5 @@
 import { OrderInterface } from "./page"
-import { Badge, Box, Card, Center, HStack, SimpleGrid, Span, Text } from "@chakra-ui/react"
+import { Badge, Box, Card, Center, Flex, HStack, SimpleGrid, Span, Text, VStack } from "@chakra-ui/react"
 import { useSession } from "next-auth/react"
 import ShowProductTableBTN from "./[id]/ShowProductTableBTN"
 import RemoveOrderDialog from "./RemoveOrderDialog"
@@ -8,6 +8,7 @@ import OrderStatusBadge from "./[id]/OrderStatusBadge"
 import EditOrderDeliveryLocationDialog from "./[id]/EditOrderDeliveryLocationDialog"
 import SortingArrows from "@/app/puplicComponents/SortingArrows"
 import EditReturnDeadLineDialog from "./EditReturnDeadLineDialog"
+import ContinueToPayBTN from "./[id]/ContinueToPayBTN"
 
 
 const OrderTableOnSmallDevices = ({ orders, isDashboard }: { orders: OrderInterface[], isDashboard?: boolean }) => {
@@ -54,9 +55,18 @@ const OrderTableOnSmallDevices = ({ orders, isDashboard }: { orders: OrderInterf
                               </HStack>
                           </Card.Body>
                           <Card.Footer>
-                      <ShowProductTableBTN orderId={order.id} />
-                        <RemoveOrderDialog orderId={order.id} />
-                        <EditReturnDeadLineDialog orderId={order.id} currentOrdeReturnDeadline={order.returnDeadline}/>
+                          <VStack alignItems={'start'}>
+                        <Flex>
+                          <ShowProductTableBTN orderId={order.id} />
+                          <RemoveOrderDialog orderId={order.id} />
+                          <EditReturnDeadLineDialog orderId={order.id} currentOrdeReturnDeadline={order.returnDeadline} />
+                        </Flex>
+                        {order.status == "PAID" ? <Text color={'green'}>Completed ✅ </Text> : <ContinueToPayBTN order={order} />}
+
+                          </VStack>
+
+
+
                           </Card.Footer>
                       </Box>
                   </Card.Root>

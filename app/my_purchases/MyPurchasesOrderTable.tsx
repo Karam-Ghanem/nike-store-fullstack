@@ -36,7 +36,6 @@ const MyPurchasesOrderTable = ({ myPurchases, setReturnStatus }: { myPurchases: 
                   </Table.Header>
                   <Table.Body>
                       {myPurchases!.map((order, index) => {
-
                           return (
                               <Table.Row key={order.id}>
                                   <Table.Cell color={'#7008e7'} textAlign={'center'}>{index + 1}</Table.Cell>

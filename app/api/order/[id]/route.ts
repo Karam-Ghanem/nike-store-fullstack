@@ -151,7 +151,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
                 id: orderId
             },
             data: {
-                status
+                status:"PAID"
             }
         })
     }

@@ -1,6 +1,6 @@
 "use client"
 import { Button, Dialog, Field, Input, Portal, Spinner, Stack } from "@chakra-ui/react"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { useRef } from "react"
 import toast from "react-hot-toast"
@@ -11,10 +11,13 @@ const ReturnOrderDialogBTN = ({ orderId }:{ orderId: number}) => {
     await axios.post('/api/returnRequest/',data)
   })
 
+  const queryClient=useQueryClient()
+
   const { mutate: AddReturnRequest ,isPending:addingReturnRequestIsPending} = useMutation({
     mutationFn:addReturnRequest,
     onSuccess:()=>{
       toast.success('Requseted Successfully!')
+      queryClient.invalidateQueries({ queryKey: ['my-purchases']})
     },
     onError:()=>{
       toast.error('Failed To Send Returnning Request')

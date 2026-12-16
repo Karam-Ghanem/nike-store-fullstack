@@ -59,7 +59,7 @@ const FullInformationProduct = ({ currentProduct, productsCart }: { currentProdu
                                 <Button
                                     bg={selectedProductStockId == stock.id ? "#a800b7" : '#f3f1f1'}
                                     color={selectedProductStockId == stock.id ? "white" : 'black'}
-                                    marginRight={3} key={stock.id}
+                                    marginRight={3} marginBottom={2} key={stock.id}
                                     onClick={() => {
                                         setSelectedProductStockId(stock.id)
                                         setChosenQuantity(0)

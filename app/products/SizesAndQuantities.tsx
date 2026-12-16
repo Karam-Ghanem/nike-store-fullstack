@@ -21,7 +21,6 @@ const SizesAndQuantities = ({ selectedProduct }: { selectedProduct?: Product | n
         control,
         name: "stocks",
     });
-
     return (
         <Box>
             <Box marginBottom={5} className="Sizes">

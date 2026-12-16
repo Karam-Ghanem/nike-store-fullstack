@@ -33,6 +33,7 @@ const ToggleFavoriteProductIconBTN = ({ product }: { product: Product }) => {
             toast.success("Removed From Favorites")
             queryClient.invalidateQueries({ queryKey: ['products'], refetchType: 'active' });
             queryClient.invalidateQueries({ queryKey: ['favorite'], refetchType: 'active' });
+            queryClient.invalidateQueries({ queryKey: ['favorite'], refetchType: 'active' });
         },
         onError:()=>{
             toast.error('Failed to Remove From Favorite')

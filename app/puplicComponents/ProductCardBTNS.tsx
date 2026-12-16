@@ -10,9 +10,9 @@ import { usePathname } from "next/navigation"
 
 const ProductCardBTNS = ({product}:{product:Product}) => {
     const pathName = usePathname()
-    const editPage = pathName == '/dashboard/edit-product'
-    const archivePage = pathName == '/dashboard/archive-product'
-    const productsPage = pathName == '/products'
+    const editPage = pathName.includes('/dashboard/edit-product')
+    const archivePage = pathName.includes('/dashboard/archive-product')
+  const productsPage = !pathName.includes('/dashboard')
 
 
     const discounts = pathName.includes('dashboard/discounts')

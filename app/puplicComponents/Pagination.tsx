@@ -29,16 +29,17 @@ const Pagenation = ({ itemCount, pageSize }: Props) => {
                 page={currentPage}
                 onPageChange={(details) => changePage(details.page)}
             >
-                <ButtonGroup variant="ghost" size="sm">
+                <ButtonGroup variant="ghost" size={{base:'xs',sm:'sm'}}>
                     <Pagination.PrevTrigger asChild>
                         <IconButton bg={"#eee"} _hover={{ bg: "#a800b7", color: "white" }}>
                             <LuChevronLeft />
                         </IconButton>
                     </Pagination.PrevTrigger>
-
                     <Pagination.Items
+                
                         render={(page) => (
                             <IconButton
+                            marginEnd={{base:-3,sm:'0'}}
                                 bg={currentPage === page.value ? "#6c14d0" : ""}
                                 color={currentPage === page.value ? "white" : ""}
                             >

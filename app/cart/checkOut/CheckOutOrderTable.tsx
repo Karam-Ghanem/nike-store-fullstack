@@ -38,7 +38,7 @@ const CheckOutOrderTable = ({ productsCart }: { productsCart?: Cart[]}) => {
                         <Table.ColumnHeader fontWeight={'bold'}>Size</Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'} textAlign={'center'} >Quantity</Table.ColumnHeader>
                         <Table.ColumnHeader fontWeight={'bold'}>Price</Table.ColumnHeader>
-                        <Table.ColumnHeader fontWeight={'bold'}>Status</Table.ColumnHeader>
+                        <Table.ColumnHeader display={{base:'none'}} fontWeight={'bold'}>Status</Table.ColumnHeader>
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -50,7 +50,7 @@ const CheckOutOrderTable = ({ productsCart }: { productsCart?: Cart[]}) => {
                                 <Table.Cell>{productCart.productStock.size.value}</Table.Cell>
                                 <Table.Cell textAlign={'center'} >{productCart.productQuantity}</Table.Cell>
                                 <Table.Cell >{currentUser?.isUsedCoupon ? getPriceAfterCoupon(currentUser,price):  price} $</Table.Cell>
-                                <Table.Cell title="Click Check Out To Confirm Your Orde"><OrderStatusBadge status={'NOT CONFIRM'}/></Table.Cell>
+                                <Table.Cell display={{ base: 'none' }} title="Click Check Out To Confirm Your Orde"><OrderStatusBadge status={'NOT CONFIRM'}/></Table.Cell>
                             </Table.Row>
                         )
                     })}

@@ -1,5 +1,5 @@
 'use client'
-import { Box, Button, Menu, Portal } from "@chakra-ui/react"
+import { Button, Menu, Portal } from "@chakra-ui/react"
 import { FaBars } from "react-icons/fa"
 import { headerDashBoardLinks, headerLinks } from "./Data/headerData"
 import { usePathname } from "next/navigation"
@@ -29,8 +29,10 @@ const BurgerMobileIcon = () => {
               const hideDashboardLink = !currentUserisAdmin && link.value === '/dashboard'
 
               return (
-                <Box
+                <Menu.Item
                   key={link.value}
+                  value={link.value}
+                  asChild
                   display={{
                     base: hideDashboardLink ? 'none' : 'block',
                     md: 'none',
@@ -44,7 +46,7 @@ const BurgerMobileIcon = () => {
                   <Link href={link.value} style={{ display: 'block', width: '100%' }}>
                     {link.label}
                   </Link>
-                </Box>
+                </Menu.Item>
               )
             })}
           </Menu.Content>

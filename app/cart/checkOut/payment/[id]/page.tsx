@@ -19,7 +19,7 @@ const PaymentPage = async ({ params }: { params: Promise<{ id: string }> }) => {
                 <Card.Root flexDirection="row" overflow="hidden" maxW="xl">
                     <Image
                         objectFit="cover"
-                        maxW="200px"
+                        maxW={{base:'100px',sm:'200px'}}
                         src="/shamCash.jfif"
                         alt="Sham Cash"
                     />

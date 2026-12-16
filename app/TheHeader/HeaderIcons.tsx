@@ -6,8 +6,6 @@ import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
-import { Favorite } from "../favorite/page"
-import { Cart } from "../cart/page"
 
 const HeaderIcons = () => {
     const { data: favoritedProductsCount } = useQuery<number>({
@@ -36,8 +34,8 @@ const HeaderIcons = () => {
               <Span fontSize={{ base: '17px', sm: '20px', md: '23px', lg: '26px' }} marginEnd={5} cursor={'pointer'} key={icon.value}>
                   {session?.user && icon.value == 'user' ?
                           <Menu.Root positioning={{ placement: "right-end" }}>
-                              <Menu.Trigger rounded="full"   marginTop={3}>
-                              <Flex  gap={2} alignItems={'center'}>
+                              <Menu.Trigger rounded="full" marginTop={3}>
+                              <Flex gap={2} alignItems={'center'}>
                                       <Avatar.Root size="sm" cursor={'pointer'}>
                                           <Avatar.Fallback name={session.user.name + " image"} />
                                           <Avatar.Image width={'100%'} src={session?.user?.image || undefined} />
