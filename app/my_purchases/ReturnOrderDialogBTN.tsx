@@ -55,6 +55,7 @@ const ReturnOrderDialogBTN = ({ orderId }:{ orderId: number}) => {
                     bg={'orange'}
                     color={'white'}
                     _hover={{ color: 'orange', bg: 'white' }}
+                    disabled={addingReturnRequestIsPending}
                     onClick={() => {
                       const returnReason = ref.current?.value.trim() || ""
                       AddReturnRequest({ orderId, returnReason })

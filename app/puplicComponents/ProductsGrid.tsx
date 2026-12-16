@@ -72,10 +72,12 @@ const ProductsGrid = ({ ActualProducts, isRelatedProducts, productCategory, isIn
                 <Link href={'/products'}>
                     <Button bg={'#6c14d0'} size={{ base: 'xs', sm: 'xl', md: 'lg' }} marginBottom={{ base: 20, sm: 12 }}>Show All Products </Button>
                 </Link>
-                <Pagination
-                    itemCount={itemCount!}
-                    pageSize={pageSize!}
-                />
+                {isInLandingPage&&
+                    <Pagination
+                        itemCount={itemCount!}
+                        pageSize={pageSize!}
+                    />}
+
                 <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={{ sm: 2, md: 10 }} >
                     {showedProducts?.map((product, index) => {
                         if (isInLandingPage && index >= 3) return; // to show just 3 products

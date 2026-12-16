@@ -17,7 +17,6 @@ export default function Home() {
         <MainTitle title="products" homePage={true} />
         <Suspense fallback={<ProductGridSkeleton skeletonCount={4} />}>
           <ProductsGrid  isInLandingPage={true} />
-
         </Suspense>
       </Box>
       <Box className="About Us Section">

@@ -21,6 +21,7 @@ const Pagenation = ({ itemCount, pageSize }: Props) => {
         router.push(`?${params.toString()}`, { scroll: false })
     }
 
+
     return (
         <Center marginY={"50px"}>
             <Pagination.Root
@@ -36,7 +37,6 @@ const Pagenation = ({ itemCount, pageSize }: Props) => {
                         </IconButton>
                     </Pagination.PrevTrigger>
                     <Pagination.Items
-                
                         render={(page) => (
                             <IconButton
                             marginEnd={{base:-3,sm:'0'}}
@@ -47,7 +47,6 @@ const Pagenation = ({ itemCount, pageSize }: Props) => {
                             </IconButton>
                         )}
                     />
-
                     <Pagination.NextTrigger asChild>
                         <IconButton bg={"#eee"} _hover={{ bg: "#a800b7", color: "white" }}>
                             <LuChevronRight />
