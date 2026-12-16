@@ -20,8 +20,6 @@ const Pagenation = ({ itemCount, pageSize }: Props) => {
         params.set("page", String(newPage))
         router.push(`?${params.toString()}`, { scroll: false })
     }
-
-
     return (
         <Center marginY={"50px"}>
             <Pagination.Root

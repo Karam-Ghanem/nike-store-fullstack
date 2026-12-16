@@ -72,7 +72,7 @@ const ProductsGrid = ({ ActualProducts, isRelatedProducts, productCategory, isIn
                 <Link href={'/products'}>
                     <Button bg={'#6c14d0'} size={{ base: 'xs', sm: 'xl', md: 'lg' }} marginBottom={{ base: 20, sm: 12 }}>Show All Products </Button>
                 </Link>
-                {isInLandingPage&&
+                {!isInLandingPage&&
                     <Pagination
                         itemCount={itemCount!}
                         pageSize={pageSize!}
