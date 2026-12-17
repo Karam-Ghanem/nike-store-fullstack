@@ -98,7 +98,7 @@ const MapComponent = ({ position, textAddress, setAddressText, setPosition }: { 
                 center={position}
                 zoom={13}
                 scrollWheelZoom={false}
-                style={{ height: "400px", width: "100%", borderRadius: "10px", zIndex: '0' }}
+                style={{ height: "400px", width: "90%", borderRadius: "10px", zIndex: '0' }}
             >
                 <MapUpdater center={position} />
 
