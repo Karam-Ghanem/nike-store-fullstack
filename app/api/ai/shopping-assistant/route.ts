@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { Category, Gender } from "@prisma/client";
 import { ai, GEMINI_MODEL } from "@/lib/gemini";
 import prisma from "@/prisma/client";
+import { getServerSession } from "next-auth";
+import authOptions from "@/app/auth/authOptions";
+import { unauthorized } from "../../HelpedMethod/helpedMethod";
 
 const CATEGORIES = Object.values(Category);
 const GENDERS = Object.values(Gender);
@@ -254,6 +257,10 @@ function stripMarkdownBold(text: string): string {
 
 export async function POST(req: NextRequest) {
     try {
+        const session = await getServerSession(authOptions);
+        if (!session?.user) {
+            return unauthorized()
+        }
         const body = await req.json();
         const message =
             typeof body?.message === "string" ? body.message.trim() : "";

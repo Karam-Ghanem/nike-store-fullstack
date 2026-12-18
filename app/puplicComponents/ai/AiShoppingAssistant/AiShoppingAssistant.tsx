@@ -14,7 +14,7 @@ import {
     Text,
     VStack,
 } from "@chakra-ui/react";
-
+import { useSession } from "next-auth/react";
 type AssistantStock = {
     quantity: number;
     size: { value: string };
@@ -44,8 +44,9 @@ const QUICK_PROMPTS = [
     "أحذية جري خفيفة",
     "منتجات عليها خصم",
 ];
-
 export default function AiShoppingAssistant() {
+    const { status } = useSession();
+
     const [isOpen, setIsOpen] = useState(false);
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
@@ -64,9 +65,25 @@ export default function AiShoppingAssistant() {
         endRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, loading, isOpen]);
 
+    if (status !== "authenticated") {
+        return null;
+    }
+
     async function sendMessage(text: string) {
         const trimmed = text.trim();
         if (!trimmed || loading) return;
+
+        if (status !== "authenticated") {
+            setMessages((prev) => [
+                ...prev,
+                {
+                    id: `auth-${++msgIdRef.current}`,
+                    role: "assistant",
+                    text: "يلزم تسجيل الدخول لاستخدام المساعد الذكي.",
+                },
+            ]);
+            return;
+        }
 
         const userMsg: ChatMessage = {
             id: `u-${++msgIdRef.current}`,
@@ -77,6 +94,10 @@ export default function AiShoppingAssistant() {
         setMessages((prev) => [...prev, userMsg]);
         setInput("");
         setLoading(true);
+    // ... باقي الكود كما هو
+
+
+
 
         try {
             const res = await fetch("/api/ai/shopping-assistant", {
