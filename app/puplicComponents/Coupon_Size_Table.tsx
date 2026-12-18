@@ -55,7 +55,7 @@ const Coupon_Size_Table = <T extends DataType>({type,items}:Props<T>) => {
     })
 
 
-    if (items.length < 1) return <MainTitle title={`no ${type=="coupon"? 'coupons': 'sizes'} to show`} />
+    if (items.length < 1) return null
     const deletingInPending = deletingCouponPending || deletingSizePending
 
   return (

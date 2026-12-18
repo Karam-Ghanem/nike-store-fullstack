@@ -15,7 +15,6 @@ const CouponsPageComponent = ({ initialCoupons }: { initialCoupons: coupon[] }) 
   })
 
   if (isLoading) return <SmallTableSkeleton title="coupons" />
-  if (coupons && coupons.length < 1) return <MainTitle title="np coupons to show" />
   return (
     <>
       <MainTitle title="coupons" />

@@ -34,7 +34,6 @@ const UsersPageComponent = ({ initialUsers, pageSize }: { initialUsers: User[], 
   if (usersIsLoading || usersCountIsLoading)
     return <TableSkeleton title="users"/>
 
-  console.log(usersCount)
 
   return (
     <>

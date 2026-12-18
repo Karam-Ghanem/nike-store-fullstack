@@ -41,7 +41,6 @@ const MyPurchasesPageComponent = ({ initialPurchases, pageSize }: { initialPurch
 
 
     if (isLoading || myPurcahsesCountIsLoading) return <TableSkeleton title="my purchases" />
-    console.log(myPurcahsesCount)
 
     if (myPurchases!.length < 1) return (
         <Box>

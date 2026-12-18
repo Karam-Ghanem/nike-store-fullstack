@@ -24,10 +24,10 @@ const CouponsPage = async () => {
   const coupons = await getInitialCoupon()
 
 
-  if (!coupons || coupons.length < 1) return <MainTitle title="no coupons to show" />
 
   return (
     <>
+      {(!coupons || coupons.length < 1) && <MainTitle title="no coupons to show" />}
       <CouponsPageComponent initialCoupons={coupons as coupon[]} />
       <Coupon_Size_Form type="coupon" />
     </>

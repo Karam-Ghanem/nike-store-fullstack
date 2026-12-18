@@ -41,7 +41,6 @@ const MyOrdersPageComponent = ({ initialMyOrders, pageSize }: { initialMyOrders:
         initialData:0
     })
 
-    console.log(orderCount)
     if (isLoading || orderCountIsLoading) return <TableSkeleton title="my orders" />
     if (!orders || orders!.length < 1) return <MainTitle title="no orders to show" />
   return (

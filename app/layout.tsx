@@ -13,6 +13,7 @@ import Header from "./TheHeader/Header";
 
 import { Toaster } from "react-hot-toast";
 import PublicContainer from "./puplicComponents/PublicContainer";
+import AiShoppingAssistant from "./puplicComponents/ai/AiShoppingAssistant/AiShoppingAssistant";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -77,11 +78,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Provider>
                   <PublicContainer>
                     <Header />
+
                     <Box flexGrow={1}>
                       {children}
                     </Box>
                     <Footer />
                   </PublicContainer>
+                <AiShoppingAssistant />
               </Provider>
             </ReactQueryClientProvider>
           </SessionProvider>
