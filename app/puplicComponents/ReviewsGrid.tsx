@@ -44,6 +44,7 @@ const ReviewsGrid = ({ inintialReviews, initialDashboardReviews }: { inintialRev
 
   return (
     <>
+          <MainTitle title="reviews" />
           <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4, xl: 4 }} gap={10} >
               {reviews?.map((review) => (
                   <Card.Root key={review.id} maxW="sm" >
