@@ -1,5 +1,5 @@
 'use client'
-import { Box, Button, Card, Flex, HStack, SimpleGrid, Text } from "@chakra-ui/react"
+import { Box, Button, Card, SimpleGrid} from "@chakra-ui/react"
 import Image from "next/image"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
@@ -65,6 +65,7 @@ const ProductsGrid = ({ ActualProducts, isRelatedProducts, productCategory, isIn
     if (isLoading) return <ProductGridSkeleton skeletonCount={10} />
 
     if (showedProducts.length < 1) return <MainTitle title="No matching products found" />
+
 
     return (
         <>
