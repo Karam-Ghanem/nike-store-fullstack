@@ -24,7 +24,6 @@ export default function Home() {
         <TextSectionAbout />
       </Box>
       <Box className="Reviews Section">
-        <MainTitle title="Reviews" homePage={true} />
         <Box>
           <Suspense fallback={<TableSkeleton title="reviews"/>}>
             <ReviewsGrid />
