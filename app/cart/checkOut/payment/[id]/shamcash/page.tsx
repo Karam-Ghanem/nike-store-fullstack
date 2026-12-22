@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 const ShamCashpage = async ({ params }: { params: Promise<{ id: string }> }) => {
     const { id } = await params
     const orderId = parseInt(id)
-
     return (
         <>
             <MainTitle title="sham cash" />
@@ -20,5 +19,4 @@ const ShamCashpage = async ({ params }: { params: Promise<{ id: string }> }) => 
         </>
     )
 }
-
 export default ShamCashpage

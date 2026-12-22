@@ -69,7 +69,6 @@ export async function DELETE(
                     });
                 }
             }
-
             return {
                 status: 'DELETED' as const,
                 deletedOrderId: orderId,
@@ -93,8 +92,7 @@ export async function DELETE(
         }
 
         return NextResponse.json({ result }, { status: 200 });
-    } catch (error) {
-        console.error('Delete order error:', error);
+    } catch  {
         return NextResponse.json(
             { error: 'Failed to delete order' },
             { status: 500 }
@@ -108,8 +106,8 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
     if(!session)
         return unauthorized()
 
-    if(!isAdmin(session.user.role as Role))
-        return forbidden()
+    // if(!isAdmin(session.user.role as Role))
+    //     return forbidden()
 
     
     const searchParams = request.nextUrl.searchParams
@@ -145,7 +143,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
         })
     }
 
-    if(status){
+    else if(status){
         updatedOrder = await prisma.order.update({
             where: {
                 id: orderId

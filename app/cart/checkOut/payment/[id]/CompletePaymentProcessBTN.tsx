@@ -29,7 +29,6 @@ const CompletePaymentProcessBTN = ({orderId}:{orderId:number}) => {
   return (
     <>
       <Button onClick={()=>{
-        
         CompletePaymentProcess({orderId,status:'PAID'})
       }}>
         Confirm

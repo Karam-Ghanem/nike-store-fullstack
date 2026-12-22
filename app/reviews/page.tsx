@@ -20,14 +20,11 @@ const ReviewsPage = async () => {
   const reviews = await getInitialReviews()
 
 
-
-
   return (
     <>
       <Suspense fallback={<TableSkeleton title="reviews" />}>
         <ReviewsGrid inintialReviews={reviews as Review[]} />
       </Suspense>
-
       <TextReviewForm />
     </>
   )
