@@ -43,7 +43,7 @@ const ArchivePage = async () => {
       <MainTitle title="archive" />
       <PagenationInner itemCount={archiveCount} pageSize={pageSize} />
       <Suspense fallback={<TableSkeleton title="archive" />}>
-        <ArchivePageComponent pageSize={pageSize} initialArchive={archive} />
+        <ArchivePageComponent initialArchive={archive} />
       </Suspense>
     </>
   )

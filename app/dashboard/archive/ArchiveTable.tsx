@@ -1,119 +1,108 @@
 "use client"
 
-import {
-    ActionBar,
-    Button,
-    Checkbox,
-    Portal,
-    Table,
-
-} from "@chakra-ui/react"
+import { Box, Table } from "@chakra-ui/react"
 import { product } from "@prisma/client"
 import Image from "next/image"
 import Link from "next/link"
-import { useState } from "react"
 import UnArchiveDialog from "./UnArchiveDialog"
 
-
-const ArchiveTable = ({ arcivedProducts }: { arcivedProducts :product[]}) => {
-    const [selection, setSelection] = useState<string[]>([])
-
-    const hasSelection = selection.length > 0
-    const indeterminate = hasSelection && selection.length < arcivedProducts.length
-
+const ArchiveTable = ({ arcivedProducts }: { arcivedProducts: product[] }) => {
     const rows = arcivedProducts!.map((item) => (
         <Table.Row
-            key={item.name}
-            data-selected={selection.includes(item.name) ? "" : undefined}
+            key={item.id ?? item.name}
+            bg="white"
+            transition="background-color 0.2s ease"
+            _hover={{ bg: "purple.50/70" }}
         >
-            <Table.Cell>
-                <Checkbox.Root
-                    size="sm"
-                    top="0.5"
-                    aria-label="Select row"
-                    checked={selection.includes(item.name)}
-                    onCheckedChange={(changes) => {
-                        setSelection((prev) =>
-                            changes.checked
-                                ? [...prev, item.name]
-                                : selection.filter((name) => name !== item.name),
-                        )
-                    }}
+            <Table.Cell color="#6c14d0" display={{ base: "none", md: "table-cell" }}>
+                <Box
+                    w="56px"
+                    h="56px"
+                    rounded="xl"
+                    overflow="hidden"
+                    bg="purple.50"
+                    borderWidth="1px"
+                    borderColor="purple.100"
+                    p="1"
                 >
-                    <Checkbox.HiddenInput />
-                    <Checkbox.Control />
-                </Checkbox.Root>
+                    <Image
+                        src={item.image}
+                        width={70}
+                        height={70}
+                        alt="product img"
+                        style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                    />
+                </Box>
             </Table.Cell>
-            <Table.Cell color={'#6c14d0'}>
-                <Link href={'#'} title="More Information">
+            <Table.Cell color="#6c14d0" fontWeight="semibold">
+                <Link href="#" title="More Information">
                     {item.name}
                 </Link>
-                </Table.Cell>
-            <Table.Cell color={'#6c14d0'} display={{ base: 'none', md: 'table-cell' }}>
-                <Image src={item.image} width={70} height={70} alt="product img"/>
             </Table.Cell>
-            <Table.Cell color={'#6c14d0'} display={{ base: 'none', lg: 'table-cell' }} >{item.price} $</Table.Cell>
-            <Table.Cell color={'#6c14d0'} display={{ base: 'none', sm: 'table-cell' }}>
+            <Table.Cell color="#6c14d0" fontWeight="medium" display={{ base: "none", lg: "table-cell" }}>
+                {item.price} $
+            </Table.Cell>
+            <Table.Cell color="gray.600" display={{ base: "none", sm: "table-cell" }}>
                 {item.createdAt
-                    ? new Date(item.createdAt).toLocaleDateString('en-GB')
+                    ? new Date(item.createdAt).toLocaleDateString("en-GB")
                     : ""}
             </Table.Cell>
             <Table.Cell>
-                <UnArchiveDialog item={item}/>
-                
+                <UnArchiveDialog item={item} />
             </Table.Cell>
-
         </Table.Row>
     ))
 
     return (
-        <>
+        <Box
+            w="full"
+            overflowX="auto"
+            rounded="2xl"
+            borderWidth="1px"
+            borderColor="purple.200"
+            bg="white"
+            shadow="sm"
+        >
             <Table.Root>
                 <Table.Header>
-                    <Table.Row>
-                        <Table.ColumnHeader w="6">
-                            <Checkbox.Root
-                                size="sm"
-                                top="0.5"
-                                aria-label="Select all rows"
-                                checked={indeterminate ? "indeterminate" : selection.length > 0}
-                                onCheckedChange={(changes) => {
-                                    setSelection(
-                                        changes.checked ? arcivedProducts.map((item) => item.name) : [],
-                                    )
-                                }}
-                            >
-                                <Checkbox.HiddenInput />
-                                <Checkbox.Control />
-                            </Checkbox.Root>
+                    <Table.Row
+                        bgGradient="to-r"
+                        gradientFrom="purple.100"
+                        gradientVia="purple.50"
+                        gradientTo="pink.50"
+                    >
+                        <Table.ColumnHeader
+                            fontWeight="bold"
+                            color="purple.900"
+                            display={{ base: "none", md: "table-cell" }}
+                        >
+                            Image
                         </Table.ColumnHeader>
-                        <Table.ColumnHeader  fontWeight={'bold'}>Product</Table.ColumnHeader>
-                        <Table.ColumnHeader fontWeight={'bold'} display={{ base: 'none', md: 'table-cell' }}>Image</Table.ColumnHeader>
-                        <Table.ColumnHeader fontWeight={'bold'} display={{ base: 'none', lg: 'table-cell' }} >Price</Table.ColumnHeader>
-                        <Table.ColumnHeader fontWeight={'bold'} display={{ base: 'none', sm: 'table-cell' }}>Archived At</Table.ColumnHeader>
-                        <Table.ColumnHeader fontWeight={'bold'} color={'red'} >Un Archived</Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight="bold" color="purple.900">
+                            Product
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader
+                            fontWeight="bold"
+                            color="purple.900"
+                            display={{ base: "none", lg: "table-cell" }}
+                        >
+                            Price
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader
+                            fontWeight="bold"
+                            color="purple.900"
+                            display={{ base: "none", sm: "table-cell" }}
+                        >
+                            Archived At
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader fontWeight="bold" color="red.600">
+                            Un Archived
+                        </Table.ColumnHeader>
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>{rows}</Table.Body>
             </Table.Root>
-
-
-            <ActionBar.Root open={hasSelection}>
-                <Portal >
-                    <ActionBar.Positioner zIndex={100}>
-                        <ActionBar.Content bg={'#f4f4f5'} >
-                            <ActionBar.SelectionTrigger bg={'white'} >
-                                {selection.length} selected
-                            </ActionBar.SelectionTrigger>
-                            <ActionBar.Separator />
-                            <Button color={'black'} bg={'white'} _hover={{ bg: 'red', color:'white'}}  variant="solid" size="sm">
-                                    Delete From Archive ⌫
-                                </Button>
-                        </ActionBar.Content>
-                    </ActionBar.Positioner>
-                </Portal>
-            </ActionBar.Root>
-        </>
+        </Box>
     )
 }
 

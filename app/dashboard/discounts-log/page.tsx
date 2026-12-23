@@ -42,7 +42,7 @@ const DiscountsLogpage = async () => {
       <MainTitle title="Discounts Log" />
       <PagenationInner itemCount={discountsCount} pageSize={pageSize} />
       <Suspense fallback={<TableSkeleton title="Discounts Log" />}>
-        <DiscountsLogPageComponent pageSize={pageSize} initialDiscounts={discounts as Discount[]} />
+        <DiscountsLogPageComponent  initialDiscounts={discounts as Discount[]} />
       </Suspense>
     </>
   )

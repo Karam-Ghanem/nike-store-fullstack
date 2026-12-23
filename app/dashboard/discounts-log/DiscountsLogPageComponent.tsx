@@ -20,7 +20,7 @@ export interface Discount {
 }
 
 
-const DiscountsLogPageComponent = ({ initialDiscounts, pageSize }: { initialDiscounts: Discount[], pageSize :number}) => {
+const DiscountsLogPageComponent = ({ initialDiscounts }: { initialDiscounts: Discount[]}) => {
 
     const searchParams = useSearchParams()
     const page = searchParams.get('page')||'1'
@@ -30,21 +30,15 @@ const DiscountsLogPageComponent = ({ initialDiscounts, pageSize }: { initialDisc
         initialData: initialDiscounts
     })
 
-    const { data: discountsCount, isLoading: discountsCountIsLoading } = useQuery<number>({
-        queryKey: ['discount-count'],
-        queryFn: async () => await axios.get(`/api/discounts/discountCount`).then(res => res.data.discountsCount),
-        initialData: 0
-    })
 
 
-    if (isLoading || discountsCountIsLoading) return <TableSkeleton title="Discounts Log" />
+
+    if (isLoading) return <TableSkeleton title="Discounts Log" />
 
     if ( !discounts||(discounts&& discounts.length < 1)) return <MainTitle title="no discounts process to show" />
 
   return (
     <>
-          <MainTitle title="Discounts Log" />
-          <Pagenation itemCount={discountsCount} pageSize={pageSize}/>
           <Box display={{ base: 'none', md: 'block' }}>
               <DiscountsLogTable discounts={discounts} />
           </Box>
