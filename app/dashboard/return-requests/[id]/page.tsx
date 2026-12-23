@@ -1,5 +1,4 @@
 import OrderDetails from "@/app/myProfile/myOrders/[id]/page"
-import { Box } from "@chakra-ui/react"
 
 const ReturnRequestedProductsPage = () => {
   return (

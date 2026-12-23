@@ -9,7 +9,7 @@ export const ourFileRouter = {
             maxFileSize: "4MB",
             maxFileCount: 1,
         },
-    }).onUploadComplete(async ({ metadata, file }) => {
+    }).onUploadComplete(async ({ }) => {
         return { uploadedBy: "Admin" };
     }),
 } satisfies FileRouter;

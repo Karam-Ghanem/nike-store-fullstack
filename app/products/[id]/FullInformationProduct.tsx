@@ -2,7 +2,6 @@
 import { Alert, Box, Button, Flex, Input, SimpleGrid, Text, VStack } from "@chakra-ui/react"
 import Image from "next/image"
 import { useState } from "react"
-import { User } from "@prisma/client"
 import AddToCartBTN from "./AddToCartBTN"
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"

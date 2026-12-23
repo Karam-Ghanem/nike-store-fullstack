@@ -3,7 +3,6 @@
 import { Button, Flex, HStack, Spinner, Table, Text } from "@chakra-ui/react"
 import { coupon, size } from "@prisma/client"
 import axios from "axios"
-import MainTitle from "@/app/puplicComponents/MainTitle"
 import EditDialog from "./EditDialog"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"

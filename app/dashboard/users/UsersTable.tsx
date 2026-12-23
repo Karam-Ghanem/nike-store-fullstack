@@ -1,6 +1,5 @@
 import { User } from "@prisma/client"
 import UsersTableOnLargeDevices from "./UsersTableOnLargeDevices"
-import { useSession } from "next-auth/react"
 import UsersTableOnSmallDevices from "./UsersTableOnSmallDevices"
 import { Box } from "@chakra-ui/react"
 import MainTitle from "@/app/puplicComponents/MainTitle"

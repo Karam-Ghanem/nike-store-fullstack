@@ -5,9 +5,8 @@ import { OrderInterface } from "../myProfile/myOrders/page"
 import ReturnOrderDialogBTN from "./ReturnOrderDialogBTN"
 import OrderStatusBadge from "../myProfile/myOrders/[id]/OrderStatusBadge"
 import AlertMessage from "./AlertMessage"
-import { RequestStatus } from "@prisma/client"
 
-const MyPurchasesOrderTable = ({ myPurchases, setReturnStatus }: { myPurchases: OrderInterface[], setReturnStatus: (returnStatus:RequestStatus)=>void }) => {
+const MyPurchasesOrderTable = ({ myPurchases }: { myPurchases: OrderInterface[],  }) => {
 
     const isTimeLimitExceeded = (orderAddedAt: Date, returnDeadline:number) => {
 

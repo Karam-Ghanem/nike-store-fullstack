@@ -1,5 +1,4 @@
 'use client'
-import { $Enums, cart } from "@prisma/client"
 import FullInformationProduct from "./FullInformationProduct"
 import RelatedProducts from "./RelatedProducts"
 import { useParams } from "next/navigation";

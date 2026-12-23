@@ -1,4 +1,4 @@
-import { Badge, Box, Card, HStack, Separator, SimpleGrid, Text } from "@chakra-ui/react"
+import { Badge, Box, Card, HStack, Separator, SimpleGrid } from "@chakra-ui/react"
 import { product } from "@prisma/client"
 import Image from "next/image"
 

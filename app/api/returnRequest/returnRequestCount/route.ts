@@ -1,12 +1,12 @@
 import authOptions from "@/app/auth/authOptions"
 import { getServerSession } from "next-auth"
-import { NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import { forbidden, unauthorized } from "../../HelpedMethod/helpedMethod"
 import { isAdmin } from "@/app/user/helperMethod"
 import { Role } from "@prisma/client"
 import prisma from "@/prisma/client"
 
-export async function GET(request: NextRequest) {
+export async function GET() {
 
     const session = await getServerSession(authOptions)
 

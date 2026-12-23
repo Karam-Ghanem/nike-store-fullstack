@@ -8,8 +8,6 @@ import TableSkeleton from "../puplicComponents/TableSkeleton"
 import PublicController from "../puplicComponents/PuplicController"
 import { useSearchParams } from "next/navigation"
 import { Box } from "@chakra-ui/react"
-import { useState } from "react"
-import { RequestStatus } from "@prisma/client"
 import Pagenation from "../puplicComponents/Pagination"
 
 const MyPurchasesPageComponent = ({ initialPurchases, pageSize }: { initialPurchases: OrderInterface[], pageSize :number}) => {
@@ -17,10 +15,9 @@ const MyPurchasesPageComponent = ({ initialPurchases, pageSize }: { initialPurch
 
     const returnRequestStatus = searchParams.get('return-status')
     const page = searchParams.get('page')||'1'
-    const [returnStatus, setReturnStatus] = useState<RequestStatus>()
 
     const { data: myPurchases, isLoading } = useQuery<OrderInterface[]>({
-        queryKey: ['my-purchases', returnRequestStatus, returnStatus, initialPurchases, page],
+        queryKey: ['my-purchases', returnRequestStatus, initialPurchases, page],
         queryFn: async () => {
 
             const url = returnRequestStatus ? `/api/order/?status=PAID&myPurchases=true&return-status=${returnRequestStatus}&page=${page}` : `/api/order/?status=PAID&myPurchases=true&page=${page}`
@@ -53,7 +50,7 @@ const MyPurchasesPageComponent = ({ initialPurchases, pageSize }: { initialPurch
     <>
           <PublicController firstFilterationBy="return-status" />
           <Pagenation itemCount={myPurcahsesCount} pageSize={pageSize}/>
-          <MyPurchasesOrderTable myPurchases={myPurchases!} setReturnStatus={(returnStatus) => setReturnStatus(returnStatus)} />
+          <MyPurchasesOrderTable myPurchases={myPurchases!}  />
     </>
   )
 }

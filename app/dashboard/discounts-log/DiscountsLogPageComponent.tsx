@@ -7,7 +7,6 @@ import { product } from "@prisma/client"
 import TableSkeleton from "@/app/puplicComponents/TableSkeleton"
 import { Box } from "@chakra-ui/react"
 import DiscountsLogTableOnSmallDevices from "./DiscountsLogTableOnSmallDevices"
-import Pagenation from "@/app/puplicComponents/Pagination"
 import { useSearchParams } from "next/navigation"
 
 export interface Discount {

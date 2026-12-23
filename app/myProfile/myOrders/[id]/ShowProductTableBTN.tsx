@@ -1,5 +1,5 @@
 'use client'
-import { Button, Spinner } from "@chakra-ui/react"
+import { Button } from "@chakra-ui/react"
 import NextLink from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
