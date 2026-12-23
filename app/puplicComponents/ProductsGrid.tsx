@@ -97,9 +97,10 @@ const ProductsGrid = ({
             >
                 {showedProducts?.map((product, index) => {
                     if (isInLandingPage && index >= 3) return null
-                    const IsInFavoriteUser =
-                        session?.user.id &&
+                    const IsInFavoriteUser = Boolean(
+                        session?.user?.id &&
                         product.favorites?.some((favorite) => favorite.productId === product.id)
+                    )
 
                     return (
                         <Card.Root
@@ -109,16 +110,16 @@ const ProductsGrid = ({
                             mx="auto"
                             overflow="hidden"
                             rounded="2xl"
-                            borderWidth="1px"
-                            borderColor={IsInFavoriteUser ? "rose.200" : "purple.100"}
-                            bg={IsInFavoriteUser ? "rose.50" : "white"}
+                            borderWidth="1.5px"
+                            borderColor={IsInFavoriteUser ? "pink.300" : "purple.100"}
+                            bg={IsInFavoriteUser ? "pink.50" : "white"}
                             shadow="sm"
                             cursor="pointer"
                             display="flex"
                             flexDirection="column"
                             transition="all 0.25s ease"
                             _hover={{
-                                borderColor: IsInFavoriteUser ? "rose.300" : "purple.300",
+                                borderColor: IsInFavoriteUser ? "pink.400" : "purple.300",
                                 shadow: "lg",
                                 transform: "translateY(-4px)",
                             }}
@@ -126,10 +127,10 @@ const ProductsGrid = ({
                             <Link href={`/products/${product.id}`}>
                                 <Box
                                     w="full"
-                                    bg="gray.50"
+                                    bg={IsInFavoriteUser ? "pink.100/50" : "gray.50"}
                                     overflow="hidden"
                                     borderBottomWidth="1px"
-                                    borderColor="purple.50"
+                                    borderColor={IsInFavoriteUser ? "pink.200" : "purple.50"}
                                 >
                                     <Image
                                         src={product.image || "/LandingPage/landingPagShoese.png"}
@@ -161,6 +162,17 @@ const ProductsGrid = ({
                                     >
                                         {product.gender}
                                     </Badge>
+                                    {IsInFavoriteUser && (
+                                        <Badge
+                                            colorPalette="pink"
+                                            variant="solid"
+                                            rounded="md"
+                                            px="2"
+                                            fontSize="xs"
+                                        >
+                                            Favorite
+                                        </Badge>
+                                    )}
                                 </HStack>
 
                                 <Card.Title
@@ -189,9 +201,9 @@ const ProductsGrid = ({
                             <Card.Footer
                                 px="4"
                                 py="3"
-                                bg={IsInFavoriteUser ? "rose.100/50" : "purple.50/40"}
+                                bg={IsInFavoriteUser ? "pink.100/70" : "purple.50/40"}
                                 borderTopWidth="1px"
-                                borderColor={IsInFavoriteUser ? "rose.200" : "purple.100"}
+                                borderColor={IsInFavoriteUser ? "pink.200" : "purple.100"}
                                 justifyContent="space-between"
                                 alignItems="center"
                                 gap="2"

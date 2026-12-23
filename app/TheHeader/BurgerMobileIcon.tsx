@@ -12,8 +12,14 @@ const BurgerMobileIcon = () => {
   const { data: session } = useSession()
   const pathName = usePathname()
   const isDashBoard = pathName.includes('/dashboard')
+  const currentUserisAdmin = Boolean(isAdmin(session?.user?.role as Role))
   const currentLinks = isDashBoard ? headerDashBoardLinks : headerLinks
-  const currentUserisAdmin = Boolean(isAdmin(session?.user.role as Role))
+
+  const visibleLinks = currentLinks.filter((link) => {
+    const isDashboardLink = link.value === '/dashboard' || link.value.startsWith('/dashboard/')
+    if (isDashboardLink && !currentUserisAdmin) return false
+    return true
+  })
 
   return (
     <Menu.Root>
@@ -25,30 +31,23 @@ const BurgerMobileIcon = () => {
       <Portal>
         <Menu.Positioner>
           <Menu.Content marginTop={5} marginRight={-6} bg="white" shadow="lg" p={1}>
-            {currentLinks.map((link) => {
-              const hideDashboardLink = !currentUserisAdmin && link.value === '/dashboard'
-
-              return (
-                <Menu.Item
-                  key={link.value}
-                  value={link.value}
-                  asChild
-                  display={{
-                    base: hideDashboardLink ? 'none' : 'block',
-                    md: 'none',
-                  }}
-                  color={'#a800b7'}
-                  cursor={'pointer'}
-                  _hover={{ transform: 'translateX(8px)', color: '#a800b7', transition: '0.3s' }}
-                  borderBottom={'1px solid #ffd6ff'}
-                  padding={2}
-                >
-                  <Link href={link.value} style={{ display: 'block', width: '100%' }}>
-                    {link.label}
-                  </Link>
-                </Menu.Item>
-              )
-            })}
+            {visibleLinks.map((link) => (
+              <Menu.Item
+                key={link.value}
+                value={link.value}
+                asChild
+                display={{ base: 'block', md: 'none' }}
+                color={'#a800b7'}
+                cursor={'pointer'}
+                _hover={{ transform: 'translateX(8px)', color: '#a800b7', transition: '0.3s' }}
+                borderBottom={'1px solid #ffd6ff'}
+                padding={2}
+              >
+                <Link href={link.value} style={{ display: 'block', width: '100%' }}>
+                  {link.label}
+                </Link>
+              </Menu.Item>
+            ))}
           </Menu.Content>
         </Menu.Positioner>
       </Portal>
