@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Category, Gender } from "@prisma/client";
-import { ai, GEMINI_MODEL } from "@/lib/gemini";
+import { getGeminiClient, GEMINI_MODEL } from "@/lib/gemini";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import authOptions from "@/app/auth/authOptions";
@@ -78,7 +78,6 @@ function getGreetingReply(message: string): string | null {
 
     // إذا الرسالة تحتوي كلمات تسوق/بحث واضحة، نكمل للـ RAG ولا نعتبرها تحية فقط
     const shoppingHints = [
-        "حذاء",
         "حذاء",
         "بوط",
         "صباط",
@@ -181,6 +180,7 @@ async function extractFilters(message: string): Promise<ExtractedFilters> {
     `;
 
     try {
+        const ai = getGeminiClient();
         const res = await ai.models.generateContent({
             model: GEMINI_MODEL,
             contents: prompt,
@@ -259,7 +259,7 @@ export async function POST(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
         if (!session?.user) {
-            return unauthorized()
+            return unauthorized();
         }
         const body = await req.json();
         const message =
@@ -358,6 +358,7 @@ export async function POST(req: NextRequest) {
 
         if (process.env.GEMINI_API_KEY && candidatesForAi.length > 0) {
             try {
+                const ai = getGeminiClient();
                 const replyRes = await ai.models.generateContent({
                     model: GEMINI_MODEL,
                     contents: JSON.stringify({
