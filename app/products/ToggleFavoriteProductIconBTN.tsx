@@ -45,6 +45,7 @@ const ToggleFavoriteProductIconBTN = ({ product }: { product: Product }) => {
         <>
             <Button
             disabled={RemovingFromFavoriteIsPending||addingToFavoriteIsPending}
+            size={'xs'}
                 variant={'solid'}
                 bg={'#6c14d0'}
                 color={'white'}
