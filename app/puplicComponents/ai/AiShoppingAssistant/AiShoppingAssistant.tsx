@@ -94,7 +94,6 @@ export default function AiShoppingAssistant() {
         setMessages((prev) => [...prev, userMsg]);
         setInput("");
         setLoading(true);
-    // ... باقي الكود كما هو
 
 
 
@@ -143,7 +142,7 @@ export default function AiShoppingAssistant() {
         <Box
             position="fixed"
             bottom={{ base: "2", sm: "4" }}
-            right={{ base: "2", sm: "4" }}
+            left={{ base: "2", sm: "4" }}
             zIndex="9999"
             dir="rtl"
             maxW={{ base: "calc(100vw - 16px)", sm: "390px" }}
@@ -172,7 +171,8 @@ export default function AiShoppingAssistant() {
                 >
                     <HStack gap="2">
                         <Box w="2" h="2" rounded="full" bg="purple.200" flexShrink={0} />
-                        <Text>Ai Shopping Assistant</Text>
+                        <Text display={{base:'none',sm:'block'}}>Ai Shopping Assistant</Text>
+                        <Text display={{ base:'block',sm:'none'}}>Ai</Text>
                     </HStack>
                 </Button>
             ) : (
