@@ -190,7 +190,6 @@ export async function GET(request: NextRequest) {
             ...baseWhere,
             name: {
                 contains: search,
-                mode: "insensitive" as const,
             },
         };
 

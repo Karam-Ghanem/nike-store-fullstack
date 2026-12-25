@@ -247,80 +247,80 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function GET(request:NextRequest) {
 
+export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions)
-
-    if(!session)
+    if (!session?.user?.id) {
         return unauthorized()
+    }
 
-        
     const searchParams = request.nextUrl.searchParams
-
     const status = searchParams.get('status')
-    const validationStatus = (status=="PAID" || status=="PENDING") ? status : undefined
-    const user = searchParams.get('user')
-    const orderByWord = searchParams.get('orderBy') || undefined
-    const asc = orderByWord?.includes('ASC') 
-    const myPurchases = searchParams.get('myPurchases')
-    const myOrders = searchParams.get('myOrders')
+    const validationStatus =
+        status === 'PAID' || status === 'PENDING' ? status : undefined
+
+    const user = searchParams.get('user')?.trim()
+    const orderByWord = searchParams.get('orderBy') || ''
+    const myPurchases = searchParams.get('myPurchases') === 'true'
+    const myOrders = searchParams.get('myOrders') === 'true'
+    const isPersonalQuery = myPurchases || myOrders
+
+    if (!isPersonalQuery && session.user.role !== 'ADMIN') {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
     const returnStatus = searchParams.get('return-status')
-    const pageParam = searchParams.get('page')||'1'
-    const validationreturnStatus = Object.values(RequestStatus).includes(returnStatus as RequestStatus) ||undefined
+    const validReturnStatus =
+        returnStatus && Object.values(RequestStatus).includes(returnStatus as RequestStatus)
+            ? (returnStatus as RequestStatus)
+            : undefined
 
+    const page = Math.max(1, Number.parseInt(searchParams.get('page') || '1', 10) || 1)
 
-    const orderPageSize = await getPageSize('Dashboard Orders')
-    const myPurchasesPageSize = await getPageSize('My Purchases')
-    const myOrdersPageSize = await getPageSize('My Orders')
-    let take,skip
+    const pageSizeKey = myPurchases
+        ? 'My Purchases'
+        : myOrders
+            ? 'My Orders'
+            : 'Dashboard Orders'
+    const take = await getPageSize(pageSizeKey)
+    const skip = (page - 1) * take
 
-    if (myPurchases){
-        take = myPurchasesPageSize;
-        skip = (parseInt(pageParam) - 1) * myPurchasesPageSize;
-    }
-    else if (myOrders){
-        take = myOrdersPageSize;
-        skip = (parseInt(pageParam) - 1) * myOrdersPageSize;
-    }
+    const orderBy =
+        orderByWord === 'totalAmount_ASC'
+            ? { totalAmount: 'asc' as const }
+            : orderByWord === 'totalAmount_DESC'
+                ? { totalAmount: 'desc' as const }
+                : { createdAt: 'desc' as const }
 
-    else{
-        take = orderPageSize;
-        skip = (parseInt(pageParam) - 1) * orderPageSize;
-    }
-       const Orders = await prisma.order.findMany({
-            where:{
-               ...(myOrders && {userId:session.user.id}),
-                ...(validationStatus && { status: validationStatus }),
-                ...(user && { user:{name:user} }),
-                ...(myPurchases&&{userId:session.user?.id}),
-                ...(validationreturnStatus && { returnRequestStatus: returnStatus as RequestStatus})
+    const orders = await prisma.order.findMany({
+        where: {
+            ...(isPersonalQuery && { userId: session.user.id }),
+            ...(validationStatus && { status: validationStatus }),
+            ...(!isPersonalQuery && user && { user: { name: user } }),
+            ...(validReturnStatus && { returnRequestStatus: validReturnStatus }),
+        },
+        orderBy,
+        take,
+        skip,
+        include: {
+            returnRequests: true,
+            user: {
+                select: { id: true, name: true, email: true },
             },
-            orderBy: {
-                ...(asc&&{totalAmount:'asc'}),
-                ...(!asc && { createdAt:'desc'}),
-
+            orderItems: {
+                include: {
+                    product: true,
+                    productStock: {
+                        include: { size: true },
+                    },
+                },
             },
-           take,
-           skip,
-            include: {
-                returnRequests:true,
-                user:true,
-                orderItems: {
-                    include: {
-                        product: true,
-                        productStock: {
-                            include: {
-                                size: true
-                            }
-                        }
-                    }
-                }
-            }
-        })
+        },
+    })
 
-    
-    return NextResponse.json(Orders)
+    return NextResponse.json(orders)
 }
+
 
 
 

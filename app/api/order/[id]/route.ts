@@ -183,9 +183,12 @@ export async function GET(
     { params }: { params: Promise<{ id: string }> }
 ) {
     const { id } = await params
-    const currentOrderId = Number(id)
+    if (!/^\d+$/.test(id)) {
+        return NextResponse.json({ error: "Invalid order id" }, { status: 400 })
+    }
 
-    if (!Number.isInteger(currentOrderId) || currentOrderId <= 0) {
+    const currentOrderId = Number(id)
+    if (!Number.isSafeInteger(currentOrderId) || currentOrderId <= 0) {
         return NextResponse.json({ error: "Invalid order id" }, { status: 400 })
     }
 
@@ -196,6 +199,7 @@ export async function GET(
 
     const currentUser = await prisma.user.findUnique({
         where: { email: session.user.email },
+        select: { id: true, role: true },
     })
 
     if (!currentUser) {
@@ -204,7 +208,8 @@ export async function GET(
 
     const currentOrder = await prisma.order.findUnique({
         where: { id: currentOrderId },
-        include: {
+        select: {
+            userId: true,
             orderItems: {
                 include: {
                     product: true,
@@ -220,7 +225,12 @@ export async function GET(
         return NextResponse.json({ error: "Order not found" }, { status: 404 })
     }
 
+    const isOwner = currentOrder.userId === currentUser.id
+    const isAdmin = currentUser.role === "ADMIN"
 
+    if (!isOwner && !isAdmin) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
 
     return NextResponse.json(currentOrder.orderItems)
 }
