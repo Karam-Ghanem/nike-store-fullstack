@@ -237,9 +237,8 @@ export async function GET(
     }
 
     const isOwner = currentOrder.userId === currentUser.id
-    const isAdmin = currentUser.role === "ADMIN"
 
-    if (!isOwner && !isAdmin) {
+    if (!isOwner && !ISADMIN(currentUser.role)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
