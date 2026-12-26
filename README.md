@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nike Store — Full-Stack E-Commerce Platform
 
-## Getting Started
+An e-commerce application with a customer storefront, an admin dashboard and a Gemini-powered shopping assistant[cite: 2].
 
-First, run the development server:
+**Live demo:** https://nike-store-fullstack.vercel.app[cite: 2, 3]
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+> Educational portfolio project. Not affiliated with or endorsed by Nike, Inc. Payment is simulated; do not enter real payment data[cite: 2].
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Screenshots
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Home
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+![Home](docs/screenshots/home.png)[cite: 3]
 
-## Learn More
+### Products
 
-To learn more about Next.js, take a look at the following resources:
+![Products](docs/screenshots/products.png)[cite: 3]
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Cart
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+![Cart](docs/screenshots/cart.png)[cite: 3]
 
-## Deploy on Vercel
+### Admin Dashboard
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+![Admin Dashboard](docs/screenshots/dashboard.png)[cite: 3]
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Features
+
+- **Storefront:** search, category and gender filtering, cart, favorites, coupons, reviews[cite: 2]
+- **Orders:** map-based checkout (Leaflet), order history, return requests[cite: 2]
+- **Admin dashboard:** products and archive, sizes and stock, discounts and discount log, coupons, orders, returns, users, pagination rules[cite: 2]
+- **AI assistant:** understands Arabic or English requests and suggests products from the database[cite: 2]
+
+## Engineering Highlights
+
+- **No overselling:** order creation runs in a transaction with conditional stock decrements (`409` when stock is insufficient)[cite: 2].
+- **Idempotent orders:** an `Idempotency-Key` header prevents duplicates on retries[cite: 2].
+- **Server-side pricing:** totals and coupons are computed on the server; `priceAtPurchase` is stored per item[cite: 2].
+- **Versioned caching:** public product listings are cached in Upstash Redis and invalidated by bumping a version key[cite: 2].
+- **Rate limiting:** sliding-window limits on product listing, order creation and coupon requests[cite: 2].
+
+## Tech Stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Chakra UI v3, Tailwind CSS v4, TanStack React Query, React Hook Form, Axios, Leaflet, UploadThing[cite: 2] |
+| Backend & Database | Next.js API Routes, Prisma ORM, MySQL 8.0, Zod[cite: 2] |
+| Auth, Caching & AI | NextAuth v4 (Google), Upstash Redis, Upstash Ratelimit, Google Gemini (`@google/genai`, `gemini-3.5-flash-lite`)[cite: 2] |
+| DevOps & Deployment | Docker (multi-stage), Docker Compose, Vercel[cite: 2] |
+
+## Project Structure
+
+```text
+├── app/              # Pages, UI components and API routes (app/api)
+│   └── auth/         # NextAuth configuration
+├── components/       # Shared UI primitives (ui/)
+├── lib/              # Redis cache, rate limiting, Gemini client
+├── prisma/           # Schema, migrations, seed script, Prisma client
+├── middleware.ts     # Route protection (login and dashboard roles)
+├── Dockerfile
+└── docker-compose.yml
