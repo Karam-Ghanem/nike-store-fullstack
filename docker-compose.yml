@@ -22,6 +22,7 @@ services:
       dockerfile: Dockerfile
       args:
         DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-rootpassword}@db:3306/${MYSQL_DATABASE:-nike_store_db}
+        NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-true}
     container_name: nike-store-app
     restart: unless-stopped
     depends_on:
