@@ -2,7 +2,7 @@ import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { badRequest, forbidden, unauthorized } from "../../HelpedMethod/helpedMethod";
+import { badRequest, forbidden, ISADMIN, unauthorized } from "../../HelpedMethod/helpedMethod";
 import { isAdmin } from "@/app/user/helperMethod";
 import { Role } from "@prisma/client";
 
@@ -100,83 +100,94 @@ export async function DELETE(
     }
 }
 
-export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
+export async function PATCH(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
     const session = await getServerSession(authOptions)
-    
-    if(!session)
+
+    if (!session?.user?.id) {
         return unauthorized()
+    }
 
-    // if(!isAdmin(session.user.role as Role))
-    //     return forbidden()
+    const { id } = await params
+    const orderId = Number(id)
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+        return NextResponse.json({ error: 'Invalid order ID' }, { status: 400 })
+    }
 
-    
-    const searchParams = request.nextUrl.searchParams
-    const editReturnDeadLine = searchParams.get('return-dead-line')
-    const body = await request.json()
-    const {id} = await params
-    const orderId = parseInt(id)
-    
     const currentOrder = await prisma.order.findUnique({
-        where:{
-            id:orderId
-        }
+        where: { id: orderId },
     })
-    if(!editReturnDeadLine&&currentOrder?.status=="PAID")
-        return NextResponse.json({error:"Order Already Paid !"},{status:400})
 
-    if(!currentOrder)
-        return NextResponse.json({error:"Not Found !"},{status:404})
-
-    const { status, newPhoneNumber: userPhoneNumber, latitude, longitude, textAddress, newReturnDeadLine } = body
-
-    let updatedOrder
-    if (latitude&& longitude&& textAddress){
-        updatedOrder = await prisma.order.update({
-            where: {
-                id: orderId
-            },
-            data: {
-                latitude,
-                longitude,
-                textAddress
-            }
-        })
+    if (!currentOrder) {
+        return NextResponse.json({ error: 'Not Found !' }, { status: 404 })
     }
 
-    else if(status){
-        updatedOrder = await prisma.order.update({
-            where: {
-                id: orderId
-            },
-            data: {
-                status:"PAID"
-            }
-        })
-    }
-    if (userPhoneNumber){
-        updatedOrder = await prisma.order.update({
-            where: {
-                id: orderId
-            },
-            data: {
-                userPhoneNumber
-            }
-        })
-    }
-    if (editReturnDeadLine){
-        updatedOrder = await prisma.order.update({
-            where:{
-                id:currentOrder.id
-            },
-            data:{
-                returnDeadline: newReturnDeadLine
-            }
-        })
+    const isOwner = currentOrder.userId === session.user.id
+    const staff = ISADMIN(session.user.role as Role)
+
+    if (!isOwner && !staff) {
+        return forbidden()
     }
 
+    const searchParams = request.nextUrl.searchParams
+    const editReturnDeadLine = searchParams.get('return-dead-line') === 'true'
+    const body = await request.json()
 
-    return NextResponse.json({updatedOrder})
+    const {
+        status,
+        newPhoneNumber: userPhoneNumber,
+        latitude,
+        longitude,
+        textAddress,
+        newReturnDeadLine,
+    } = body
+
+    if (editReturnDeadLine && !staff) {
+        return forbidden()
+    }
+
+    if (status && !staff) {
+        return forbidden()
+    }
+
+    if (!editReturnDeadLine && currentOrder.status === 'PAID') {
+        return NextResponse.json({ error: 'Order Already Paid !' }, { status: 400 })
+    }
+
+    const data: Record<string, unknown> = {}
+
+    if (latitude !== undefined && longitude !== undefined && textAddress) {
+        data.latitude = latitude
+        data.longitude = longitude
+        data.textAddress = textAddress
+    }
+
+    if (status && staff) {
+        data.status = 'PAID'
+    }
+
+    if (userPhoneNumber) {
+        data.userPhoneNumber = userPhoneNumber
+    }
+
+    if (editReturnDeadLine && staff && newReturnDeadLine !== undefined) {
+        data.returnDeadline = newReturnDeadLine
+    }
+
+    if (Object.keys(data).length === 0) {
+        return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 })
+    }
+
+    const updatedOrder = await prisma.order.update({
+        where: { id: currentOrder.id },
+        data,
+    })
+
+    return NextResponse.json({ updatedOrder })
 }
+
 
 export async function GET(
     request: NextRequest,

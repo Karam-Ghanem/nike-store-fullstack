@@ -1,9 +1,9 @@
 import authOptions from "@/app/auth/authOptions";
 import prisma from "@/prisma/client";
-import { RequestStatus } from "@prisma/client";
+import { RequestStatus, Role } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { badRequest, notFound, unauthorized } from "../HelpedMethod/helpedMethod";
+import { badRequest, ISADMIN, notFound, unauthorized } from "../HelpedMethod/helpedMethod";
 import { getPageSize } from "@/app/helperMethod";
 import { checkRateLimit, orderRateLimit } from "@/lib/ratelimit";
 
@@ -265,9 +265,10 @@ export async function GET(request: NextRequest) {
     const myOrders = searchParams.get('myOrders') === 'true'
     const isPersonalQuery = myPurchases || myOrders
 
-    if (!isPersonalQuery && session.user.role !== 'ADMIN') {
+    if (!isPersonalQuery && !ISADMIN(session.user.role as Role)) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
+
 
     const returnStatus = searchParams.get('return-status')
     const validReturnStatus =
@@ -317,7 +318,6 @@ export async function GET(request: NextRequest) {
             },
         },
     })
-
     return NextResponse.json(orders)
 }
 
