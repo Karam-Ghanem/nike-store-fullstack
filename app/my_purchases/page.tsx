@@ -26,7 +26,6 @@ const MyPurchasesPage = async () => {
 
     return (
         <>
-            <MainTitle title="my purchases" />
             <Suspense fallback={<TableSkeleton title="return reques" />}>
                 <MyPurchasesPageComponent pageSize={pageSize} initialPurchases={myPurchases as OrderInterface[]} />
             </Suspense>

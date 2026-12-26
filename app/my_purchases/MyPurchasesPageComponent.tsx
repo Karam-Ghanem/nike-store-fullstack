@@ -39,12 +39,7 @@ const MyPurchasesPageComponent = ({ initialPurchases, pageSize }: { initialPurch
 
     if (isLoading || myPurcahsesCountIsLoading) return <TableSkeleton title="my purchases" />
 
-    if (myPurchases!.length < 1) return (
-        <Box>
-            <MainTitle title="no purcahses to show" />
-            <PublicController firstFilterationBy="return-status" />
-        </Box>
-    )
+    if (myPurchases!.length < 1) return  <MainTitle title="no purcahses to show" />
 
   return (
     <>
